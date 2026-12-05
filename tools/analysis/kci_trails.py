@@ -396,7 +396,7 @@ def cmd_selftest(_):
 def check_line(rots, w, trail, kind='diff', indent='    '):
     """Sample a trail on the real rounds. Differential: pair frequency vs 2^-w. Linear: |correlation| vs 2^-w."""
     if kind == 'lin':
-        if w > 5:
+        if w > 6:
             print(f'{indent}(weight {w}: too heavy to sample)', flush=True)
             return True
         N = 1 << (2 * w + 8)
@@ -430,7 +430,8 @@ def cmd_best(args):
         if not trail:
             return 0
     else:
-        print(f'  best weight {w} (probability 2^-{w}), per round {trail["round_weights"]}, {sec:.1f} s')
+        what = "|correlation|" if args.kind == "lin" else "probability"
+        print(f"  best weight {w} ({what} 2^-{w}), per round {trail['round_weights']}, {sec:.1f} s")
     for r, st in enumerate(trail['states']):
         print(f'  in round {r}: {fmt_state(st)}' if r < args.rounds else f'  output    : {fmt_state(st)}')
     if args.check:

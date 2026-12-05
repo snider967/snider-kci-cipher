@@ -1,0 +1,26 @@
+# kci_trails.py --kind lin (pysat 1.9.dev25, cadical195), 2026-12-05, WSL Ubuntu: 3 rounds, full input mask, 4 jobs
+# command: table 3 --kind lin --check --jobs 4 --timeout 1200
+3 round(s), input full, time limit 1200.0 s per case, 9 cases
+  deck 1,1,1                 (8, 11, 16, 25)    6       per round [2, 0, 4]   7.1 s
+    (weight 6: too heavy to sample)
+  deck 2,2,2                 (8, 5, 16, 10)     6       per round [2, 0, 4]   7.0 s
+    (weight 6: too heavy to sample)
+  deck 0,0,0                 (16, 3, 24, 27)    6       per round [2, 0, 4]   7.2 s
+    (weight 6: too heavy to sample)
+  ChaCha                     (16, 12, 8, 7)     6       per round [2, 0, 4]   8.4 s
+    (weight 6: too heavy to sample)
+  deck 4,4,4                 (8, 14, 24, 17)    6       per round [1, 0, 5]   5.3 s
+    (weight 6: too heavy to sample)
+  deck 6,6,6                 (8, 4, 16, 25)     6       per round [2, 0, 4]   6.2 s
+    (weight 6: too heavy to sample)
+  deck 5,5,5                 (8, 3, 16, 14)     6       per round [2, 0, 4]   6.7 s
+    (weight 6: too heavy to sample)
+  deck 3,3,3                 (8, 13, 16, 2)     6       per round [2, 0, 4]   5.8 s
+    (weight 6: too heavy to sample)
+  deck 7,7,7                 (8, 12, 16, 1)     6       per round [2, 0, 4]   4.6 s
+    (weight 6: too heavy to sample)
+
+[exited with code 0]
+
+# best 3 4 --kind lin --check (sampling limit raised to weight 6):
+  deck 4,4,4 weight 6, per round [1, 0, 5]; sampled |cor| 0.021 over 2^20 (model 2^-6 = 0.0156)  ok

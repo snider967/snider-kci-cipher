@@ -123,3 +123,17 @@ work found is greedy, not optimal).
   owner with MtG-based options (D-032).
 - The nonce-only 2-round search is too slow with a plain cardinality bound. Next: Matsui-style per-round bounds (Sun et al. 2021),
   fewer parallel runs, and mixed 3-loop starts.
+
+### Follow-up (same session): loop 4 in mixed starts, and linear trails
+**Loop 4 in mixed 3-loop starts** (D-033; all 22 starts with loop 4 at least twice, full input; `results/trails-3r-full-loop4-starts.txt`):
+- Weight **10** whenever loop 4 is played on rounds 0 and 2 (the two column rounds of the start), whatever the middle loop is, except loop 0
+  in the middle (11). Also (0, 4, 4) gives 10: loop 0 in a column round can also be the light end of a trail.
+- Every other start with loop 4 twice gives **11**. ChaCha is 12.
+- So the light trail is a property of loop 4 in a **column round**: its best trails cost 5 there instead of 6. In a random deck a given
+  3-round window has loop 4 on both column rounds with probability 1/64.
+
+**Linear trails** (`--kind lin`, Wallen's rule; selftest: 0 mismatches against exhaustive correlations on 3- and 4-bit words; 2-round
+trails of ChaCha and loops 3, 4, 7 sampled ok; `results/trails-3r-lin.txt`):
+- 3 rounds, full input mask: ChaCha and **every** v0.4 loop have weight 6 (|correlation| 2⁻⁶). Loop 4's trail sampled at |cor| 0.021 over
+  2²⁰ (model 0.0156; the hull adds a little).
+- So loop 4's weakness is differential only; linearly it matches ChaCha.
