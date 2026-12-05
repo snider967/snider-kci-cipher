@@ -93,3 +93,33 @@ Findings:
 - Raw output: `vault/Security/results/rotsearch-*.txt`.
 - **Adopted as v0.4 (D-027)** and re-measured on the implemented library: worst random deck at 3 rounds 0.201 (v0.3 0.654, ChaCha 0.197), all schedules clean at
   4 rounds, deck statistics unchanged (uniform, related-key decks independent). Output: `vault/Security/results/v04-*.txt`.
+
+## Differential trail bounds, SAT (Session 03, 2026-12-05; spec §12 item 1, D-026, D-032)
+Tool: `tools/analysis/kci_trails.py` (pysat 1.9.dev25, CaDiCaL 1.9.5, project `.venv`). Run from the repo root:
+`.venv/bin/python -I tools/analysis/kci_trails.py selftest | best ROUNDS DECK | table ROUNDS [DECK ...]`.
+
+**Model.** XOR differences through the permutation (no feed-forward); modular additions by Lipmaa–Moriai, XOR and rotations exact,
+round constants drop out. Additions are treated as independent (the usual Markov assumption), so a weight is a model value, and the
+tool samples the real rounds (`kci_ref.perm`) to check trails light enough to sample. Two input settings: `full` (any nonzero
+difference in the state; the usual permutation bound) and `nonce` (difference only in S12–S15, what an attacker controls).
+
+**Validation (verified).** `selftest`: the addition encoding matches exhaustive DP for every (α, β, γ) on 3-, 4- and 5-bit words
+(0 mismatches of 37 376); every 1- and 2-round optimal trail (ChaCha and all 8 loops) occurs on the real rounds at the predicted rate.
+No published table of provably optimal ChaCha trail weights was found to compare against (search 2026-12-05; published ChaCha trail
+work found is greedy, not optimal).
+
+**Results** (raw output: `vault/Security/results/trails-*.txt`):
+
+| Setting | ChaCha | v0.4 loops (each loop on every round) |
+|---|---|---|
+| 1 round, nonce input | 3 | all 3 (sampled ok) |
+| 3 rounds, full input | 12 (6, 0, 6) | loops 0, 1, 2, 3, 5, 6, 7: 12 · **loop 4: 10 (5, 0, 5)**, sampled 0.00112 vs 2⁻¹⁰ = 0.00098 |
+| 2 rounds, nonce input | ≥ 9 | incomplete: ≥ 7 … ≥ 11 after 15 min with 9 runs in parallel; loop 7 alone reached ≥ 26 in 280 s |
+
+**Reading.**
+- Loops 3 and 7 (the small ρ4 = 2 and 1, flagged in §13) are **not** weaker than ChaCha in these bounds.
+- **Loop 4 (KCI, Trawler ×2, Myr, Mox; ρ = 8, 14, 24, 17) is the only one below ChaCha**: its best 3-round trail is 4× more likely. This
+  is the free-input setting and only for decks that play loop 4 three rounds running; it is a margin note, not a break. Put to the
+  owner with MtG-based options (D-032).
+- The nonce-only 2-round search is too slow with a plain cardinality bound. Next: Matsui-style per-round bounds (Sun et al. 2021),
+  fewer parallel runs, and mixed 3-loop starts.

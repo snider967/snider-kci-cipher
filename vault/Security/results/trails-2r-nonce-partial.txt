@@ -1,0 +1,14 @@
+# kci_trails.py (pysat 1.9.dev25, cadical195), 2026-12-05, WSL Ubuntu, 8 threads: INCOMPLETE, every case hit the time limit
+# command: table 2 --input nonce --timeout 900 (9 cases in parallel); a lower bound L means weight >= L is proven
+2 round(s), input nonce, time limit 900.0 s per case, 9 cases
+  ChaCha                     (16, 12, 8, 7)     9..None (time limit; best trail per round -)   900.2 s
+  deck 0,0                   (16, 3, 24, 27)   10..None (time limit; best trail per round -)   900.2 s
+  deck 1,1                   (8, 11, 16, 25)    8..None (time limit; best trail per round -)   900.2 s
+  deck 2,2                   (8, 5, 16, 10)    11..None (time limit; best trail per round -)   900.2 s
+  deck 3,3                   (8, 13, 16, 2)     7..None (time limit; best trail per round -)   900.2 s
+  deck 4,4                   (8, 14, 24, 17)   10..None (time limit; best trail per round -)   900.2 s
+  deck 5,5                   (8, 3, 16, 14)     7..None (time limit; best trail per round -)   900.2 s
+  deck 6,6                   (8, 4, 16, 25)     8..None (time limit; best trail per round -)   900.2 s
+  deck 7,7                   (8, 12, 16, 1)     0..None (time limit; best trail per round -)   900.1 s
+
+# single case alone (best 2 7 --input nonce, killed after 280 s): weight >= 26 proven
