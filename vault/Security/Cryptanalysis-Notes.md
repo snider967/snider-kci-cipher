@@ -137,3 +137,8 @@ trails of ChaCha and loops 3, 4, 7 sampled ok; `results/trails-3r-lin.txt`):
 - 3 rounds, full input mask: ChaCha and **every** v0.4 loop have weight 6 (|correlation| 2⁻⁶). Loop 4's trail sampled at |cor| 0.021 over
   2²⁰ (model 0.0156; the hull adds a little).
 - So loop 4's weakness is differential only; linearly it matches ChaCha.
+
+**Why loop 4: the byte rotations.** Loop 4's rotation search sequence (candidates 26–36; `results/trails-3r-loop4-candidates.txt`) splits cleanly:
+every set whose byte rotations are **ρ1, ρ3 = 8 and 24** (either order) has a 3-round weight of **10**; every set that includes **16** has **12**
+(ChaCha's value). Loop 4 (8, 14, 24, 17) is the only v0.4 loop without a 16 among ρ1/ρ3, which explains the finding. Candidates 28–30 and
+33–35 include 16 and reach 12, but none has been checked against the v0.4 3-round bias criterion (`kci_rotsearch`), so none is proposed yet.

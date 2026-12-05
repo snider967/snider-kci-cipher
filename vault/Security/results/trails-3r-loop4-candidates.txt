@@ -1,0 +1,14 @@
+# loop 4 rotation candidates from the v0.4 search sequence (splitmix64 seeded with packed[4], spec 4.3 rules, skipping loops 0-3).
+# 3-round full-input differential trail weight with the candidate on every round. Measurement only (D-033); scratch script, 2026-12-05.
+candidate 26 = (8, 14, 24, 17) (v0.4 loop 4 is (8, 14, 24, 17) )
+  candidate  27 (8, 1, 24, 12): 3-round weight 10 per round [5, 0, 5]  (45 s)
+  candidate  28 (8, 31, 16, 18): 3-round weight 12 per round [9, 1, 2]  (143 s)
+  candidate  29 (8, 10, 16, 1): 3-round weight 12 per round [6, 0, 6]  (153 s)
+  candidate  30 (16, 13, 8, 14): 3-round weight 12 per round [6, 0, 6]  (108 s)
+  candidate  31 (24, 17, 8, 5): 3-round weight 10 per round [5, 0, 5]  (54 s)
+  candidate  32 (24, 21, 8, 17): 3-round weight 10 per round [5, 0, 5]  (43 s)
+  candidate  33 (24, 31, 16, 19): 3-round weight 12 per round [9, 1, 2]  (113 s)
+  candidate  34 (16, 27, 24, 23): 3-round weight 12 per round [6, 0, 6]  (136 s)
+  candidate  36 (24, 13, 8, 5): 3-round weight 10 per round [5, 0, 5]  (51 s)
+  candidate  35 (16, 21, 24, 10): 3-round weight 12 per round [6, 0, 6]  (119 s)
+
