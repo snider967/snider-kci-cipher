@@ -92,11 +92,11 @@ class Model:
         S[ia], S[ib], S[ic], S[id_] = a, b, c, d
         return ws
 
-    def rounds(self, S, rots):
+    def rounds(self, S, rots, first_round=0):
         states = [list(S)]
         for r, rho in enumerate(rots):
             ws = []
-            for idx in (COLUMN if r % 2 == 0 else DIAGONAL):
+            for idx in (COLUMN if (first_round + r) % 2 == 0 else DIAGONAL):
                 ws += self.quarter(S, idx, rho)
             self.round_weights.append(ws)
             states.append(list(S))
@@ -165,7 +165,7 @@ def parse_deck(spec, rounds):
     return [table[s] for s in deck], 'deck ' + ','.join(map(str, deck))
 
 
-def build(rots, input_mode, n=32, kind="diff"):
+def build(rots, input_mode, n=32, kind="diff", first_round=0):
     m = (LinModel if kind == "lin" else Model)(n)
     S0 = [m.word() for _ in range(16)]
     if input_mode == 'nonce':      # attacker controls only counter + nonce (row 3)
@@ -174,11 +174,37 @@ def build(rots, input_mode, n=32, kind="diff"):
         m.clauses.append([v for w in S0[12:] for v in w])
     else:
         m.clauses.append([v for w in S0 for v in w])
-    states = m.rounds(list(S0), rots)
+    states = m.rounds(list(S0), rots, first_round)
     return m, states
 
 
-def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progress=None, search='up', kind='diff'):
+_SPLIT_CACHE = {}
+
+
+def split_bounds(rots, input_mode, kind, first_round=0, log=False):
+    """Matsui-style bounds for an R-round search: for each split j, a proven lower bound on rounds [0, j) (same input
+    setting) and on rounds [j, R) (any nonzero input: the difference/mask is nonzero after every round).
+    Sub-searches use the same bounds recursively and are cached for the life of the process."""
+    R = len(rots)
+    pre, suf = {}, {}
+    for j in range(1, R):
+        pre[j] = _cached_best(tuple(rots[:j]), input_mode, kind, first_round, log)
+        suf[j] = _cached_best(tuple(rots[j:]), 'full', kind, (first_round + j) % 2, log)
+    return pre, suf
+
+
+def _cached_best(rots, input_mode, kind, first_round, log):
+    key = (rots, input_mode, kind, first_round % 2)
+    if key not in _SPLIT_CACHE:
+        w, _, _, sec = best_trail(list(rots), input_mode, log=False, kind=kind, first_round=first_round, matsui=True)
+        if log:
+            print(f'    sub-bound: {len(rots)} round(s) from {"column" if first_round % 2 == 0 else "diagonal"}, input {input_mode}: {w} ({sec:.1f} s)', flush=True)
+        _SPLIT_CACHE[key] = w
+    return _SPLIT_CACHE[key]
+
+
+def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progress=None, search='up', kind='diff',
+               first_round=0, matsui=False):
     """Minimum trail weight. search='up' tests W = start, start+1, ... (each UNSAT proves a lower bound; the first SAT
     is optimal); search='bisect' first finds any trail and bisects between the bounds. 'up' is much faster when the
     unbounded first trail is very heavy (the nonce-only input), 'bisect' gives an upper bound early.
@@ -186,9 +212,41 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
     progress(kind, value) is called with ('lb', bound) after each UNSAT and ('ub', (weight, trail)) after each SAT.
     CaDiCaL cannot be interrupted, so time limits are applied by running this in a child process (run_cases)."""
     t0 = time.time()
-    m, states = build(rots, input_mode, kind=kind)
+    m, states = build(rots, input_mode, kind=kind, first_round=first_round)
+    pre = suf = {}
+    if matsui and search == 'up' and len(rots) > 1:
+        pre, suf = split_bounds(rots, input_mode, kind, first_round, log)
+        start_w = max([start_w] + [pre[j] + suf[j] for j in pre])
+        if progress:
+            progress('lb', start_w)
     # The counter only needs to count up to the bound being tested + 1; a small counter keeps the UNSAT proofs fast.
     tot = ITotalizer(lits=m.weights, ubound=start_w + 1, top_id=m.pool.top)
+    # Per-split counters: rounds [j, R) may use at most W - pre[j], rounds [0, j) at most W - suf[j].
+    split = []      # (totalizer, bound to subtract)
+    top = tot.top_id
+    for j in pre:
+        for lits, b in (([v for ws in m.round_weights[j:] for v in ws], pre[j]),
+                        ([v for ws in m.round_weights[:j] for v in ws], suf[j])):
+            t = ITotalizer(lits=lits, ubound=max(1, start_w - b + 1), top_id=top)
+            top = t.top_id
+            split.append((t, b))
+    split_clauses = [c for t, _ in split for c in t.cnf.clauses]
+
+    def split_assumptions(s, W):
+        nonlocal top
+        out = []
+        for t, b in split:
+            lim = W - b
+            if lim < 0:
+                return None              # this W is already impossible
+            if lim + 1 > t.ubound:
+                n_old = len(t.cnf.clauses)
+                t.increase(ubound=lim + 1, top_id=top)
+                top = max(top, t.top_id)
+                s.append_formula(t.cnf.clauses[n_old:])
+            if lim < len(t.rhs):
+                out.append(-t.rhs[lim])
+        return out
 
     def extract(model):
         model = set(l for l in model if l > 0)
@@ -197,18 +255,21 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
                 'round_weights': [sum(1 for v in ws if v in model) for ws in m.round_weights]}
 
     def at_most(s, W):
+        nonlocal top
         if W + 1 > tot.ubound:
             n_old = len(tot.cnf.clauses)
-            tot.increase(ubound=W + 1)
+            tot.increase(ubound=W + 1, top_id=top)
+            top = max(top, tot.top_id)
             s.append_formula(tot.cnf.clauses[n_old:])
+        extra = split_assumptions(s, W)
         t1 = time.time()
-        r = s.solve(assumptions=[-tot.rhs[W]])
+        r = False if extra is None else s.solve(assumptions=[-tot.rhs[W]] + extra)
         if log:
             print(f'    W <= {W:3d}: {"SAT" if r else "UNSAT"} ({time.time() - t1:.1f} s)', flush=True)
         return r
 
     if search == 'up':
-        with Solver(name=SOLVER, bootstrap_with=m.clauses + tot.cnf.clauses) as s:
+        with Solver(name=SOLVER, bootstrap_with=m.clauses + tot.cnf.clauses + split_clauses) as s:
             W = start_w
             while max_w is None or W <= max_w:
                 if at_most(s, W):
@@ -222,7 +283,7 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
                     progress('lb', W)
             return None, W, None, time.time() - t0
 
-    with Solver(name=SOLVER, bootstrap_with=m.clauses + tot.cnf.clauses) as s:
+    with Solver(name=SOLVER, bootstrap_with=m.clauses + tot.cnf.clauses + split_clauses) as s:
         lo, best = start_w, None
         r = s.solve()                        # any trail: first upper bound
         assert r, 'a nonzero input difference always has a trail'
@@ -246,12 +307,12 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
         return ub, ub, best, time.time() - t0
 
 
-def _worker(key, rots, input_mode, max_w, start_w, search, kind, q):
-    res = best_trail(rots, input_mode, max_w, start_w, log=False, progress=lambda k, v: q.put((key, k, v)), search=search, kind=kind)
+def _worker(key, rots, input_mode, max_w, start_w, search, kind, matsui, q):
+    res = best_trail(rots, input_mode, max_w, start_w, log=False, progress=lambda k, v: q.put((key, k, v)), search=search, kind=kind, matsui=matsui)
     q.put((key, 'done', res))
 
 
-def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0, on_event=None, search="up", kind="diff"):
+def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0, on_event=None, search="up", kind="diff", matsui=False):
     """Solve cases [(key, rots)] in parallel child processes, each with its own time limit (seconds).
     Returns {key: (weight or None, proven lower bound, best trail found or None, seconds, timed_out)}.
     When a case times out, its best trail's weight is an upper bound and the lower bound is proven."""
@@ -264,7 +325,7 @@ def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0,
     while pending or running:
         while pending and len(running) < jobs:
             key, rots = pending.pop(0)
-            p = ctx.Process(target=_worker, args=(key, rots, input_mode, max_w, start_w, search, kind, q), daemon=True)
+            p = ctx.Process(target=_worker, args=(key, rots, input_mode, max_w, start_w, search, kind, matsui, q), daemon=True)
             p.start()
             running[key] = (p, time.time())
             lbs[key], bests[key] = start_w, None
@@ -423,7 +484,7 @@ def cmd_best(args):
             print(f'    weight >= {val} proven', flush=True)
         elif kind == 'ub':
             print(f'    trail of weight {val[0]} found', flush=True)
-    w, lb, trail, sec, _ = run_cases([(0, rots)], args.input, args.max, args.timeout, 1, args.start, ev, args.search, args.kind)[0]
+    w, lb, trail, sec, _ = run_cases([(0, rots)], args.input, args.max, args.timeout, 1, args.start, ev, args.search, args.kind, args.matsui)[0]
     if w is None:
         ub = sum(trail['round_weights']) if trail else None
         print(f'  stopped after {sec:.0f} s: best weight is in {lb}..{ub} (lower bound proven, upper = best trail found)')
@@ -458,7 +519,7 @@ def cmd_table(args):
         print(f'  {name:<26} {rot:<16} {out}   {sec:.1f} s', flush=True)
         if args.check and trail:
             check_line(rots, ub, trail, args.kind)
-    run_cases([(spec, c[0]) for spec, c in cases.items()], args.input, args.max, args.timeout, args.jobs, 0, ev, args.search, args.kind)
+    run_cases([(spec, c[0]) for spec, c in cases.items()], args.input, args.max, args.timeout, args.jobs, 0, ev, args.search, args.kind, args.matsui)
     return 0
 
 
@@ -479,6 +540,7 @@ def main():
         p.add_argument('--max', type=int, default=None, help='give up above this weight')
         p.add_argument('--search', choices=('up', 'bisect'), default='up', help='up: prove bounds W = 0, 1, ... (default); bisect: find a trail first')
         p.add_argument('--kind', choices=('diff', 'lin'), default='diff', help='differential (default) or linear trails')
+        p.add_argument('--matsui', action='store_true', help='use proven bounds of shorter round ranges to cut the search (up search only)')
         p.add_argument('--timeout', type=float, default=None, help='seconds per case')
         p.add_argument('--check', action='store_true', help='sample each trail found (weight <= 11) on the real rounds')
     args = ap.parse_args()
