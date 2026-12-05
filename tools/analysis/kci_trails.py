@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SAT search for optimal XOR-differential trails of the KCI-20 permutation (spec §12 item 1, D-026, D-032).
+"""SAT search for optimal differential and linear trails of the KCI-20 permutation (spec §12 item 1, D-026, D-032).
 
 Model (standard for ARX, as in Mouha-Preneel for Salsa20):
   * modular addition z = x + y with XOR differences (a, b, g): Lipmaa-Moriai.
@@ -13,7 +13,8 @@ The trail covers the permutation only (no feed-forward). Rounds alternate column
 exactly as in `tools/kci_ref.py`. A "deck" is a list of loops played on rounds 0, 1, 2, ...
 
 Usage (from the repo root, with the project venv: `.venv/bin/python -I tools/analysis/kci_trails.py ...`):
-  selftest                         exhaustive Lipmaa-Moriai check on small words + sampled trail checks
+  selftest                         exhaustive Lipmaa-Moriai and Wallen checks on small words + sampled trail checks
+  --kind lin                       linear trails (Wallen) instead of differential; weight w means |correlation| 2^-w
   best ROUNDS DECK [--input full|nonce] [--max W] [--timeout S] [--start W] [--check]
                                    minimum trail weight; DECK = chacha | v03:LOOPS | LOOPS (e.g. 3 or 3,3,7; cycled)
   table ROUNDS [DECK ...] [--input ...] [--timeout S] [--jobs N] [--check]
@@ -102,6 +103,57 @@ class Model:
         return states
 
 
+class LinModel(Model):
+    """Linear trails: each state word carries a linear mask, propagated forward through the rounds.
+    Addition z = x + y with output mask u and input masks v (on x), w (on y), u.z = v.x ^ w.y: Wallen's rule
+        z*[n-1] = 0,  z*[i] = z*[i+1] ^ u[i+1] ^ v[i+1] ^ w[i+1]
+        correlation != 0  <=>  for every i: z*[i] = 0 implies u[i] = v[i] = w[i];   |cor| = 2^-HW(z*)
+    A word used twice (fork) splits its mask; XOR copies it; rotation rotates it. Trail correlation = 2^-(sum of weights)."""
+
+    def add_lin(self, u, v, w):
+        n, ws = self.n, []
+        zs = [None] * n
+        zs[n - 1] = None                                  # constant 0
+        for i in range(n - 2, -1, -1):
+            z = self.pool.id()
+            prev = zs[i + 1]
+            terms = [u[i + 1], v[i + 1], w[i + 1]] + ([prev] if prev is not None else [])
+            # z = XOR(terms): forbid every assignment of (terms, z) with odd total parity
+            vars_ = terms + [z]
+            for m in range(1 << len(vars_)):
+                bits = [(m >> k) & 1 for k in range(len(vars_))]
+                if sum(bits) % 2 == 1:
+                    self.clauses.append([(-vars_[k] if bits[k] else vars_[k]) for k in range(len(vars_))])
+            zs[i] = z
+            ws.append(z)
+        for i in range(n):
+            a, b, c = u[i], v[i], w[i]
+            if zs[i] is None:      # z*[n-1] = 0: u = v = w at the top bit
+                self.clauses += [[-a, b], [a, -b], [-a, c], [a, -c]]
+            else:
+                z = zs[i]
+                self.clauses += [[z, -a, b], [z, a, -b], [z, -a, c], [z, a, -c]]
+        self.weights += ws
+        return ws
+
+    def quarter(self, S, idx, rho):
+        ia, ib, ic, id_ = idx
+        a, b, c, d = S[ia], S[ib], S[ic], S[id_]
+        ws = []
+
+        def addstep(x, y):          # x = x + y; y is used again afterwards (fork)
+            x2, wy = self.word(), self.word()
+            ws.extend(self.add_lin(x2, x, wy))
+            return x2, self.xor(y, wy)
+        # x ^= y; x <<<= r   (masks: y's mask gains x's; x's mask is rotated)
+        a, b = addstep(a, b); a = self.xor(a, d); d = self.rotl(d, rho[0])
+        c, d = addstep(c, d); c = self.xor(c, b); b = self.rotl(b, rho[1])
+        a, b = addstep(a, b); a = self.xor(a, d); d = self.rotl(d, rho[2])
+        c, d = addstep(c, d); c = self.xor(c, b); b = self.rotl(b, rho[3])
+        S[ia], S[ib], S[ic], S[id_] = a, b, c, d
+        return ws
+
+
 def parse_deck(spec, rounds):
     if spec == 'chacha':
         return [CHACHA_ROT] * rounds, 'ChaCha'
@@ -113,8 +165,8 @@ def parse_deck(spec, rounds):
     return [table[s] for s in deck], 'deck ' + ','.join(map(str, deck))
 
 
-def build(rots, input_mode, n=32):
-    m = Model(n)
+def build(rots, input_mode, n=32, kind="diff"):
+    m = (LinModel if kind == "lin" else Model)(n)
     S0 = [m.word() for _ in range(16)]
     if input_mode == 'nonce':      # attacker controls only counter + nonce (row 3)
         for w in S0[:12]:
@@ -126,7 +178,7 @@ def build(rots, input_mode, n=32):
     return m, states
 
 
-def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progress=None, search='up'):
+def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progress=None, search='up', kind='diff'):
     """Minimum trail weight. search='up' tests W = start, start+1, ... (each UNSAT proves a lower bound; the first SAT
     is optimal); search='bisect' first finds any trail and bisects between the bounds. 'up' is much faster when the
     unbounded first trail is very heavy (the nonce-only input), 'bisect' gives an upper bound early.
@@ -134,7 +186,7 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
     progress(kind, value) is called with ('lb', bound) after each UNSAT and ('ub', (weight, trail)) after each SAT.
     CaDiCaL cannot be interrupted, so time limits are applied by running this in a child process (run_cases)."""
     t0 = time.time()
-    m, states = build(rots, input_mode)
+    m, states = build(rots, input_mode, kind=kind)
     # The counter only needs to count up to the bound being tested + 1; a small counter keeps the UNSAT proofs fast.
     tot = ITotalizer(lits=m.weights, ubound=start_w + 1, top_id=m.pool.top)
 
@@ -194,12 +246,12 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
         return ub, ub, best, time.time() - t0
 
 
-def _worker(key, rots, input_mode, max_w, start_w, search, q):
-    res = best_trail(rots, input_mode, max_w, start_w, log=False, progress=lambda kind, v: q.put((key, kind, v)), search=search)
+def _worker(key, rots, input_mode, max_w, start_w, search, kind, q):
+    res = best_trail(rots, input_mode, max_w, start_w, log=False, progress=lambda k, v: q.put((key, k, v)), search=search, kind=kind)
     q.put((key, 'done', res))
 
 
-def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0, on_event=None, search="up"):
+def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0, on_event=None, search="up", kind="diff"):
     """Solve cases [(key, rots)] in parallel child processes, each with its own time limit (seconds).
     Returns {key: (weight or None, proven lower bound, best trail found or None, seconds, timed_out)}.
     When a case times out, its best trail's weight is an upper bound and the lower bound is proven."""
@@ -212,22 +264,22 @@ def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0,
     while pending or running:
         while pending and len(running) < jobs:
             key, rots = pending.pop(0)
-            p = ctx.Process(target=_worker, args=(key, rots, input_mode, max_w, start_w, search, q), daemon=True)
+            p = ctx.Process(target=_worker, args=(key, rots, input_mode, max_w, start_w, search, kind, q), daemon=True)
             p.start()
             running[key] = (p, time.time())
             lbs[key], bests[key] = start_w, None
         try:
-            key, kind, val = q.get(timeout=0.5)
-            if kind == 'lb':
+            key, ev, val = q.get(timeout=0.5)
+            if ev == 'lb':
                 lbs[key] = val
-            elif kind == 'ub':
+            elif ev == 'ub':
                 bests[key] = val[1]
             elif key in running:
                 p, _ = running.pop(key)
                 p.join()
                 results[key] = (*val, False)
             if on_event:
-                on_event(key, kind, results[key] if kind == 'done' else val)
+                on_event(key, ev, results[key] if ev == 'done' else val)
         except _queue.Empty:
             pass
         now = time.time()
@@ -253,6 +305,28 @@ def sample_trail(rots, trail, samples, seed=1):
         px, py = kci_ref.perm(x, rots, rcs), kci_ref.perm(y, rots, rcs)
         hits += all((a ^ b) == d for a, b, d in zip(px, py, dout))
     return hits / samples
+
+
+def parity(x):
+    return bin(x).count('1') & 1
+
+
+def sample_lin(rots, trail, samples, seed=1):
+    """Correlation of (input mask . x) ^ (output mask . P(x)) over random x; the trail predicts |cor| ~ 2^-weight."""
+    rng = random.Random(seed)
+    min_, mout = trail['states'][0], trail['states'][-1]
+    rcs = [kci_ref.rc(r, 0) for r in range(len(rots))]   # constants only flip the sign
+    s = 0
+    for _ in range(samples):
+        x = [rng.getrandbits(32) for _ in range(16)]
+        px = kci_ref.perm(x, rots, rcs)
+        b = 0
+        for a, m in zip(x, min_):
+            b ^= parity(a & m)
+        for a, m in zip(px, mout):
+            b ^= parity(a & m)
+        s += 1 - 2 * b
+    return s / samples
 
 
 def fmt_state(st):
@@ -285,32 +359,58 @@ def cmd_selftest(_):
         print(f'LM encoding, n = {n}: {bad} mismatches out of {1 << (3 * n)}')
         if bad:
             return 1
-    # 2. sampled trails on the real rounds (1 and 2 rounds, ChaCha and every v0.4 loop)
+    # 2. Wallen encoding against exhaustive correlations on n-bit words
+    for n in (3, 4):
+        mask, bad = (1 << n) - 1, 0
+        sums = [((x + y) & mask, x, y) for x in range(1 << n) for y in range(1 << n)]
+        for u in range(1 << n):
+            for v in range(1 << n):
+                for w_ in range(1 << n):
+                    c = sum(1 - 2 * (parity(u & s) ^ parity(v & x) ^ parity(w_ & y)) for s, x, y in sums) / (1 << (2 * n))
+                    m = LinModel(n)
+                    U, V, Wd = m.word(), m.word(), m.word()
+                    ws = m.add_lin(U, V, Wd)
+                    for wd, val in ((U, u), (V, v), (Wd, w_)):
+                        m.clauses += [[x if (val >> i) & 1 else -x] for i, x in enumerate(wd)]
+                    with Solver(name=SOLVER, bootstrap_with=m.clauses) as s:
+                        sat = s.solve()
+                        weight = sum(1 for x in ws if x in set(s.get_model())) if sat else None
+                    if sat != (c != 0) or (sat and 2.0 ** -weight != abs(c)):
+                        bad += 1
+        print(f'Wallen encoding, n = {n}: {bad} mismatches out of {1 << (3 * n)}')
+        if bad:
+            return 1
+    # 3. sampled trails on the real rounds (ChaCha and every v0.4 loop)
     fails = 0
-    for rounds in (1, 2):
-        for spec in ['chacha'] + [str(s) for s in range(8)]:
-            rots, name = parse_deck(spec, rounds)
-            w, _, trail, _ = best_trail(rots, 'full', log=False)
-            if w is None or w > 11:
-                print(f'{rounds} round(s), {name}: weight {w}, too heavy to sample, skipped')
-                continue
-            N = max(4096, 1 << (w + 8))
-            p = sample_trail(rots, trail, N)
-            ok = p >= 0.5 * 2.0 ** -w
-            fails += not ok
-            print(f'{rounds} round(s), {name}: model weight {w} (2^-{w} = {2.0 ** -w:.3g}), sampled {p:.3g} over {N}  {"ok" if ok else "FAIL"}')
+    for kind, round_list in (('diff', (1, 2)), ('lin', (1,))):
+        for rounds in round_list:
+            for spec in ['chacha'] + [str(s) for s in range(8)]:
+                rots, name = parse_deck(spec, rounds)
+                w, _, trail, _ = best_trail(rots, 'full', log=False, kind=kind)
+                print(f'{kind} {rounds} round(s), {name}: ', end='')
+                fails += not check_line(rots, w, trail, kind, indent='')
     print('selftest', 'FAILED' if fails else 'OK')
     return 1 if fails else 0
 
 
-def check_line(rots, w, trail):
+def check_line(rots, w, trail, kind='diff', indent='    '):
+    """Sample a trail on the real rounds. Differential: pair frequency vs 2^-w. Linear: |correlation| vs 2^-w."""
+    if kind == 'lin':
+        if w > 5:
+            print(f'{indent}(weight {w}: too heavy to sample)', flush=True)
+            return True
+        N = 1 << (2 * w + 8)
+        c = abs(sample_lin(rots, trail, N))
+        ok = c >= 0.5 * 2.0 ** -w
+        print(f'{indent}model weight {w}: sampled |cor| {c:.3g} over {N} (model 2^-{w} = {2.0 ** -w:.3g})  {"ok" if ok else "FAIL"}', flush=True)
+        return ok
     if w > 11:
-        print(f'    (weight {w}: too heavy to sample)')
+        print(f'{indent}(weight {w}: too heavy to sample)', flush=True)
         return True
     N = max(4096, 1 << (w + 8))
     p = sample_trail(rots, trail, N)
     ok = p >= 0.5 * 2.0 ** -w
-    print(f'    sampled on the real rounds: {p:.3g} over {N} (model 2^-{w} = {2.0 ** -w:.3g})  {"ok" if ok else "FAIL"}', flush=True)
+    print(f'{indent}model weight {w}: sampled {p:.3g} over {N} (model 2^-{w} = {2.0 ** -w:.3g})  {"ok" if ok else "FAIL"}', flush=True)
     return ok
 
 
@@ -323,7 +423,7 @@ def cmd_best(args):
             print(f'    weight >= {val} proven', flush=True)
         elif kind == 'ub':
             print(f'    trail of weight {val[0]} found', flush=True)
-    w, lb, trail, sec, _ = run_cases([(0, rots)], args.input, args.max, args.timeout, 1, args.start, ev, args.search)[0]
+    w, lb, trail, sec, _ = run_cases([(0, rots)], args.input, args.max, args.timeout, 1, args.start, ev, args.search, args.kind)[0]
     if w is None:
         ub = sum(trail['round_weights']) if trail else None
         print(f'  stopped after {sec:.0f} s: best weight is in {lb}..{ub} (lower bound proven, upper = best trail found)')
@@ -334,7 +434,7 @@ def cmd_best(args):
     for r, st in enumerate(trail['states']):
         print(f'  in round {r}: {fmt_state(st)}' if r < args.rounds else f'  output    : {fmt_state(st)}')
     if args.check:
-        check_line(rots, sum(trail['round_weights']), trail)
+        check_line(rots, sum(trail['round_weights']), trail, args.kind)
     return 0
 
 
@@ -356,8 +456,8 @@ def cmd_table(args):
         rot = str(rots[0]) if len(set(rots)) == 1 else 'mixed'
         print(f'  {name:<26} {rot:<16} {out}   {sec:.1f} s', flush=True)
         if args.check and trail:
-            check_line(rots, ub, trail)
-    run_cases([(spec, c[0]) for spec, c in cases.items()], args.input, args.max, args.timeout, args.jobs, 0, ev, args.search)
+            check_line(rots, ub, trail, args.kind)
+    run_cases([(spec, c[0]) for spec, c in cases.items()], args.input, args.max, args.timeout, args.jobs, 0, ev, args.search, args.kind)
     return 0
 
 
@@ -377,6 +477,7 @@ def main():
         p.add_argument('--input', choices=('full', 'nonce'), default='full')
         p.add_argument('--max', type=int, default=None, help='give up above this weight')
         p.add_argument('--search', choices=('up', 'bisect'), default='up', help='up: prove bounds W = 0, 1, ... (default); bisect: find a trail first')
+        p.add_argument('--kind', choices=('diff', 'lin'), default='diff', help='differential (default) or linear trails')
         p.add_argument('--timeout', type=float, default=None, help='seconds per case')
         p.add_argument('--check', action='store_true', help='sample each trail found (weight <= 11) on the real rounds')
     args = ap.parse_args()
