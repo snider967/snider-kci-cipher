@@ -13,7 +13,8 @@
  *   drawn from splitmix64 seeded with the loop's packed vector packed[s] (the 2023 KCI loop heritage, spec 4.3), under the
  *   spec 4.3 rules. A candidate is accepted when every start made of it and the loops accepted so far passes the criterion.
  *
- *   usage: build/kci_rotsearch starts|search|verify [log2_samples [tolerance]]
+ *   usage: build/kci_rotsearch starts|search|verify|retune [log2_samples [tolerance]]
+ *          retune: the D-034 re-search from loop 4 with the 16 rule (rho1/rho3 must include 16).
  *          starts: 3-round bias of all 512 starts of the v0.3 table; search: run the search and print the new table;
  *          verify: checks of the table compiled into V04 below. tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
  *          which allows for the estimation noise when deciding whether to keep a v0.3 set.
@@ -44,6 +45,9 @@ static int valid(const uint8_t p[4]) {
     if (p[1] % 8 == 0 || p[3] % 8 == 0 || p[1] == p[3] || p[1] > 31 || p[3] > 31) return 0;
     return (p[1] | p[3]) & 1;
 }
+
+/* D-034, the 16 rule: the byte rotations rho1/rho3 must include 16 (8/24 pairs give 3-round trails of weight 10, Session 03) */
+static int has16(const uint8_t p[4]) { return p[0] == 16 || p[2] == 16; }
 
 /* all 512 starts: distribution, worst, worst per loop */
 static void table_starts(const uint8_t table[KCI_LOOPS][4], int logn, double t, int worst_start[3]) {
@@ -152,6 +156,47 @@ int main(int argc, char **argv) {
         printf("  chacha:      r=4 max|eps| = %.4f\n", chacha_bias(4, logn));
         return 0;
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify [log2_samples]\n");
+    if (strcmp(mode, "retune") == 0) {
+        /* D-034: the v0.4 search re-run from loop RETUNE_FROM with the 16 rule (rho1/rho3 must include 16). Loops before it keep their
+         * v0.4 sets; from it on, each loop first tries its v0.4 set (as v0.4 first tried v0.3), then its own candidate sequence. */
+        enum { RETUNE_FROM = 4 };
+        uint8_t table[KCI_LOOPS][4];
+        memcpy(table, V04, sizeof table);
+        for (int s = RETUNE_FROM; s < KCI_LOOPS; s++) {
+            double w;
+            if (has16(V04[s]) && accept(table, s, V04[s], logn, t, &w)) {
+                printf("  loop %d: kept v0.4 set {%d,%d,%d,%d}, worst start %.4f\n", s, V04[s][0], V04[s][1], V04[s][2], V04[s][3], w);
+                continue;
+            }
+            printf("  loop %d: v0.4 set {%d,%d,%d,%d} %s; searching\n", s, V04[s][0], V04[s][1], V04[s][2], V04[s][3],
+                   has16(V04[s]) ? "fails the bias rule" : "has no 16");
+            uint64_t seed = kci_loop_packed[s];
+            int tried = 0, found = 0;
+            while (!found && tried < 5000) {
+                uint64_t v = splitmix(&seed);
+                uint8_t c[4] = {(uint8_t)(8 * (1 + v % 3)), (uint8_t)(1 + (v >> 8) % 31),
+                                (uint8_t)(8 * (1 + (v >> 16) % 3)), (uint8_t)(1 + (v >> 24) % 31)};
+                if (!valid(c) || !has16(c)) continue;
+                int dup = 0;
+                for (int j = 0; j < s; j++) dup |= memcmp(table[j], c, 4) == 0;
+                if (dup) continue;
+                tried++;
+                if (accept(table, s, c, logn, t, &w)) {
+                    printf("  loop %d: candidate %d (of the 16-rule sets) {%d,%d,%d,%d} accepted, worst start %.4f\n", s, tried, c[0], c[1], c[2], c[3], w);
+                    found = 1;
+                } else {
+                    printf("  loop %d: candidate %d {%d,%d,%d,%d} fails (%.4f)\n", s, tried, c[0], c[1], c[2], c[3], w);
+                }
+                fflush(stdout);
+            }
+            if (!found) { printf("  loop %d: no candidate in %d passed; stop\n", s, tried); return 1; }
+        }
+        printf("\n## retuned table\n");
+        for (int s = 0; s < KCI_LOOPS; s++) printf("  {%d, %d, %d, %d},\n", table[s][0], table[s][1], table[s][2], table[s][3]);
+        printf("\n## retuned table, all 512 starts\n");
+        table_starts((const uint8_t (*)[4])table, logn, t, NULL);
+        return 0;
+    }
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|retune [log2_samples [tolerance]]\n");
     return 2;
 }
