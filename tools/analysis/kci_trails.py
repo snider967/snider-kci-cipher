@@ -307,46 +307,53 @@ def best_trail(rots, input_mode='full', max_w=None, start_w=0, log=True, progres
         return ub, ub, best, time.time() - t0
 
 
-def _worker(key, rots, input_mode, max_w, start_w, search, kind, matsui, q):
-    res = best_trail(rots, input_mode, max_w, start_w, log=False, progress=lambda k, v: q.put((key, k, v)), search=search, kind=kind, matsui=matsui)
-    q.put((key, 'done', res))
+def _worker(key, rots, input_mode, max_w, start_w, search, kind, matsui, conn):
+    res = best_trail(rots, input_mode, max_w, start_w, log=False, progress=lambda k, v: conn.send((key, k, v)), search=search, kind=kind, matsui=matsui)
+    conn.send((key, 'done', res))
+    conn.close()
 
 
 def run_cases(cases, input_mode, max_w=None, timeout=None, jobs=None, start_w=0, on_event=None, search="up", kind="diff", matsui=False):
     """Solve cases [(key, rots)] in parallel child processes, each with its own time limit (seconds).
     Returns {key: (weight or None, proven lower bound, best trail found or None, seconds, timed_out)}.
-    When a case times out, its best trail's weight is an upper bound and the lower bound is proven."""
+    When a case times out, its best trail's weight is an upper bound and the lower bound is proven.
+    Each child reports on its own pipe: killing a child that shares a Queue can leave the Queue's lock held, which silenced every
+    later case in the 4-round tables of 2026-12-05 (they showed a lower bound of 0)."""
     import multiprocessing as mp
-    import queue as _queue
+    from multiprocessing.connection import wait as _wait
     ctx = mp.get_context('fork')
-    q = ctx.Queue()
     jobs = jobs or os.cpu_count() or 1
     pending, running, results, lbs, bests = list(cases), {}, {}, {}, {}
     while pending or running:
         while pending and len(running) < jobs:
             key, rots = pending.pop(0)
-            p = ctx.Process(target=_worker, args=(key, rots, input_mode, max_w, start_w, search, kind, matsui, q), daemon=True)
+            r, w = ctx.Pipe(duplex=False)
+            p = ctx.Process(target=_worker, args=(key, rots, input_mode, max_w, start_w, search, kind, matsui, w), daemon=True)
             p.start()
-            running[key] = (p, time.time())
+            w.close()
+            running[key] = (p, time.time(), r)
             lbs[key], bests[key] = start_w, None
-        try:
-            key, ev, val = q.get(timeout=0.5)
+        dead = []
+        for conn in _wait([v[2] for v in running.values()], timeout=0.5):
+            try:
+                key, ev, val = conn.recv()
+            except EOFError:      # child exited without 'done' (crash): report it like a timeout below
+                dead.append(conn)
+                continue
             if ev == 'lb':
                 lbs[key] = val
             elif ev == 'ub':
                 bests[key] = val[1]
             elif key in running:
-                p, _ = running.pop(key)
-                p.join()
+                p, _, r = running.pop(key)
+                p.join(); r.close()
                 results[key] = (*val, False)
             if on_event:
                 on_event(key, ev, results[key] if ev == 'done' else val)
-        except _queue.Empty:
-            pass
         now = time.time()
-        for key, (p, t0) in list(running.items()):
-            if timeout and now - t0 > timeout:
-                p.kill(); p.join()
+        for key, (p, t0, r) in list(running.items()):
+            if (timeout and now - t0 > timeout) or r in dead:
+                p.kill(); p.join(); r.close()
                 running.pop(key)
                 results[key] = (None, lbs[key], bests[key], now - t0, True)
                 if on_event:
