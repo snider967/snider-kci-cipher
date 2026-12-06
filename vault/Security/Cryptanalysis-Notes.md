@@ -177,3 +177,15 @@ start — ChaCha's values everywhere, no start lighter. (v0.4 had starts at 10 a
 **4-round bias** (`results/rotsearch-verify-d035.txt`, `verify-d035 14` with `verify 14` on the same machine): worst 3-round start (5,0,5) at 4 rounds,
 N = 2²⁰: 0.0040 (ChaCha 0.0041, noise threshold 0.0059; v0.4's worst start 0.0045). Constant decks at 4 rounds: 0.031–0.036 for every loop
 (ChaCha 0.0336, threshold 0.0469); loop 0 drops from 0.0389 (v0.4) to 0.0352. All at noise level.
+
+**Overnight trail bounds, D-035 constant decks** (`results/trails-4r-full-d035.txt`, `trails-4r-lin-d035.txt`, `trails-2r-nonce-d035.txt`; three runs
+sharing 8 threads, every case hit its time limit, so these are proven **lower bounds only**, no trail found):
+
+| Setting (time per case) | ChaCha | D-035 loops 0–7 |
+|---|---|---|
+| 4 rounds, full input, differential (2.5 h) | ≥ 25 | ≥ 24 (loops 1, 4, 7), ≥ 25 (others) |
+| 4 rounds, full input, linear (1.5 h) | ≥ 16 | ≥ 15 (loops 0, 1, 2, 6), ≥ 16 (others) |
+| 2 rounds, nonce input, differential (2.5 h) | ≥ 34 | ≥ 34 … ≥ 36 |
+
+A one-point gap at a time limit says how far the solver got, not that a loop is weaker; nothing here shows a D-035 loop below ChaCha. The
+optimum at 4 rounds (and 2-round nonce-only) stays open; it needs a faster model (e.g. per-round bounds or a dedicated search), not more time.

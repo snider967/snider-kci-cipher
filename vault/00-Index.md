@@ -5,7 +5,7 @@
 
 **Status:** Phase 2: spec **v0.4** on `main` (PRs #4, #5; v0.3 was PR #1); CI on 5 platforms (PR #2, $0 hard rule D-025). AVX2 keystream 3.1 GB/s, AEAD 1.27 GB/s; 1336 library + 69 CLI checks. Security analysis (PR #3) led to v0.4: every deck start now no weaker than ChaCha at 3 rounds. Next: SAT/MILP trail bounds (Q21 approved, D-026).
 **Branch:** work on topic branches, PRs into `main` (D-011). PRs #1–#5 are merged and their branches deleted.
-**Last updated:** 2026-12-05 (Session 03)
+**Last updated:** 2026-12-06 (Session 03)
 **Upstream:** https://github.com/snider967/snider-kci-cipher (branch `main`, HEAD `235cf8d` at the end of Session 02; the 2023 Python HEAD was `2a837a4`)
 
 ## Start here
