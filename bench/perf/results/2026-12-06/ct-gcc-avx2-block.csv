@@ -1,0 +1,16 @@
+env,cpu,Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz
+env,compiler,15.2.0
+env,cflags,gcc -O2  (library: make CFLAGS='-O2 ')
+env,kci_impl,avx2
+env,openssl,OpenSSL 3.5.5 27 Jan 2026
+env,libsodium,1.0.18 (aes-gcm available)
+env,tsc_ghz,3.0000
+env,core_ghz,4.4811
+columns,ct,target,impl,crop_percentile,n_fixed,n_random,mean_fixed_tsc,mean_random_tsc,t
+ct,block,avx2,1.000,2500264,2499736,625.00,624.17,0.875
+ct,block,avx2,0.999,2498414,2497923,605.86,605.74,1.740
+ct,block,avx2,0.990,2483361,2483081,602.32,602.27,0.996
+ct,block,avx2,0.950,2373878,2374285,591.03,591.03,0.058
+ct,block,avx2,0.900,2237901,2237830,588.36,588.35,1.056
+ct,block,avx2,0.750,1844006,1844529,583.54,583.54,0.422
+ct,block,avx2,0.500,1165742,1166171,578.62,578.62,0.178

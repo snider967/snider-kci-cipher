@@ -1,0 +1,23 @@
+env,cpu,Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz
+env,compiler,Ubuntu Clang 21.1.8 (6ubuntu1)
+env,cflags,clang -O2  (library: make CFLAGS='-O2 ')
+env,kci_impl,avx2
+env,openssl,OpenSSL 3.5.5 27 Jan 2026
+env,libsodium,1.0.18 (aes-gcm available)
+env,tsc_ghz,3.0000
+env,core_ghz,4.4387
+columns,kdf,run,rep,impl,lib,iterations,seconds
+kdf,1,0,avx2,kci,600000,0.438184
+kdf,1,0,avx2,openssl,600000,0.214463
+kdf,1,1,avx2,openssl,600000,0.212512
+kdf,1,1,avx2,kci,600000,0.441630
+kdf,1,2,avx2,kci,600000,0.438351
+kdf,1,2,avx2,openssl,600000,0.213107
+kdf,1,3,avx2,openssl,600000,0.213771
+kdf,1,3,avx2,kci,600000,0.450711
+kdf,1,4,avx2,kci,600000,0.447626
+kdf,1,4,avx2,openssl,600000,0.220559
+kdf,1,5,avx2,kci,600000,0.456593
+kdf,1,5,avx2,openssl,600000,0.214580
+kdf,1,6,avx2,kci,600000,0.438134
+kdf,1,6,avx2,openssl,600000,0.214332
