@@ -152,3 +152,16 @@ N = 2¹⁴ against ChaCha's 0.2072): **none passes strictly**. Starts over the b
   alone can break starts that a re-search of loops 4–7 would avoid. A real retune means re-running the search from loop 4 with an extra rule.
 - So the two criteria pull apart: the search's bias rule accepted loop 4 = candidate 26, and the trail rule would have rejected it.
   Whether to add a trail rule (or "ρ1/ρ3 must include 16") to the search is a design choice for the owner (D-033).
+
+### D-034 retune, and the ρ1 switch (same session)
+**Retune** (owner: 16 rule, D-034; `results/rotsearch-retune-d034.txt`): `kci_rotsearch retune 14` gives loop 4 = (8, 10, 16, 1), loop 5 = (8, 3, 16, 30),
+loops 0–3, 6, 7 kept; 0 of 512 starts above ChaCha's 3-round bias. New loops 4 and 5: weight 12 (differential) and 6 (linear) alone and in every
+(L, m, L) start except m = 0 (`results/trails-3r-retune-loops45.txt`). Not adopted into the spec yet.
+
+**New finding, already in v0.4: the ρ1 switch** (`results/trails-3r-retune-mid0.txt`, `results/trails-3r-rho1-switch.txt`):
+- Every start (x, 0, y) with x ≠ 0 has a 3-round trail of weight **10**; (0, 0, y) has 12. Loops 1–3, 6, 7 are unchanged by the retune, so v0.4 had this.
+- Cause (synthetic middle sets): weight 10 exactly when round 0 has **ρ1 = 8** and round 1 has **ρ1 = 16**; ρ2–ρ4 do not matter. ChaCha → loop 0
+  is 12 (both 16). The reverse switch (loop 0 first, a ρ1 = 8 loop next) gives **11**. Sampled: (1, 0, 1) at 0.000965 vs 2⁻¹⁰.
+- Loop 0 (KCI, Trawler, Myr Retriever ×2, Mox Opal; (16, 3, 24, 27)) is the only loop with ρ1 = 16. In a random deck about 7 of 64 three-round
+  windows give 10 and 7 of 64 give 11 — more often than the old loop 4 case (1 of 64). Margin note, not a break (2² at 3 rounds).
+- Options go to the owner (MtG-framed): keep; retune loop 0 with "ρ1 = 8 for every loop"; change the combo.

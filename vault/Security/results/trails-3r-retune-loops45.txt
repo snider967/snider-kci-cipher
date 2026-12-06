@@ -1,0 +1,69 @@
+# D-034 retuned table (loop 4 = (8,10,16,1), loop 5 = (8,3,16,30)): 3-round full-input trails, starts (L,m,L) for L = 4, 5; scratch retune_trails.py, 2026-12-05
+
+# retuned table, 3 rounds, input full, kind diff; loop 4 = (8, 10, 16, 1), loop 5 = (8, 3, 16, 30)
+
+  start (4, 0, 4): weight 10 per round [4, 0, 6]  (36 s)
+
+  start (5, 0, 5): weight 10 per round [4, 0, 6]  (43 s)
+
+  start (5, 5, 5): weight 12 per round [6, 0, 6]  (97 s)
+
+  start (5, 1, 5): weight 12 per round [6, 0, 6]  (101 s)
+
+  start (5, 2, 5): weight 12 per round [6, 0, 6]  (116 s)
+
+  start (4, 1, 4): weight 12 per round [6, 0, 6]  (121 s)
+
+  start (4, 3, 4): weight 12 per round [6, 0, 6]  (96 s)
+
+  start (4, 2, 4): weight 12 per round [6, 0, 6]  (135 s)
+
+  start (4, 4, 4): weight 12 per round [6, 0, 6]  (136 s)
+
+  start (5, 3, 5): weight 12 per round [6, 0, 6]  (97 s)
+
+  start (4, 5, 4): weight 12 per round [6, 0, 6]  (87 s)
+
+  start (4, 6, 4): weight 12 per round [6, 0, 6]  (82 s)
+
+  start (5, 6, 5): weight 12 per round [6, 0, 6]  (77 s)
+
+  start (5, 4, 5): weight 12 per round [6, 0, 6]  (102 s)
+
+  start (4, 7, 4): weight 12 per round [6, 0, 6]  (77 s)
+
+  start (5, 7, 5): weight 12 per round [6, 0, 6]  (75 s)
+
+# retuned table, 3 rounds, input full, kind lin; loop 4 = (8, 10, 16, 1), loop 5 = (8, 3, 16, 30)
+
+  start (4, 1, 4): weight 6 per round [2, 0, 4]  (9 s)
+
+  start (4, 4, 4): weight 6 per round [2, 0, 4]  (9 s)
+
+  start (5, 5, 5): weight 6 per round [2, 0, 4]  (9 s)
+
+  start (5, 1, 5): weight 6 per round [2, 0, 4]  (9 s)
+
+  start (5, 0, 5): weight 6 per round [2, 0, 4]  (10 s)
+
+  start (4, 2, 4): weight 6 per round [2, 0, 4]  (10 s)
+
+  start (5, 2, 5): weight 6 per round [2, 0, 4]  (12 s)
+
+  start (4, 0, 4): weight 6 per round [2, 0, 4]  (15 s)
+
+  start (4, 5, 4): weight 6 per round [2, 0, 4]  (8 s)
+
+  start (5, 3, 5): weight 6 per round [2, 0, 4]  (10 s)
+
+  start (5, 4, 5): weight 6 per round [2, 0, 4]  (10 s)
+
+  start (4, 3, 4): weight 6 per round [2, 0, 4]  (11 s)
+
+  start (5, 6, 5): weight 6 per round [2, 0, 4]  (10 s)
+
+  start (4, 6, 4): weight 6 per round [2, 0, 4]  (11 s)
+
+  start (4, 7, 4): weight 6 per round [2, 0, 4]  (8 s)
+
+  start (5, 7, 5): weight 6 per round [2, 0, 4]  (7 s)
