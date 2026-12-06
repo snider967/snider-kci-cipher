@@ -1,0 +1,7 @@
+# kci bench, v0.5 (branch v05-rotation-table) vs v0.4 (main 8f7d066), alternating runs, same machine (WSL, AVX2), 2026-12-06
+v0.5 run 1: AEAD encrypt (avx2) 1330 MB/s, password KDF 600000 iterations 0.45 s
+v0.4 run 1: AEAD encrypt (avx2) 1330 MB/s, password KDF 600000 iterations 0.45 s
+v0.5 run 2: AEAD encrypt (avx2) 1292 MB/s, password KDF 600000 iterations 0.46 s
+v0.4 run 2: AEAD encrypt (avx2) 1338 MB/s, password KDF 600000 iterations 0.46 s
+v0.5 run 3: AEAD encrypt (avx2) 1333 MB/s, password KDF 600000 iterations 0.45 s
+v0.4 run 3: AEAD encrypt (avx2) 1341 MB/s, password KDF 600000 iterations 0.46 s
