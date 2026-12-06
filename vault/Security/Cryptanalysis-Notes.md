@@ -173,3 +173,7 @@ vs 0.2072); 441 starts under 0.1 (D-034 table: 387).
 
 **All 512 three-loop starts, trails** (`results/trails-3r-d035-all512-{diff,lin}.txt`): differential **12** for every start, linear **6** for every
 start — ChaCha's values everywhere, no start lighter. (v0.4 had starts at 10 and 11: loop 4 on the column rounds, and the ρ1 switch.)
+
+**4-round bias** (`results/rotsearch-verify-d035.txt`, `verify-d035 14` with `verify 14` on the same machine): worst 3-round start (5,0,5) at 4 rounds,
+N = 2²⁰: 0.0040 (ChaCha 0.0041, noise threshold 0.0059; v0.4's worst start 0.0045). Constant decks at 4 rounds: 0.031–0.036 for every loop
+(ChaCha 0.0336, threshold 0.0469); loop 0 drops from 0.0389 (v0.4) to 0.0352. All at noise level.
