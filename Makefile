@@ -43,7 +43,7 @@ sanitize:
 	$(MAKE) BUILD=build-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
 	        LDFLAGS="-fsanitize=address,undefined" test
 
-# Security-analysis tools (spec section 12; results in vault/Security/Cryptanalysis-Notes.md). Not part of `make test`.
+# Security-analysis tools (spec section 12). Not part of `make test`.
 # OpenMP is optional: without it the tools run single-threaded.
 OMP ?= -fopenmp
 ANWARN := -std=c11 -Wall -Wextra -Wpedantic   # no -Wconversion: these are statistics tools full of doubles

@@ -1,4 +1,4 @@
-"""KCI-20 reference sketch, spec v0.5 (see vault/Refactor/KCI-Primitive-Design.md).
+"""KCI-20 reference sketch, spec v0.5 (see the KCI-20 specification).
 
 Spec check only. KATs come from the portable C path. Experimental, unreviewed cipher.
 Run:  python3 -I tools/kci_ref.py          (checks + provisional KAT)
@@ -10,7 +10,7 @@ import os, random, struct, sys
 M = 0xFFFFFFFF
 rotl = lambda x, n: ((x << n) | (x >> (32 - n))) & M
 
-# Per-iteration loop vectors (cd, mpil, msil, nmp, gat, tos, sos) measured from the 2023 Python (vault: KCI-Loop-Model)
+# Per-iteration loop vectors (cd, mpil, msil, nmp, gat, tos, sos) measured from the 2023 Python (loop model of the 2023 Python cipher)
 VEC = [(0,5,2,3,5,2,2), (1,10,10,0,10,6,4), (1,9,6,3,9,5,4), (1,7,7,0,8,5,3),
        (0,10,5,5,10,4,4), (2,13,9,4,13,8,5), (0,9,6,3,9,4,4), (0,7,7,0,9,4,4)]
 PACKED = [sum(x << (4 * i) for i, x in enumerate(v)) for v in VEC]

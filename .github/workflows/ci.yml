@@ -1,4 +1,4 @@
-# KCI-20 CI. HARD RULE: this repository must never incur any cost (decision D-025, vault/Project/Decisions-Log.md).
+# KCI-20 CI. HARD RULE: this repository must never incur any cost (decision D-025).
 # Every job here is checked by tools/check_ci_cost.py, which runs first and fails the workflow if a rule is broken:
 #   - standard GitHub-hosted runners only (free and unlimited for public repositories; "larger runners" are always billed)
 #   - every job runs only while the repository is public (a private repo would spend the free-minute quota;
