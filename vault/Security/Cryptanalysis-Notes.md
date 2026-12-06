@@ -165,3 +165,11 @@ loops 0–3, 6, 7 kept; 0 of 512 starts above ChaCha's 3-round bias. New loops 4
 - Loop 0 (KCI, Trawler, Myr Retriever ×2, Mox Opal; (16, 3, 24, 27)) is the only loop with ρ1 = 16. In a random deck about 7 of 64 three-round
   windows give 10 and 7 of 64 give 11 — more often than the old loop 4 case (1 of 64). Margin note, not a break (2² at 3 rounds).
 - Options go to the owner (MtG-framed): keep; retune loop 0 with "ρ1 = 8 for every loop"; change the combo.
+
+### D-035 retune: ρ1 = 8 for every loop (same session, night of 2026-12-05/06)
+**Search** (owner: D-035; `results/rotsearch-retune-d035.txt`, `kci_rotsearch retune2 14`): loop 0 → (8, 13, 16, 14), its first candidate meeting
+the rules; loops 1–7 keep their D-034 sets. Every loop is now (8, ρ2, 16, ρ4). 0 of 512 starts above ChaCha's 3-round bias (worst (5,0,5) 0.2009
+vs 0.2072); 441 starts under 0.1 (D-034 table: 387).
+
+**All 512 three-loop starts, trails** (`results/trails-3r-d035-all512-{diff,lin}.txt`): differential **12** for every start, linear **6** for every
+start — ChaCha's values everywhere, no start lighter. (v0.4 had starts at 10 and 11: loop 4 on the column rounds, and the ρ1 switch.)
