@@ -114,6 +114,7 @@ work found is greedy, not optimal).
 |---|---|---|
 | 1 round, nonce input | 3 | all 3 (sampled ok) |
 | 3 rounds, full input | 12 (6, 0, 6) | loops 0, 1, 2, 3, 5, 6, 7: 12 · **loop 4: 10 (5, 0, 5)**, sampled 0.00112 vs 2⁻¹⁰ = 0.00098 |
+| 4 rounds, full input | ≥ 18 (1000 s) | incomplete: loops 0–2 ≥ 18, loops 3–6 ≥ 19, loop 7 ≥ 21 (lower bounds only; no trail found) |
 | 2 rounds, nonce input | ≥ 28 (alone, 1500 s, no trail found) | incomplete: ≥ 7 … ≥ 11 after 15 min with 9 runs in parallel; loop 7 alone reached ≥ 26 in 280 s, and ≥ 28 in 1500 s with Matsui bounds (no trail found) |
 
 **Reading.**
