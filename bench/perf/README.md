@@ -11,6 +11,11 @@ sh bench/perf/run_study.sh 2026-12-06       # the full study (~1 h on an i7-9700
 python3 -I bench/perf/analyze.py bench/perf/results/2026-12-06
 ```
 
+Before/after comparisons of a library change use the same harness and protocol: `sh bench/perf/ab_poly1305.sh TAG BASE`
+builds this tree and the BASE commit against `kci_perf.c` and interleaves them, then
+`python3 -I bench/perf/ab_analyze.py bench/perf/results/TAG` writes `summary.md`, with the predictions checked at the end
+(first use: `results/2026-12-06-poly1305-avx2/`, the AVX2 Poly1305).
+
 ## What is measured
 | Library | Operations |
 |---|---|

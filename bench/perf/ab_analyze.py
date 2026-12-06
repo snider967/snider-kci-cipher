@@ -1,0 +1,152 @@
+"""Analysis for the before/after study written by ab_poly1305.sh (standard library only).
+
+    python3 -I bench/perf/ab_analyze.py bench/perf/results/2026-12-06-poly1305-avx2
+
+Writes summary.md in that directory. "old" and "new" are separate processes, so old/new is unpaired: ratio of medians
+with a conservative interval (lo_old / hi_new, hi_old / lo_new) from distribution-free 95 % order-statistic CIs.
+KCI vs OpenSSL inside the same process is paired by (run, round): median of per-round ratios with its order-statistic CI.
+The pre-registered criteria (lab notebook E-001, P1-P8) are checked mechanically at the end.
+"""
+import csv, glob, gzip, math, os, re, statistics, sys
+from collections import defaultdict
+
+D = sys.argv[1]
+OUT = []
+def w(s=''): OUT.append(s)
+
+def med_ci(xs, z=1.96):
+    xs = sorted(xs); n = len(xs)
+    if n < 6: return xs[0], xs[-1]
+    j = max(0, int(math.floor(n / 2 - z * math.sqrt(n) / 2)) - 1)
+    k = min(n - 1, int(math.ceil(n / 2 + z * math.sqrt(n) / 2)))
+    return xs[j], xs[k]
+def human(n):
+    return f'{n >> 20} MiB' if n >= 1 << 20 else (f'{n >> 10} KiB' if n >= 1024 and n % 1024 == 0 else f'{n} B')
+
+S = defaultdict(list)          # (build, lib, fam, op, size) -> [(run, round, ns, ghz)]
+env = defaultdict(dict)
+for path in sorted(glob.glob(os.path.join(D, 'speed-*.csv*'))):
+    build = re.search(r'speed-(.+?)-run\d+', path).group(1)
+    with (gzip.open if path.endswith('.gz') else open)(path, 'rt') as f:
+        for row in csv.reader(f):
+            if row[0] == 'env': env[build][row[1]] = ','.join(row[2:])
+            elif row[0] == 'sample':
+                run, rnd, impl, lib, fam, op, size, iters, ns, tk, g = row[1:]
+                S[(build, lib, fam, op, int(size))].append((int(run), int(rnd), float(ns), float(g)))
+sizes = sorted({k[4] for k in S})
+
+def stat(key):
+    ns = [s[2] for s in S[key]]
+    lo, hi = med_ci(ns)
+    g = statistics.median(s[3] for s in S[key])
+    return dict(n=len(ns), med=statistics.median(ns), lo=lo, hi=hi, ghz=g)
+def speedup(cc, lib, fam, op, size):
+    o, n = stat((f'{cc}-old', lib, fam, op, size)), stat((f'{cc}-new', lib, fam, op, size))
+    return o['med'] / n['med'], o['lo'] / n['hi'], o['hi'] / n['lo'], o, n
+def paired(build, a, b, size):
+    A = {(s[0], s[1]): s[2] for s in S[(build,) + a + (size,)]}
+    B = {(s[0], s[1]): s[2] for s in S[(build,) + b + (size,)]}
+    r = [A[k] / B[k] for k in A if k in B]
+    lo, hi = med_ci(r)
+    return statistics.median(r), lo, hi, len(r)
+
+meta = {}
+if os.path.exists(os.path.join(D, 'meta.csv')):
+    for row in csv.reader(open(os.path.join(D, 'meta.csv'))): meta[row[0]] = ','.join(row[1:])
+w(f'# Before/after: AVX2 Poly1305 ({os.path.basename(D.rstrip("/"))})')
+w()
+for k in ['date', 'date_end', 'git_new', 'git_old', 'runs', 'rounds', 'batch_ms', 'loadavg_start', 'loadavg_end']:
+    if k in meta: w(f'- {k}: `{meta[k]}`')
+for b in sorted(env): w(f'- {b}: {env[b].get("cflags", "")}; core clock median {statistics.median(s[3] for k, v in S.items() if k[0] == b for s in v):.3f} GHz')
+checks = {}
+for p in glob.glob(os.path.join(D, 'check-*.csv')):
+    checks[os.path.basename(p)] = 'check,total_failures,0' in open(p).read().splitlines()
+w(f'- correctness gate (`kci_perf check`): ' + ', '.join(f'{k}: {"pass" if v else "FAIL"}' for k, v in sorted(checks.items())))
+w()
+
+OPS = [('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-dec'),
+       ('kci-engine', 'ChaCha20-Poly1305', 'aead-enc'), ('kci-engine', 'ChaCha20-Poly1305', 'aead-dec'),
+       ('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc'),
+       ('openssl', 'AES-256-GCM', 'aead-enc')]
+R = {}
+for cc in ['gcc', 'clang']:
+    w(f'## {cc}: speed-up old/new (time ratio; > 1 = new is faster), 95 % conservative interval')
+    w()
+    w('| Op | ' + ' | '.join(human(s) for s in sizes) + ' |')
+    w('|---|' + '---|' * len(sizes))
+    for o in OPS:
+        cells = []
+        for s in sizes:
+            r, lo, hi, _, _ = speedup(cc, *o, s); R[(cc,) + o + (s,)] = (r, lo, hi)
+            cells.append(f'{r:.3f} [{lo:.3f}, {hi:.3f}]')
+        w(f'| {o[0]} {o[1]} {o[2]} | ' + ' | '.join(cells) + ' |')
+    w()
+    w(f'### {cc}: throughput, MB/s and core cycles/byte (median)')
+    w()
+    w('| Op | build | 64 B | 1500 B | 16 KiB | 1 MiB | cpb at 1 MiB |')
+    w('|---|---|---|---|---|---|---|')
+    for o in OPS[:4] + [('openssl', 'ChaCha20-Poly1305', 'aead-enc')]:
+        for v in ['old', 'new']:
+            st = {s: stat((f'{cc}-{v}',) + o + (s,)) for s in [64, 1500, 16384, 1 << 20]}
+            m = st[1 << 20]
+            w(f'| {o[0]} {o[1]} {o[2]} | {v} | ' + ' | '.join(f'{s / st[s]["med"] * 1e3:.0f}' for s in st) +
+              f' | {m["med"] * m["ghz"] / (1 << 20):.2f} |')
+    w()
+    w(f'### {cc}: KCI AEAD / OpenSSL ChaCha20-Poly1305 time, paired per round (same process)')
+    w()
+    w('| build | ' + ' | '.join(human(s) for s in sizes) + ' |')
+    w('|---|' + '---|' * len(sizes))
+    for v in ['old', 'new']:
+        cells = []
+        for s in sizes:
+            m, lo, hi, n = paired(f'{cc}-{v}', ('kci', 'KCI-20-Poly1305', 'aead-enc'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), s)
+            R[(cc, v, 'vs-openssl', s)] = (m, lo, hi)
+            cells.append(f'{m:.3f} [{lo:.3f}, {hi:.3f}]')
+        w(f'| {v} | ' + ' | '.join(cells) + ' |')
+    w()
+
+CT = {}
+for p in sorted(glob.glob(os.path.join(D, 'ct-*.csv'))):
+    for row in csv.reader(open(p)):
+        if row[0] == 'ct': CT.setdefault(row[1], []).append((float(row[3]), float(row[4]) + float(row[5]), float(row[8])))
+if CT:
+    w('## Constant time (dudect, Welch t by crop percentile)')
+    w()
+    w('| target | n | ' + ' | '.join(f'crop {c:.3f}' for c, _, _ in next(iter(CT.values()))) + ' | max abs t |')
+    w('|---|---|' + '---|' * (len(next(iter(CT.values()))) + 1))
+    for t, rows in CT.items():
+        w(f'| {t} | {rows[0][1]:.0f} | ' + ' | '.join(f'{x[2]:.2f}' for x in rows) + f' | {max(abs(x[2]) for x in rows):.2f} |')
+    w()
+
+# ---- pre-registered criteria (lab notebook E-001)
+M = 1 << 20
+def verdict(ok): return '**pass**' if ok else '**FAIL**'
+w('## Pre-registered criteria (E-001)')
+w()
+for cc in ['gcc', 'clang']:
+    r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', M)]
+    w(f'- P1 {cc}: enc 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs >= 1.5 and lower bound > 1.4: {verdict(r[0] >= 1.5 and r[1] > 1.4)}')
+    r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-dec', M)]
+    w(f'- P2 {cc}: dec 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict(r[0] >= 1.5 and r[1] > 1.4)}')
+    r = R[(cc, 'kci-engine', 'ChaCha20-Poly1305', 'aead-enc', M)]
+    w(f'- P3 {cc}: ChaCha20-Poly1305 on KCI engine 1 MiB speed-up {r[0]:.3f}: {verdict(r[0] >= 1.5)}')
+    r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', 1500)]
+    w(f'- P4 {cc}: enc 1500 B speed-up {r[0]:.3f}; predicted 1.2-1.7: {verdict(1.2 <= r[0] <= 1.7)}')
+    for s in [16, 64]:
+        r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', s)]
+        w(f'- P5 {cc}: enc {s} B ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict((r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03))}')
+    for o in [('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
+        bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
+        w(f'- P6 {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
+          + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
+    r = R[(cc, 'new', 'vs-openssl', M)]; r0 = R[(cc, 'old', 'vs-openssl', M)]
+    w(f'- P7 {cc}: KCI/OpenSSL time at 1 MiB {r0[0]:.3f} -> {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; predicted 1.0-1.3: {verdict(1.0 <= r[0] <= 1.3)}')
+if CT:
+    for t in ['poly1k', 'aead1k', 'aead64']:
+        if t in CT:
+            m = max(abs(x[2]) for x in CT[t]); w(f'- P8 {t}: max |t| = {m:.2f}; needs < 4.5: {verdict(m < 4.5)}')
+    if 'memcmp' in CT:
+        m = max(abs(x[2]) for x in CT['memcmp']); w(f'- P8 control memcmp: max |t| = {m:.1f}; must be > 10: {verdict(m > 10)}')
+w()
+open(os.path.join(D, 'summary.md'), 'w').write('\n'.join(OUT) + '\n')
+print('\n'.join(OUT))

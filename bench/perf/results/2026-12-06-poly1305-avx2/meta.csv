@@ -1,0 +1,11 @@
+date,2026-12-06T14:20:44-04:00
+kernel,6.18.33.2-microsoft-standard-WSL2
+loadavg_start,0.56 0.27 0.50 1/432 546
+git_new,4ac9f97bf2c99844834cbbf7db9dcb88146eb008 + working tree
+git_old,1be11ea2d5931e226165b91d2e16d9839dbf01e3
+runs,5
+rounds,60
+batch_ms,4
+ct_n,5000000
+loadavg_end,1.00 1.00 0.96 1/416 1158
+date_end,2026-12-06T14:46:48-04:00
