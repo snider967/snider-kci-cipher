@@ -42,6 +42,9 @@ decryptor must round-trip and must reject a flipped tag; SHA-256 and PBKDF2 KCI 
 - **Randomised interleaved block design:** each round times every cell once, in a fresh random order (seeded per run).
   Slow drift (temperature, background load, frequency) then hits every cell alike instead of biasing one, and two cells of the
   same round are measured seconds apart, so their per-round ratio is a **paired** comparison.
+  Pairing mainly guards against bias; it adds little precision on this machine. In E-001 the per-round correlation of the
+  KCI-20 and ChaCha20 stream times is only 0.13–0.40, and the IQR of the per-round ratio is 0.62–1.41 times that of the raw
+  times. The precision comes from the 300 samples per cell.
 - Replication: 5 independent process runs x 60 rounds per build = 300 samples per cell; the 4 builds' runs are interleaved
   with a rotating order. 1 s warm-up before calibration.
 - Statistics (`analyze.py`, standard library only): medians with distribution-free 95 % order-statistic CIs; paired
