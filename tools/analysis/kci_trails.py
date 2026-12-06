@@ -16,9 +16,10 @@ Usage (from the repo root, with the project venv: `.venv/bin/python -I tools/ana
   selftest                         exhaustive Lipmaa-Moriai and Wallen checks on small words + sampled trail checks
   --kind lin                       linear trails (Wallen) instead of differential; weight w means |correlation| 2^-w
   best ROUNDS DECK [--input full|nonce] [--max W] [--timeout S] [--start W] [--check]
-                                   minimum trail weight; DECK = chacha | v03:LOOPS | LOOPS (e.g. 3 or 3,3,7; cycled)
+                                   minimum trail weight; DECK = chacha | LOOPS (v0.5 table, e.g. 3 or 3,3,7; cycled)
+                                   | v03:LOOPS | v04:LOOPS | d034:LOOPS (older tables, for comparison)
   table ROUNDS [DECK ...] [--input ...] [--timeout S] [--jobs N] [--check]
-                                   the same for several decks in parallel (default: ChaCha and each v0.4 loop on every round)
+                                   the same for several decks in parallel (default: ChaCha and each v0.5 loop on every round)
   --input nonce limits the input difference to the counter and nonce words (S12-S15), all an attacker controls.
 """
 import argparse, os, random, sys, time
@@ -154,21 +155,23 @@ class LinModel(Model):
         return ws
 
 
-# Candidate rotation tables (not adopted into the spec): outputs of kci_rotsearch retune (D-034) and retune2 (D-035), Session 03.
-CANDIDATE_TABLES = {
+# Other rotation tables, for comparison: v0.3, v0.4, and the intermediate D-034 table of Session 03. The D-035 table is v0.5 (FROZEN, D-036).
+OTHER_TABLES = {
+    'v03': kci_ref.FROZEN_V03,
+    'v04': kci_ref.FROZEN_V04,
     'd034': [(16, 3, 24, 27), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2), (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)],
-    'd035': [(8, 13, 16, 14), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2), (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)],
+    'd035': kci_ref.FROZEN,
 }
 
 
 def parse_deck(spec, rounds):
-    """chacha | LOOPS | v03:LOOPS | d034:LOOPS | d035:LOOPS (LOOPS comma-separated, cycled over the rounds)."""
+    """chacha | LOOPS (v0.5 table) | v03:LOOPS | v04:LOOPS | d034:LOOPS | d035:LOOPS (LOOPS comma-separated, cycled over the rounds)."""
     if spec == 'chacha':
         return [CHACHA_ROT] * rounds, 'ChaCha'
     table, prefix = kci_ref.FROZEN, ''
     if ':' in spec:
         prefix, spec = spec.split(':', 1)
-        table = kci_ref.FROZEN_V03 if prefix == 'v03' else CANDIDATE_TABLES[prefix]
+        table = OTHER_TABLES[prefix]
         prefix += ' '
     loops = [int(t) for t in spec.split(',')]
     deck = [loops[r % len(loops)] for r in range(rounds)]
@@ -458,7 +461,7 @@ def cmd_selftest(_):
         print(f'Wallen encoding, n = {n}: {bad} mismatches out of {1 << (3 * n)}')
         if bad:
             return 1
-    # 3. sampled trails on the real rounds (ChaCha and every v0.4 loop)
+    # 3. sampled trails on the real rounds (ChaCha and every v0.5 loop)
     fails = 0
     for kind, round_list in (('diff', (1, 2)), ('lin', (1,))):
         for rounds in round_list:

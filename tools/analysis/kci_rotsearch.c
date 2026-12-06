@@ -13,12 +13,12 @@
  *   drawn from splitmix64 seeded with the loop's packed vector packed[s] (the 2023 KCI loop heritage, spec 4.3), under the
  *   spec 4.3 rules. A candidate is accepted when every start made of it and the loops accepted so far passes the criterion.
  *
- *   usage: build/kci_rotsearch starts|search|verify|verify-d035|retune|retune2 [log2_samples [tolerance]]
+ *   usage: build/kci_rotsearch starts|search|verify|verify-v04|retune|retune2 [log2_samples [tolerance]]
  *          retune: the D-034 re-search from loop 4 with the 16 rule (rho1/rho3 must include 16).
  *          retune2: the D-035 re-search from loop 0 on the D-034 table, adding rho1 = 8 for every loop.
- *          verify-d035: the verify checks on the D-035 table.
+ *          verify: checks of the v0.5 table (= the D-035 output, D-036); verify-v04: the same checks of the v0.4 table.
  *          starts: 3-round bias of all 512 starts of the v0.3 table; search: run the search and print the new table;
- *          verify: checks of the table compiled into V04 below. tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
+ *          tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
  *          which allows for the estimation noise when deciding whether to keep a v0.3 set.
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "analysis_common.h"
@@ -78,6 +78,11 @@ static const uint8_t V03[KCI_LOOPS][4] = {
     {8, 29, 24, 10}, {24, 25, 16, 18}, {16, 21, 24, 30}, {8, 22, 16, 27},
 };
 /* the search result (filled in after running `search`; see the spec v0.4 draft) */
+/* v0.5 (D-036): output of `retune` then `retune2` below; rho1 = 8, rho3 = 16 for every loop */
+static const uint8_t V05[KCI_LOOPS][4] = {
+    {8, 13, 16, 14}, {8, 11, 16, 25}, {8, 5, 16, 10}, {8, 13, 16, 2},
+    {8, 10, 16, 1}, {8, 3, 16, 30}, {8, 4, 16, 25}, {8, 12, 16, 1},
+};
 static const uint8_t V04[KCI_LOOPS][4] = {   /* `search 14` (strict, tolerance 1.0), 2026-11-27 */
     {16, 3, 24, 27}, {8, 11, 16, 25}, {8, 5, 16, 10}, {8, 13, 16, 2},
     {8, 14, 24, 17}, {8, 3, 16, 14}, {8, 4, 16, 25}, {8, 12, 16, 1},
@@ -191,15 +196,10 @@ int main(int argc, char **argv) {
         table_starts((const uint8_t (*)[4])table, logn, t, NULL);
         return 0;
     }
-    if (strcmp(mode, "verify") == 0 || strcmp(mode, "verify-d035") == 0) {
-        /* verify: the v0.4 table; verify-d035: the D-035 candidate table (output of retune2, not adopted into the spec) */
-        static const uint8_t D035[KCI_LOOPS][4] = {
-            {8, 13, 16, 14}, {8, 11, 16, 25}, {8, 5, 16, 10}, {8, 13, 16, 2},
-            {8, 10, 16, 1}, {8, 3, 16, 30}, {8, 4, 16, 25}, {8, 12, 16, 1},
-        };
-        const int d = strcmp(mode, "verify-d035") == 0;
-        const uint8_t (*T)[4] = d ? D035 : V04;
-        const char *name = d ? "D-035" : "v0.4";
+    if (strcmp(mode, "verify") == 0 || strcmp(mode, "verify-v04") == 0) {
+        const int old = strcmp(mode, "verify-v04") == 0;
+        const uint8_t (*T)[4] = old ? V04 : V05;
+        const char *name = old ? "v0.4" : "v0.5";
         printf("\n## %s table, all 512 starts\n", name);
         int ws[3];
         table_starts(T, logn, t, ws);
@@ -221,6 +221,6 @@ int main(int argc, char **argv) {
         memcpy(base[5], (uint8_t[4]){8, 3, 16, 30}, 4);
         return retune((const uint8_t (*)[4])base, "D-034", 0, 1, logn, t);
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-d035|retune|retune2 [log2_samples [tolerance]]\n");
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|retune|retune2 [log2_samples [tolerance]]\n");
     return 2;
 }
