@@ -154,15 +154,25 @@ class LinModel(Model):
         return ws
 
 
+# Candidate rotation tables (not adopted into the spec): outputs of kci_rotsearch retune (D-034) and retune2 (D-035), Session 03.
+CANDIDATE_TABLES = {
+    'd034': [(16, 3, 24, 27), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2), (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)],
+    'd035': [(8, 13, 16, 14), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2), (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)],
+}
+
+
 def parse_deck(spec, rounds):
+    """chacha | LOOPS | v03:LOOPS | d034:LOOPS | d035:LOOPS (LOOPS comma-separated, cycled over the rounds)."""
     if spec == 'chacha':
         return [CHACHA_ROT] * rounds, 'ChaCha'
-    table = kci_ref.FROZEN
-    if spec.startswith('v03:'):
-        table, spec = kci_ref.FROZEN_V03, spec[4:]
+    table, prefix = kci_ref.FROZEN, ''
+    if ':' in spec:
+        prefix, spec = spec.split(':', 1)
+        table = kci_ref.FROZEN_V03 if prefix == 'v03' else CANDIDATE_TABLES[prefix]
+        prefix += ' '
     loops = [int(t) for t in spec.split(',')]
     deck = [loops[r % len(loops)] for r in range(rounds)]
-    return [table[s] for s in deck], 'deck ' + ','.join(map(str, deck))
+    return [tuple(table[s]) for s in deck], prefix + 'deck ' + ','.join(map(str, deck))
 
 
 def build(rots, input_mode, n=32, kind="diff", first_round=0):

@@ -13,9 +13,10 @@
  *   drawn from splitmix64 seeded with the loop's packed vector packed[s] (the 2023 KCI loop heritage, spec 4.3), under the
  *   spec 4.3 rules. A candidate is accepted when every start made of it and the loops accepted so far passes the criterion.
  *
- *   usage: build/kci_rotsearch starts|search|verify|retune|retune2 [log2_samples [tolerance]]
+ *   usage: build/kci_rotsearch starts|search|verify|verify-d035|retune|retune2 [log2_samples [tolerance]]
  *          retune: the D-034 re-search from loop 4 with the 16 rule (rho1/rho3 must include 16).
  *          retune2: the D-035 re-search from loop 0 on the D-034 table, adding rho1 = 8 for every loop.
+ *          verify-d035: the verify checks on the D-035 table.
  *          starts: 3-round bias of all 512 starts of the v0.3 table; search: run the search and print the new table;
  *          verify: checks of the table compiled into V04 below. tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
  *          which allows for the estimation noise when deciding whether to keep a v0.3 set.
@@ -190,17 +191,24 @@ int main(int argc, char **argv) {
         table_starts((const uint8_t (*)[4])table, logn, t, NULL);
         return 0;
     }
-    if (strcmp(mode, "verify") == 0) {
-        if (V04[1][0] == 0) { printf("V04 is not filled in yet\n"); return 1; }
-        printf("\n## v0.4 table, all 512 starts\n");
+    if (strcmp(mode, "verify") == 0 || strcmp(mode, "verify-d035") == 0) {
+        /* verify: the v0.4 table; verify-d035: the D-035 candidate table (output of retune2, not adopted into the spec) */
+        static const uint8_t D035[KCI_LOOPS][4] = {
+            {8, 13, 16, 14}, {8, 11, 16, 25}, {8, 5, 16, 10}, {8, 13, 16, 2},
+            {8, 10, 16, 1}, {8, 3, 16, 30}, {8, 4, 16, 25}, {8, 12, 16, 1},
+        };
+        const int d = strcmp(mode, "verify-d035") == 0;
+        const uint8_t (*T)[4] = d ? D035 : V04;
+        const char *name = d ? "D-035" : "v0.4";
+        printf("\n## %s table, all 512 starts\n", name);
         int ws[3];
-        table_starts(V04, logn, t, ws);
+        table_starts(T, logn, t, ws);
         printf("\n## worst start (%d,%d,%d) at 4 rounds, N = 2^%d\n", ws[0], ws[1], ws[2], logn + 6);
-        printf("  r=4 max|eps| = %.4f (threshold %.4f); ChaCha r=4 = %.4f\n", bias_start(V04, ws[0], ws[1], ws[2], 4, logn + 6),
+        printf("  r=4 max|eps| = %.4f (threshold %.4f); ChaCha r=4 = %.4f\n", bias_start(T, ws[0], ws[1], ws[2], 4, logn + 6),
                6.0 / sqrt((double)(1L << (logn + 6))), chacha_bias(4, logn + 6));
-        printf("\n## v0.4 constant decks, 4 rounds (N = 2^%d)\n", logn);
+        printf("\n## %s constant decks, 4 rounds (N = 2^%d)\n", name, logn);
         for (int s = 0; s < KCI_LOOPS; s++)
-            printf("  loop %d x20: r=4 max|eps| = %.4f (threshold %.4f)\n", s, bias_start(V04, s, s, s, 4, logn), 6.0 / sqrt((double)(1L << logn)));
+            printf("  loop %d x20: r=4 max|eps| = %.4f (threshold %.4f)\n", s, bias_start(T, s, s, s, 4, logn), 6.0 / sqrt((double)(1L << logn)));
         printf("  chacha:      r=4 max|eps| = %.4f\n", chacha_bias(4, logn));
         return 0;
     }
@@ -213,6 +221,6 @@ int main(int argc, char **argv) {
         memcpy(base[5], (uint8_t[4]){8, 3, 16, 30}, 4);
         return retune((const uint8_t (*)[4])base, "D-034", 0, 1, logn, t);
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|retune|retune2 [log2_samples [tolerance]]\n");
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-d035|retune|retune2 [log2_samples [tolerance]]\n");
     return 2;
 }
