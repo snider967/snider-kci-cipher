@@ -76,5 +76,10 @@ Same machine, alternating runs of v0.4 and v0.3 builds: raw stream AVX2 2 673–
 AEAD 1 227–1 233 (v0.3 1 237–1 250). Unchanged within noise, as expected: the d rotations are still byte shuffles. (The raw-stream figure is below the
 earlier 3 077 MB/s for both versions alike, which points at the machine state that day, not the table.)
 
+## Spec v0.5 (D-036)
+Alternating runs of v0.5 and v0.4 builds (`vault/Security/results/v05-bench-vs-v04.txt`): AEAD AVX2 1 292–1 333 MB/s (v0.4 1 330–1 341), KDF
+0.45–0.46 s for both. Unchanged within noise: d rotations are still byte shuffles. Since v0.5 fixes ρ1 = 8 and ρ3 = 16 for every loop, the AVX2 path
+could use fixed shuffles for the d rotations instead of key-selected masks; that is a code change for the owner to decide, not done.
+
 ## Baseline numbers (Python)
 _Not measured yet._
