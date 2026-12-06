@@ -114,7 +114,7 @@ work found is greedy, not optimal).
 |---|---|---|
 | 1 round, nonce input | 3 | all 3 (sampled ok) |
 | 3 rounds, full input | 12 (6, 0, 6) | loops 0, 1, 2, 3, 5, 6, 7: 12 · **loop 4: 10 (5, 0, 5)**, sampled 0.00112 vs 2⁻¹⁰ = 0.00098 |
-| 2 rounds, nonce input | ≥ 9 | incomplete: ≥ 7 … ≥ 11 after 15 min with 9 runs in parallel; loop 7 alone reached ≥ 26 in 280 s, and ≥ 28 in 1500 s with Matsui bounds (no trail found) |
+| 2 rounds, nonce input | ≥ 28 (alone, 1500 s, no trail found) | incomplete: ≥ 7 … ≥ 11 after 15 min with 9 runs in parallel; loop 7 alone reached ≥ 26 in 280 s, and ≥ 28 in 1500 s with Matsui bounds (no trail found) |
 
 **Reading.**
 - Loops 3 and 7 (the small ρ4 = 2 and 1, flagged in §13) are **not** weaker than ChaCha in these bounds.
@@ -142,3 +142,12 @@ trails of ChaCha and loops 3, 4, 7 sampled ok; `results/trails-3r-lin.txt`):
 every set whose byte rotations are **ρ1, ρ3 = 8 and 24** (either order) has a 3-round weight of **10**; every set that includes **16** has **12**
 (ChaCha's value). Loop 4 (8, 14, 24, 17) is the only v0.4 loop without a 16 among ρ1/ρ3, which explains the finding. Candidates 28–30 and
 33–35 include 16 and reach 12, but none has been checked against the v0.4 3-round bias criterion (`kci_rotsearch`), so none is proposed yet.
+
+**Bias check of those candidates** (`results/bias-3r-loop4-candidates.txt`; the v0.4 table with only loop 4 swapped, all 512 starts at
+N = 2¹⁴ against ChaCha's 0.2072): **none passes strictly**. Starts over the bar: 27: 37 · 28: 57 · **29 (8, 10, 16, 1): 1** (start (5,4,2),
+0.2124, 2.5 % over, inside sampling noise) · 30: 20 · 31: 2 · 32: 6 · 33: 61 · 34: 11 · 35: 5 · 36: 9.
+- Candidate 29 is the only one that is both at ChaCha's trail weight (12) and essentially at the bias bar. It fails the strict rule by one start.
+- The comparison is not fully fair to the candidates: the real search picked loops 5–7 *with* v0.4 loop 4 in place, so swapping loop 4
+  alone can break starts that a re-search of loops 4–7 would avoid. A real retune means re-running the search from loop 4 with an extra rule.
+- So the two criteria pull apart: the search's bias rule accepted loop 4 = candidate 26, and the trail rule would have rejected it.
+  Whether to add a trail rule (or "ρ1/ρ3 must include 16") to the search is a design choice for the owner (D-033).

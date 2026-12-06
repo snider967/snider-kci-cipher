@@ -13,3 +13,4 @@
 
 # single case alone (best 2 7 --input nonce, killed after 280 s): weight >= 26 proven
 # single case alone with Matsui bounds (best 2 7 --input nonce --matsui --timeout 1500): weight >= 28 proven, no trail found in 1500 s (2026-12-05 20:15)
+# ChaCha alone (best 2 chacha --input nonce --timeout 1500, no Matsui, machine loaded): weight >= 28 proven, no trail found in 1500 s (2026-12-05 20:41); same as loop 7
