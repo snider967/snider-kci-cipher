@@ -1,0 +1,28 @@
+# kci_trails.py (pysat 1.9.dev25, cadical195), 2026-12-05, WSL Ubuntu, 8 threads
+# command: table 3 --check --timeout 300 (first run, linear search)
+3 round(s), input full, time limit 300.0 s per case, 9 cases
+  deck 6,6,6                 (8, 4, 16, 25)    12  per round [6, 0, 6]   101.8 s
+    (weight 12: too heavy to sample)
+  deck 3,3,3                 (8, 13, 16, 2)    12  per round [6, 0, 6]   97.9 s
+    (weight 12: too heavy to sample)
+  deck 0,0,0                 (16, 3, 24, 27)   12  per round [6, 0, 6]   95.3 s
+    (weight 12: too heavy to sample)
+  deck 2,2,2                 (8, 5, 16, 10)    12  per round [6, 0, 6]   97.0 s
+    (weight 12: too heavy to sample)
+  deck 5,5,5                 (8, 3, 16, 14)    12  per round [6, 0, 6]   99.9 s
+    (weight 12: too heavy to sample)
+  ChaCha                     (16, 12, 8, 7)    12  per round [6, 0, 6]   97.7 s
+    (weight 12: too heavy to sample)
+  deck 4,4,4                 (8, 14, 24, 17)   10  per round [5, 0, 5]   35.9 s
+    sampled on the real rounds: 0.00112 over 262144 (model 2^-10 = 0.000977)  ok
+  deck 1,1,1                 (8, 11, 16, 25)   12  per round [6, 0, 6]   99.4 s
+    (weight 12: too heavy to sample)
+  deck 7,7,7                 (8, 12, 16, 1)    12  per round [6, 0, 6]   48.3 s
+    (weight 12: too heavy to sample)
+
+# re-run with the final tool: table 3 chacha 4 --check
+3 round(s), input full, time limit None s per case, 2 cases
+  deck 4,4,4                 (8, 14, 24, 17)   10       per round [5, 0, 5]   22.8 s
+    sampled on the real rounds: 0.00112 over 262144 (model 2^-10 = 0.000977)  ok
+  ChaCha                     (16, 12, 8, 7)    12       per round [6, 0, 6]   39.2 s
+    (weight 12: too heavy to sample)

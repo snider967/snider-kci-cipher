@@ -1,0 +1,29 @@
+# D-035 retune: build/kci_rotsearch retune2 14, WSL Ubuntu, 8 threads
+Sat Dec  5 22:49:03 AST 2026
+# KCI-20 rotation search, mode retune2, N = 2^14; bar = 1.00 x ChaCha's 3-round max|eps| = 0.2072
+# retune from loop 0 on the D-034 table; rules: 16 rule, rho1 = 8
+  loop 0: D-034 set {16,3,24,27} breaks a rule; searching
+  loop 0: candidate 1 (of the sets meeting the rules) {8,13,16,14} accepted, worst start 0.1359
+  loop 1: kept D-034 set {8,11,16,25}, worst start 0.1742
+  loop 2: kept D-034 set {8,5,16,10}, worst start 0.1110
+  loop 3: kept D-034 set {8,13,16,2}, worst start 0.1742
+  loop 4: kept D-034 set {8,10,16,1}, worst start 0.1378
+  loop 5: kept D-034 set {8,3,16,30}, worst start 0.2009
+  loop 6: kept D-034 set {8,4,16,25}, worst start 0.1807
+  loop 7: kept D-034 set {8,12,16,1}, worst start 0.1808
+
+## retuned table
+  {8, 13, 16, 14},
+  {8, 11, 16, 25},
+  {8, 5, 16, 10},
+  {8, 13, 16, 2},
+  {8, 10, 16, 1},
+  {8, 3, 16, 30},
+  {8, 4, 16, 25},
+  {8, 12, 16, 1},
+
+## retuned table, all 512 starts
+  starts above the bar (0.2072): 0 of 512; worst start (5,0,5) = 0.2009
+  histogram of 3-round max|eps|:  0.0-0.1: 441  0.1-0.2: 70  0.2-0.3: 1  0.3-0.4: 0  0.4-0.5: 0  0.5-0.6: 0  0.6-0.7: 0  0.7-1.0: 0
+  worst start containing each loop:  0: 0.201  1: 0.181  2: 0.181  3: 0.174  4: 0.156  5: 0.201  6: 0.181  7: 0.181
+Sat Dec  5 22:50:56 AST 2026

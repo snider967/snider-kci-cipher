@@ -1,0 +1,61 @@
+# D-034 retune: build/kci_rotsearch retune 14 (v0.4 search re-run from loop 4 with the 16 rule), 2026-12-05 21:53, WSL Ubuntu, 8 threads
+# KCI-20 rotation search, mode retune, N = 2^14; bar = 1.00 x ChaCha's 3-round max|eps| = 0.2072
+  loop 4: v0.4 set {8,14,24,17} has no 16; searching
+  loop 4: candidate 1 {24,11,16,9} fails (0.2910)
+  loop 4: candidate 2 {24,4,16,13} fails (0.4636)
+  loop 4: candidate 3 {24,15,16,3} fails (0.2083)
+  loop 4: candidate 4 {16,2,24,19} fails (0.3683)
+  loop 4: candidate 5 {16,21,24,31} fails (0.2350)
+  loop 4: candidate 6 {16,6,8,1} fails (0.2078)
+  loop 4: candidate 7 {16,23,8,18} fails (0.2972)
+  loop 4: candidate 8 {16,14,8,31} fails (0.3385)
+  loop 4: candidate 9 {16,11,8,17} fails (0.4427)
+  loop 4: candidate 10 {24,6,16,13} fails (0.4675)
+  loop 4: candidate 11 {24,19,16,23} fails (0.2545)
+  loop 4: candidate 12 {24,23,16,26} fails (0.2363)
+  loop 4: candidate 13 {16,19,24,7} fails (0.2599)
+  loop 4: candidate 14 {8,23,16,14} fails (0.4744)
+  loop 4: candidate 15 {24,23,16,7} fails (0.3313)
+  loop 4: candidate 16 {8,31,16,10} fails (0.5990)
+  loop 4: candidate 17 {16,28,24,1} fails (0.2410)
+  loop 4: candidate 18 {16,18,8,9} fails (0.2561)
+  loop 4: candidate 19 {24,29,16,14} fails (0.2579)
+  loop 4: candidate 20 {24,2,16,9} fails (0.3317)
+  loop 4: candidate 21 {8,31,16,18} fails (0.5769)
+  loop 4: candidate 22 (of the 16-rule sets) {8,10,16,1} accepted, worst start 0.1902
+  loop 5: v0.4 set {8,3,16,14} fails the bias rule; searching
+  loop 5: candidate 1 {8,10,16,17} fails (0.2560)
+  loop 5: candidate 2 {16,29,24,7} fails (0.2075)
+  loop 5: candidate 3 {16,15,8,2} fails (0.4680)
+  loop 5: candidate 4 {16,12,24,21} fails (0.2142)
+  loop 5: candidate 5 {8,18,16,7} fails (0.2205)
+  loop 5: candidate 6 {8,26,16,1} fails (0.2196)
+  loop 5: candidate 7 {16,7,8,27} fails (0.2424)
+  loop 5: candidate 8 {24,9,16,2} fails (0.2914)
+  loop 5: candidate 9 {24,25,16,11} fails (0.3373)
+  loop 5: candidate 10 {16,23,8,3} fails (0.4755)
+  loop 5: candidate 11 {8,15,16,11} fails (0.2126)
+  loop 5: candidate 12 {16,7,24,9} fails (0.4064)
+  loop 5: candidate 13 {8,3,16,14} fails (0.2124)
+  loop 5: candidate 14 {16,2,8,17} fails (0.2411)
+  loop 5: candidate 15 {24,26,16,3} fails (0.2528)
+  loop 5: candidate 16 {16,3,8,9} fails (0.2366)
+  loop 5: candidate 17 {16,13,24,5} fails (0.2849)
+  loop 5: candidate 18 (of the 16-rule sets) {8,3,16,30} accepted, worst start 0.2054
+  loop 6: kept v0.4 set {8,4,16,25}, worst start 0.1901
+  loop 7: kept v0.4 set {8,12,16,1}, worst start 0.1891
+
+## retuned table
+  {16, 3, 24, 27},
+  {8, 11, 16, 25},
+  {8, 5, 16, 10},
+  {8, 13, 16, 2},
+  {8, 10, 16, 1},
+  {8, 3, 16, 30},
+  {8, 4, 16, 25},
+  {8, 12, 16, 1},
+
+## retuned table, all 512 starts
+  starts above the bar (0.2072): 0 of 512; worst start (5,3,0) = 0.2054
+  histogram of 3-round max|eps|:  0.0-0.1: 387  0.1-0.2: 122  0.2-0.3: 3  0.3-0.4: 0  0.4-0.5: 0  0.5-0.6: 0  0.6-0.7: 0  0.7-1.0: 0
+  worst start containing each loop:  0: 0.205  1: 0.181  2: 0.200  3: 0.205  4: 0.190  5: 0.205  6: 0.190  7: 0.189

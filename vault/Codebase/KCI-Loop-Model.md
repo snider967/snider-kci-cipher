@@ -47,6 +47,6 @@ The action functions can be kept as documentation, or as a unit test that rebuil
 
 All `nmp ≥ 0`, so no negative numbers appear in the loop state.
 
-## MtG-accuracy notes (owner to confirm; does not affect the port)
-- Loop 6 comment says Chromatic **Sphere** but uses `sac_artifact(..., does_draw=False)`. Sphere does draw when activated, but here it is sacrificed to KCI rather than activated. Probably intentional.
-- Loop 3 sacrifices KCI to itself (`# Sac KCI`) and recasts it for 4. Worth checking that this is legal.
+## MtG-accuracy notes (confirmed by the owner 2026-12-05, D-030 and D-031)
+- Loop 6 comment says Chromatic **Sphere** but uses `sac_artifact(..., does_draw=False)`. Sphere does draw when activated, but here it is sacrificed to KCI rather than activated. Intended (D-031).
+- Loop 3 sacrifices KCI to itself (`# Sac KCI`) and recasts it for 4. Legal and kept (D-030).

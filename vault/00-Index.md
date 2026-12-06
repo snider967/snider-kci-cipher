@@ -5,7 +5,7 @@
 
 **Status:** Phase 2: spec **v0.4** on `main` (PRs #4, #5; v0.3 was PR #1); CI on 5 platforms (PR #2, $0 hard rule D-025). AVX2 keystream 3.1 GB/s, AEAD 1.27 GB/s; 1336 library + 69 CLI checks. Security analysis (PR #3) led to v0.4: every deck start now no weaker than ChaCha at 3 rounds. Next: SAT/MILP trail bounds (Q21 approved, D-026).
 **Branch:** work on topic branches, PRs into `main` (D-011). PRs #1–#5 are merged and their branches deleted.
-**Last updated:** 2026-11-27 (Session 02)
+**Last updated:** 2026-12-06 (Session 03)
 **Upstream:** https://github.com/snider967/snider-kci-cipher (branch `main`, HEAD `235cf8d` at the end of Session 02; the 2023 Python HEAD was `2a837a4`)
 
 ## Start here
@@ -13,7 +13,7 @@
 - [[Goals-and-Scope]] — refactor goals, non-goals, success criteria
 - [[Open-Questions]] — **unanswered questions for the owner**
 - [[Decisions-Log]] — every decision, with rationale (ADR-lite)
-- Latest handoff → [[2026-11-27-Session-02]]
+- Latest handoff → [[2026-12-05-Session-03]]
 
 ## Codebase (current Python)
 - [[Repository-Map]] — files, history, dependencies
@@ -33,4 +33,4 @@
 ## Process
 - [[Workflow]] — **hard rules ($0 cost)**, handoff & audit rules for every session
 - [[Handoff-Template]] · [[Audit-Template]]
-- Sessions: [[2026-11-27-Session-01]] · [[2026-11-27-Session-02]] · Audits: [[2026-11-27-Session-01-Audit]] · [[2026-11-27-Session-02-Audit]]
+- Sessions: [[2026-11-27-Session-01]] · [[2026-11-27-Session-02]] · [[2026-12-05-Session-03]] · Audits: [[2026-11-27-Session-01-Audit]] · [[2026-11-27-Session-02-Audit]]

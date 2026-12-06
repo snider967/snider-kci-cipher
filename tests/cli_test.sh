@@ -6,7 +6,7 @@ set -u
 KCI=${1:?usage: cli_test.sh path/to/kci}
 case $KCI in /*) ;; *) KCI=$(pwd)/$KCI ;; esac
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PYFILE="python3 -I $ROOT/tools/kci_file.py"
+pyfile() { python3 -I "$ROOT/tools/kci_file.py" "$@"; }   # a function, so a ROOT with spaces works
 T=$(mktemp -d "${TMPDIR:-/tmp}/kci-cli-test.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 cd "$T" || exit 1
@@ -104,16 +104,16 @@ check "raw mode is malleable (flip passes through undetected)" 'python3 -I -c "i
 
 # --- cross-implementation: C <-> independent Python file tool
 head -c 300 /dev/urandom > x
-check "C enc (key) -> Python dec" '"$KCI" enc -k key x xc && $PYFILE dec --key-file key xc xd && cmp -s x xd'
-check "C enc (password) -> Python dec" '"$KCI" enc --password-file pw -i $MIN x xcp && $PYFILE dec --password-file pw xcp xdp && cmp -s x xdp'
-check "Python enc (key) -> C dec" '$PYFILE enc --key-file key x yc && "$KCI" dec -k key yc yd && cmp -s x yd'
-check "Python enc (password) -> C dec" '$PYFILE enc --password-file pw --iterations $MIN x ycp && "$KCI" dec --password-file pw ycp ydp && cmp -s x ydp'
-check "Python enc (raw) -> C dec" '$PYFILE enc --key-file key --raw x yr && "$KCI" dec --raw -k key yr ydr 2>/dev/null && cmp -s x ydr'
+check "C enc (key) -> Python dec" '"$KCI" enc -k key x xc && pyfile dec --key-file key xc xd && cmp -s x xd'
+check "C enc (password) -> Python dec" '"$KCI" enc --password-file pw -i $MIN x xcp && pyfile dec --password-file pw xcp xdp && cmp -s x xdp'
+check "Python enc (key) -> C dec" 'pyfile enc --key-file key x yc && "$KCI" dec -k key yc yd && cmp -s x yd'
+check "Python enc (password) -> C dec" 'pyfile enc --password-file pw --iterations $MIN x ycp && "$KCI" dec --password-file pw ycp ydp && cmp -s x ydp'
+check "Python enc (raw) -> C dec" 'pyfile enc --key-file key --raw x yr && "$KCI" dec --raw -k key yr ydr 2>/dev/null && cmp -s x ydr'
 head -c 5000 /dev/urandom > x5
-check "C enc (key, 5000 bytes: AVX2 path when available) -> Python dec" '"$KCI" enc -k key x5 x5c && $PYFILE dec --key-file key x5c x5d && cmp -s x5 x5d'
-check "Python enc (raw, 5000 bytes) -> C dec" '$PYFILE enc --key-file key --raw x5 x5r && "$KCI" dec --raw -k key x5r x5rd 2>/dev/null && cmp -s x5 x5rd'
+check "C enc (key, 5000 bytes: AVX2 path when available) -> Python dec" '"$KCI" enc -k key x5 x5c && pyfile dec --key-file key x5c x5d && cmp -s x5 x5d'
+check "Python enc (raw, 5000 bytes) -> C dec" 'pyfile enc --key-file key --raw x5 x5r && "$KCI" dec --raw -k key x5r x5rd 2>/dev/null && cmp -s x5 x5rd'
 cp xc t; flip t 100
-check "Python also rejects a tampered C file" '! $PYFILE dec --key-file key t tz 2>/dev/null'
+check "Python also rejects a tampered C file" '! pyfile dec --key-file key t tz 2>/dev/null'
 
 check "no temp files left behind" 'no_tmp'
 echo "cli_test: $pass passed, $failn failed"
