@@ -2,8 +2,7 @@
 
 `kci_perf.c` measures KCI-20 against the industry-standard ciphers **on the same machine, in the same process, with the same
 timer**. The baselines are the system's OpenSSL 3 and libsodium, loaded at run time with `dlopen` (no development headers
-needed; nothing to download). Results and the write-up: `results/<date>/summary.md` and the vault note
-`vault/Refactor/Performance-Study-2026-12-06.md`.
+needed; nothing to download). Results and the write-up: `results/<date>/summary.md`.
 
 ```
 sh bench/perf/build.sh                      # 4 builds: {gcc, clang} x {AVX2 dispatch, portable -DKCI_NO_SIMD}, -O2 (project default)

@@ -18,7 +18,7 @@ const uint8_t kci_loop_rot[KCI_LOOPS][4] = {
     { 8, 12, 16,  1},   /* 7: KCI, Trawler, Myr, Pyrite Spellbomb, Mox */
 };
 
-/* packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24 (vault: KCI-Loop-Model) */
+/* packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24 (loop model of the 2023 Python cipher) */
 const uint32_t kci_loop_packed[KCI_LOOPS] = {
     0x02253250u, 0x046a0aa1u, 0x04593691u, 0x03580771u,
     0x044a55a0u, 0x058d49d2u, 0x04493690u, 0x04490770u,

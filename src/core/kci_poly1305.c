@@ -2,7 +2,7 @@
  *   - 44/44/42-bit limbs with 64x64 -> 128-bit products, where the compiler has unsigned __int128 (x86-64, ARM64)
  *   - 26-bit limbs with 32x32 -> 64-bit products everywhere else (32-bit CPUs, MCUs), or with -DKCI_NO_INT128
  * plus, for long inputs on x86 CPUs with AVX2, a 4-block vector path (src/simd/kci_poly1305_avx2.c) chosen at run time.
- * Constant-time where the multiply is (see vault/Refactor/KCI-Primitive-Design.md section 8 for the Cortex-M3 caveat).
+ * Constant-time where the multiply is (see the KCI-20 specification, section 8, for the Cortex-M3 caveat).
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "kci_internal.h"
 

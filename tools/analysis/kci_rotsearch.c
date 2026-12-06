@@ -1,6 +1,6 @@
 /* Rotation-set search for KCI-20 spec v0.4 (draft, Q20), and checks of a rotation table.
  *
- * Why: the first analysis (vault/Security/Cryptanalysis-Notes.md) found that the 3-round single-bit differential bias
+ * Why: the first analysis found that the 3-round single-bit differential bias
  * depends only on the first three loops of the deck, and that some v0.3 loops (0 and 4) and some mixtures of loops are
  * much weaker than ChaCha there. The 3-round bias is the starting point of the PNB attacks on reduced-round ChaCha.
  *

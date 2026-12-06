@@ -1,6 +1,6 @@
 /* Prototype AVX2 8-way benchmark from Session 02 (2026-11-27): fixed vs key-selected rotations.
-   Throwaway measurement code for vault/Refactor/KCI-Primitive-Design.md section 11; not KCI-20 itself
-   (rotation table and round constants here are placeholders). Build: see vault/Refactor/Performance-Notes.md */
+   Throwaway measurement code for the KCI-20 specification, section 11; not KCI-20 itself
+   (rotation table and round constants here are placeholders). */
 #include <immintrin.h>
 #include <stdint.h>
 #include <stdio.h>
