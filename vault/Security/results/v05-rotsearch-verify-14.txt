@@ -1,0 +1,20 @@
+# KCI-20 rotation search, mode verify, N = 2^14; bar = 1.00 x ChaCha's 3-round max|eps| = 0.2072
+
+## v0.5 table, all 512 starts
+  starts above the bar (0.2072): 0 of 512; worst start (5,0,5) = 0.2009
+  histogram of 3-round max|eps|:  0.0-0.1: 441  0.1-0.2: 70  0.2-0.3: 1  0.3-0.4: 0  0.4-0.5: 0  0.5-0.6: 0  0.6-0.7: 0  0.7-1.0: 0
+  worst start containing each loop:  0: 0.201  1: 0.181  2: 0.181  3: 0.174  4: 0.156  5: 0.201  6: 0.181  7: 0.181
+
+## worst start (5,0,5) at 4 rounds, N = 2^20
+  r=4 max|eps| = 0.0040 (threshold 0.0059); ChaCha r=4 = 0.0041
+
+## v0.5 constant decks, 4 rounds (N = 2^14)
+  loop 0 x20: r=4 max|eps| = 0.0352 (threshold 0.0469)
+  loop 1 x20: r=4 max|eps| = 0.0330 (threshold 0.0469)
+  loop 2 x20: r=4 max|eps| = 0.0314 (threshold 0.0469)
+  loop 3 x20: r=4 max|eps| = 0.0319 (threshold 0.0469)
+  loop 4 x20: r=4 max|eps| = 0.0348 (threshold 0.0469)
+  loop 5 x20: r=4 max|eps| = 0.0360 (threshold 0.0469)
+  loop 6 x20: r=4 max|eps| = 0.0337 (threshold 0.0469)
+  loop 7 x20: r=4 max|eps| = 0.0339 (threshold 0.0469)
+  chacha:      r=4 max|eps| = 0.0336

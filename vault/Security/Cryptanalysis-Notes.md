@@ -189,3 +189,17 @@ sharing 8 threads, every case hit its time limit, so these are proven **lower bo
 
 A one-point gap at a time limit says how far the solver got, not that a loop is weaker; nothing here shows a D-035 loop below ChaCha. The
 optimum at 4 rounds (and 2-round nonce-only) stays open; it needs a faster model (e.g. per-round bounds or a dedicated search), not more time.
+
+## Confirmed on the implemented v0.5 (2026-12-06, D-036; compiled table, branch `v05-rotation-table`)
+Re-runs of the Session 02/03 tools against the C library built with the v0.5 table (`results/v05-*.txt`):
+- **Rotation verify** (`v05-rotsearch-verify-14.txt`, `kci_rotsearch verify 14`): identical to the D-035 candidate run — 0 of 512 starts above ChaCha's
+  3-round bias (worst (5,0,5) 0.2009 vs 0.2072), worst start at 4 rounds 0.0040 (ChaCha 0.0041), constant decks at 4 rounds 0.031–0.036 (ChaCha 0.0336).
+- **Single-bit differential bias, N = 2¹⁸** (`v05-diffbias-18.txt`; v0.4 in `v04-diffbias-18.txt`): every constant deck, alternating pair and random
+  deck is at noise level from round 4, as in v0.4. Round 3 improves where the table changed: loop 0 constant deck 0.2026 → **0.1302**, loop 4
+  0.1306 → 0.1415 (both below ChaCha's 0.1973), loop 5 0.0818 → 0.0978. Random decks from real keys: clean at round 3 in **108 of 400** (v0.4: 46);
+  worst random deck at round 3 0.1269 (v0.4: 0.2011).
+- **Deck statistics, 2²² keys** (`v05-deckstats-22.txt`): uniform (largest z 1.69 / 2.06); related keys mean 2.5005 equal positions (ideal 2.5),
+  worst key bit z = −3.17 over 256 bits (inside the |z| < ~3.5 expected for the maximum of 256); no identical decks after a 1-bit key change; full-block
+  related-key max |eps| 0.0343 under the 0.0383 noise level. Same picture as v0.4.
+- **Speed** (`v05-bench-vs-v04.txt`): AEAD 1 292–1 333 MB/s vs v0.4 1 330–1 341 on alternating runs, within noise.
+Nothing new to decide: v0.5 behaves as measured before adoption.

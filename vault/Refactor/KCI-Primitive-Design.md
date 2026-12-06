@@ -2,11 +2,15 @@
 
 Back to [[00-Index]] · Decisions: D-007, D-009, D-010, D-012..D-024 in [[Decisions-Log]] · Layout: [[C-Architecture-Plan]] · Speed: [[Performance-Notes]]
 
-**Status:** **v0.4 accepted** (2026-11-27, P7/P8 → D-027/D-028): retuned loop rotation sets (§4.3, §13) and file format 2. v0.2 was signed off as P1–P6 → D-017..D-022. v0.3 adds raw/AEAD domain separation (Q19 → D-024).
-Implemented in C and on `main` (v0.4: draft PR #4, implementation PR #5). Changes from here need a new version and a decision entry.
+**Status:** **v0.5 accepted** (2026-12-06, D-034..D-037): loop rotation table retuned again (§4.3, §14), rotation rules ρ1 = 8 and ρ3 = 16, file format 3.
+v0.4 (2026-11-27, P7/P8 → D-027/D-028): retuned loop rotation sets (§13) and file format 2. v0.2 was signed off as P1–P6 → D-017..D-022. v0.3 adds raw/AEAD domain separation (Q19 → D-024).
+Implemented in C (v0.5: branch `v05-rotation-table`; v0.4: draft PR #4, implementation PR #5). Changes from here need a new version and a decision entry.
 Reference sketch: `tools/kci_ref.py` (pure Python, used to check this spec; it is not the KAT source).
 
 > ⚠️ KCI-20 is an original, unreviewed cipher. It is for research and fun. Do not present it as secure for real data.
+
+**Changes in v0.5:** loops 0, 4 and 5 get new rotation amounts and every loop now has ρ1 = 8, ρ3 = 16, so every 3-loop deck start reaches ChaCha's
+3-round trail weights (12 differential, 6 linear; v0.4 had starts at 10 and 11). The file magic becomes `"KCI\x03"`. Everything else is unchanged (§14).
 
 **Changes in v0.4:** six of the eight loops get new rotation amounts, so every 3-loop deck start is no weaker than ChaCha at 3 rounds
 (v0.3: 58 of 512 starts were, worst 3.4×). The file magic becomes `"KCI\x02"`. Everything else is unchanged (§13).
@@ -105,25 +109,29 @@ The cost is one block per key, which is negligible.
 
 ### 4.3 Quarter-round "activation" A_ρ(a, b, c, d) and the 8 loops
 ```
-a += b; d ^= a; d <<<= ρ1        // ρ1 ∈ {8, 16, 24}: a byte move
+a += b; d ^= a; d <<<= ρ1        // ρ1 = 8: a byte move (v0.5, D-035; v0.3/v0.4 allowed {8, 16, 24})
 c += d; b ^= c; b <<<= ρ2        // ρ2: any amount, not a multiple of 8
-a += b; d ^= a; d <<<= ρ3        // ρ3 ∈ {8, 16, 24}, ρ3 ≠ ρ1
+a += b; d ^= a; d <<<= ρ3        // ρ3 = 16 (v0.5, D-034/D-035; v0.3/v0.4: {8, 16, 24}, ρ3 ≠ ρ1)
 c += d; b ^= c; b <<<= ρ4        // ρ4: any amount, not a multiple of 8, ρ4 ≠ ρ2; at least one of ρ2, ρ4 is odd
 ```
-**Loop rotation sets, v0.4** (normative table; `tools/kci_ref.py` stores it as `FROZEN`; the v0.3 table is in §13):
+**Loop rotation sets, v0.5** (normative table; `tools/kci_ref.py` stores it as `FROZEN`; the v0.4 table is in §14, v0.3 in §13):
 
 | Loop s | Pieces (from the 2023 code) | ρ1 | ρ2 | ρ3 | ρ4 | packed[s] |
 |---|---|---|---|---|---|---|
-| 0 | KCI, Trawler, Myr ×2, Mox Opal | 16 | 3 | 24 | 27 | `0x02253250` |
+| 0 | KCI, Trawler, Myr ×2, Mox Opal | 8 | 13 | 16 | 14 | `0x02253250` |
 | 1 | KCI, Trawler, Spine, Mind Stone, Chromatic Star, Mox | 8 | 11 | 16 | 25 | `0x046a0aa1` |
 | 2 | KCI, Trawler, Myr, Chromatic Star ×2, Mox | 8 | 5 | 16 | 10 | `0x04593691` |
 | 3 | KCI, Trawler, Myr, Chromatic Star, Mox | 8 | 13 | 16 | 2 | `0x03580771` |
-| 4 | KCI, Trawler ×2, Myr, Mox | 8 | 14 | 24 | 17 | `0x044a55a0` |
-| 5 | KCI, Trawler ×2, Spine, Ichor Wellspring, Mox ×2 | 8 | 3 | 16 | 14 | `0x058d49d2` |
+| 4 | KCI, Trawler ×2, Myr, Mox | 8 | 10 | 16 | 1 | `0x044a55a0` |
+| 5 | KCI, Trawler ×2, Spine, Ichor Wellspring, Mox ×2 | 8 | 3 | 16 | 30 | `0x058d49d2` |
 | 6 | KCI, Trawler, Myr, Chromatic Sphere ×2, Mox | 8 | 4 | 16 | 25 | `0x04493690` |
 | 7 | KCI, Trawler, Myr, Pyrite Spellbomb, Mox | 8 | 12 | 16 | 1 | `0x04490770` |
 
-**Where the rotation amounts come from (v0.4).** `tools/analysis/kci_rotsearch.c` (`search 14`) fills loops 0…7 in order: it keeps the v0.3 set if it passes,
+**Where the rotation amounts come from (v0.5).** The v0.4 search below, re-run with the new rules: `kci_rotsearch retune 14` (D-034, from loop 4, ρ1/ρ3 must
+include 16) then `retune2 14` (D-035, from loop 0, ρ1 = 8). Each loop keeps its current set if it still passes, otherwise takes the first candidate
+from its own sequence that meets the rules and the all-starts bias criterion. Loop 4 → candidate 22, loop 5 → candidate 18, loop 0 → candidate 1 (§14).
+
+_v0.4 provenance:_ `tools/analysis/kci_rotsearch.c` (`search 14`) fills loops 0…7 in order: it keeps the v0.3 set if it passes,
 otherwise it draws candidates from splitmix64 seeded with `packed[s]` under the rules above. A set is accepted when every 3-loop deck start built from it and the
 loops accepted so far has a 3-round single-bit differential bias no larger than ChaCha's (all 512 starts, so it covers every deck). Loops 1 and 2 are kept from v0.3.
 Details and measurements: §13 and [[Cryptanalysis-Notes]]. **The table is normative; the search documents where it came from.**
@@ -224,11 +232,12 @@ This is the RFC 8439 composition with KCI-20 in place of ChaCha20:
 - **P6** File format below.
 - **P7** (v0.4, D-027) Rotation table of §4.3, chosen by the all-starts 3-round criterion (§13).
 - **P8** (v0.4, D-028) File magic `"KCI\x02"` = format 2 = KCI-20 v0.4; `kci dec` refuses format 1 (v0.3) files with a clear message.
+- **D-036** (v0.5) Rotation table of §4.3 (rules ρ1 = 8, ρ3 = 16). **D-037** (v0.5) File magic `"KCI\x03"` = format 3; `kci dec` refuses formats 1 and 2 with a clear message.
 
-### File format 2 (CLI; v1 layout, magic bumped in v0.4)
+### File format 3 (CLI; v1 layout, magic bumped in v0.4 and v0.5)
 ```
 offset size  field
-0      4     magic "KCI\x02"   (format 2; "KCI\x01" was KCI-20 v0.3 and is refused)
+0      4     magic "KCI\x03"   (format 3; "KCI\x02" was KCI-20 v0.4, "KCI\x01" v0.3; both are refused)
 4      1     mode       0 = AEAD, 1 = raw
 5      1     kdf id     0 = raw key (no KDF), 1 = PBKDF2-HMAC-SHA256
 6      2     reserved   0
@@ -241,7 +250,12 @@ end-16 16    tag        (AEAD only)
 In AEAD mode the 40-byte header is the AAD, so changing any header field makes decryption fail.
 
 ## 11. Verified so far (Session 02, 2026-11-27)
-**v0.4 (implemented in C):** see [[Test-Vector-Strategy]]. 1336 library checks and 71 CLI checks, cross-checked against the
+**v0.5 (implemented in C, 2026-12-06):** 1336 library checks (AVX2; 1312 portable) and 72 CLI checks pass with gcc, clang, CMake, the sanitizers and the
+portable build; KATs regenerated from `tools/kci_ref.py` (the ChaCha-mode stream still matches OpenSSL). The v0.5 block for key `00..1f`, nonce
+`000000090000004a00000000`, counter 1 (deck `[5,6,4,3,0,5,2,1,7,5,6,7,5,4,2,7,5,7,7,0]`) is
+`b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e` (C, Python and `kci selftest` agree).
+
+_v0.4 (history):_ see [[Test-Vector-Strategy]]. 1336 library checks and 71 CLI checks, cross-checked against the
 Python reference; v0.3 passed in CI on Linux x86-64 (gcc, clang), Linux ARM64, macOS ARM64 and 32-bit x86. **The values below are from the
 design stage (v0.2/v0.3 table) and are history:** v0.4 changes every deck and block. The v0.4 block for key `00..1f`, nonce `000000090000004a00000000`,
 counter 1 (deck `[0,3,5,6,6,4,6,7,3,7,4,5,2,4,2,4,3,7,4,6]`) is
@@ -348,3 +362,27 @@ at 3 rounds 0.201 (v0.3: 0.654; ChaCha 0.197); every constant deck, alternating 
 - **P7** Adopt the v0.4 rotation table above and the search criterion as its provenance (§4.3 is rewritten on adoption; `tools/kci_ref.py` `FROZEN` updated; KATs regenerated).
 - **P8** File format: bump the magic to `"KCI\x02"` for KCI-20 v0.4, so v0.4 tools refuse v0.3 files with a clear message instead of an authentication failure.
   The layout is unchanged. Alternative: keep `"KCI\x01"`, since no real v0.3 files are expected to exist (experimental cipher).
+
+## 14. v0.5: rotation rules ρ1 = 8, ρ3 = 16 (Session 03; D-034..D-037; implemented)
+**Why.** The SAT trail bounds of Session 03 ([[Cryptanalysis-Notes]], `tools/analysis/kci_trails.py`) found 3-round differential trails lighter than ChaCha's
+(weight 12) in v0.4, both sampled on the real rounds:
+- loop 4 (ρ1/ρ3 = 8/24, no 16) on both column rounds of a start: weight 10 (D-033, D-034);
+- a ρ1 = 8 round followed by loop 0 (the only ρ1 = 16 loop): weight 10; the reverse switch: 11 — about 14 of 64 three-round windows (D-035).
+Linear trails were at ChaCha's weight (6) throughout. A margin issue (2² at 3 rounds), not a break.
+
+**What changes.** Two rules in §4.3 (ρ1 = 8, ρ3 = 16 for every loop) and the rotation amounts of loops 0, 4, 5; the file magic. Everything else as in v0.4.
+
+| Loop s | MtG combo | v0.4 (ρ1, ρ2, ρ3, ρ4) | **v0.5** | Source |
+|---|---|---|---|---|
+| 0 | KCI, Trawler, Myr ×2, Mox Opal | 16, 3, 24, 27 | **8, 13, 16, 14** | `retune2`, candidate 1 (D-035) |
+| 1–3 | | unchanged | unchanged | kept |
+| 4 | KCI, Trawler ×2, Myr, Mox | 8, 14, 24, 17 | **8, 10, 16, 1** | `retune`, candidate 22 (D-034) |
+| 5 | KCI, Trawler ×2, Spine, Ichor Wellspring, Mox ×2 | 8, 3, 16, 14 | **8, 3, 16, 30** | `retune`, candidate 18 (D-034) |
+| 6–7 | | unchanged | unchanged | kept |
+
+**Measured before adoption** (`vault/Security/results/`): all 512 starts at 3-round trail weight 12 (differential) and 6 (linear); 0 of 512 starts above
+ChaCha's 3-round bias (worst 0.2009 vs 0.2072, N = 2¹⁴); worst start at 4 rounds 0.0040 (ChaCha 0.0041); 4-round and nonce-only 2-round lower bounds
+level with ChaCha (time-limited).
+
+**Consequences.** ρ1 and ρ3 no longer depend on the key; the key's deck now selects only ρ2, ρ4 and the round constants. Every deck, KAT and
+keystream changes, so v0.4 files cannot be decrypted by v0.5 (format 3, D-037).

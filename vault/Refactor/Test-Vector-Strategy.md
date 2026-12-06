@@ -61,6 +61,11 @@ Not tested: the interactive password prompt (no terminal in the test run); the W
 everywhere. Not covered: Windows/MSVC, big-endian, MCUs.
 v0.4 on `main` (CI run 46059631082): the same matrix passes with 1336 / 1312 / 1334 library checks and 71 CLI checks in every job.
 
+**Spec v0.5 (D-036, D-037):** all KATs regenerated from `tools/kci_ref.py` with the v0.5 table; the ChaCha-mode stream still matches OpenSSL. `kci selftest`
+uses the new key-`00..1f` block (`b18642e2…7c7f66197ce1e1d6e`, spec §11). **1336 library + 72 CLI checks**: the new CLI check is that a format-2 (v0.4)
+file is refused with a message naming v0.4; the magic check now expects `KCI`. Passing locally with gcc, clang, CMake ctest, ASan+UBSan and
+`-DKCI_NO_SIMD -DKCI_NO_INT128` (1312 + 72).
+
 **Spec v0.4 (D-027, D-028):** all KATs regenerated from the Python reference with the new table (`tools/gen_vectors.py`); `kci selftest` uses the new
 key-`00..1f` block. **1336 library + 71 CLI checks**: the two new CLI checks are that new files carry `KCI\x02` and that a format-1 (v0.3) file is refused with a
 message naming v0.3. Passing locally at -O0, -O2, -O3 -march=native, ASan+UBSan, and `-DKCI_NO_SIMD -DKCI_NO_INT128` (1312 + 71).

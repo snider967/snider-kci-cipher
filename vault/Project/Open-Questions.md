@@ -22,6 +22,10 @@ Status key: 🔴 open · 🟡 provisional default in use · 🟢 answered
 | Q19 | Domain-separate raw and AEAD modes? | Yes: raw mode gets its own constants (spec v0.3) | D-024 |
 | Q20 | Retune the loop rotation sets (spec v0.4)? | Yes, the drafted table and format 2 | D-027, D-028 |
 | Q21 | Install a SAT/MILP solver for trail bounds? | Yes, after the v0.4 draft; free PyPI package (D-025) | D-026 |
+| Q22 | Loop 4 (KCI, Trawler ×2, Myr, Mox) has a 3-round trail of weight 10: keep, retune, or change the combo? | Measure more, then retune with a "16 rule" | D-033, D-034 |
+| Q23 | The ρ1 switch (ρ1 = 8 round then loop 0's ρ1 = 16): keep, retune loop 0, or change the combo? | Retune with ρ1 = 8 for every loop | D-035 |
+| Q24 | Adopt the D-035 table as spec v0.5? | Yes | D-036 |
+| Q25 | File format for v0.5? | Format 3, v0.4 files refused (like D-028) | D-037 |
 
 ## Still open
 | # | Question | Status | Notes / default |

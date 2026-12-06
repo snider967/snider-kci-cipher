@@ -11,9 +11,9 @@
 #include "kci/kci.h"
 #include "platform.h"
 
-#define KCI_VERSION       "0.4.0"
+#define KCI_VERSION       "0.5.0"
 #define HDR_BYTES         40
-#define FORMAT_VERSION    2      /* "KCI\x02" = KCI-20 v0.4 (D-028); format 1 was v0.3 */
+#define FORMAT_VERSION    3      /* "KCI\x03" = KCI-20 v0.5 (D-037); format 2 was v0.4 (D-028), format 1 v0.3 */
 #define MODE_AEAD         0
 #define MODE_RAW          1
 #define KDF_NONE          0
@@ -262,6 +262,7 @@ static int cmd_dec(int argc, char **argv)
     if (hdr[3] != FORMAT_VERSION) {
         fclose(in);
         return fail(hdr[3] == 1 ? "file was made by KCI-20 v0.3 (format 1), which this version cannot decrypt"
+                  : hdr[3] == 2 ? "file was made by KCI-20 v0.4 (format 2), which this version cannot decrypt"
                                 : "unsupported KCI-20 file format version", o.in);
     }
     const int mode = hdr[4], kdf = hdr[5];
@@ -367,11 +368,11 @@ static int cmd_keygen(int argc, char **argv)
 
 static int cmd_selftest(void)
 {
-    /* KCI-20 v0.4 block, key 00..1f, nonce 000000090000004a00000000, counter 1. Same value from the C library and the
+    /* KCI-20 v0.5 block, key 00..1f, nonce 000000090000004a00000000, counter 1. Same value from the C library and the
      * independent Python reference (tools/kci_ref.py); see tests/kat_vectors.h. */
     static const char *expect =
-        "40b9da6580f402a175df9b60394cab46d57e073c98252ad92b2df9962a6ca139"
-        "a5ab360260272181fa5c66e6dad33d7457f2a7d3d9b5acce32bb89c80bf35d0d";
+        "b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c"
+        "4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e";
     uint8_t key[32], nonce[12] = { 0, 0, 0, 0x09, 0, 0, 0, 0x4a, 0, 0, 0, 0 }, blk[64], tag[16];
     char hex[129];
     int ok = 1;
