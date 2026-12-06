@@ -13,8 +13,9 @@
  *   drawn from splitmix64 seeded with the loop's packed vector packed[s] (the 2023 KCI loop heritage, spec 4.3), under the
  *   spec 4.3 rules. A candidate is accepted when every start made of it and the loops accepted so far passes the criterion.
  *
- *   usage: build/kci_rotsearch starts|search|verify|retune [log2_samples [tolerance]]
+ *   usage: build/kci_rotsearch starts|search|verify|retune|retune2 [log2_samples [tolerance]]
  *          retune: the D-034 re-search from loop 4 with the 16 rule (rho1/rho3 must include 16).
+ *          retune2: the D-035 re-search from loop 0 on the D-034 table, adding rho1 = 8 for every loop.
  *          starts: 3-round bias of all 512 starts of the v0.3 table; search: run the search and print the new table;
  *          verify: checks of the table compiled into V04 below. tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
  *          which allows for the estimation noise when deciding whether to keep a v0.3 set.
@@ -95,6 +96,53 @@ static int accept(uint8_t table[KCI_LOOPS][4], int s, const uint8_t cand[4], int
     return 1;
 }
 
+/* Re-run the search from loop `from` on the table `base` with the D-034 16 rule (and, if rho1_8, the D-035 rule rho1 = 8). Loops before
+ * `from` keep their sets; from it on, each loop first tries its current set (as v0.4 first tried v0.3), then its own candidate sequence.
+ * A candidate equal to any other loop's current set is skipped. */
+static int rule_ok(const uint8_t p[4], int rho1_8) { return has16(p) && (!rho1_8 || p[0] == 8); }
+
+static int retune(const uint8_t base[KCI_LOOPS][4], const char *base_name, int from, int rho1_8, int logn, double t) {
+    uint8_t table[KCI_LOOPS][4];
+    memcpy(table, base, sizeof table);
+    printf("# retune from loop %d on the %s table; rules: 16 rule%s\n", from, base_name, rho1_8 ? ", rho1 = 8" : "");
+    for (int s = from; s < KCI_LOOPS; s++) {
+        double w;
+        const uint8_t *b = base[s];
+        if (rule_ok(b, rho1_8) && accept(table, s, b, logn, t, &w)) {
+            printf("  loop %d: kept %s set {%d,%d,%d,%d}, worst start %.4f\n", s, base_name, b[0], b[1], b[2], b[3], w);
+            continue;
+        }
+        printf("  loop %d: %s set {%d,%d,%d,%d} %s; searching\n", s, base_name, b[0], b[1], b[2], b[3],
+               rule_ok(b, rho1_8) ? "fails the bias rule" : "breaks a rule");
+        memcpy(table[s], b, 4);
+        uint64_t seed = kci_loop_packed[s];
+        int tried = 0, found = 0;
+        while (!found && tried < 5000) {
+            uint64_t v = splitmix(&seed);
+            uint8_t c[4] = {(uint8_t)(8 * (1 + v % 3)), (uint8_t)(1 + (v >> 8) % 31),
+                            (uint8_t)(8 * (1 + (v >> 16) % 3)), (uint8_t)(1 + (v >> 24) % 31)};
+            if (!valid(c) || !rule_ok(c, rho1_8)) continue;
+            int dup = 0;
+            for (int j = 0; j < KCI_LOOPS; j++) dup |= j != s && memcmp(table[j], c, 4) == 0;
+            if (dup) continue;
+            tried++;
+            if (accept(table, s, c, logn, t, &w)) {
+                printf("  loop %d: candidate %d (of the sets meeting the rules) {%d,%d,%d,%d} accepted, worst start %.4f\n", s, tried, c[0], c[1], c[2], c[3], w);
+                found = 1;
+            } else {
+                printf("  loop %d: candidate %d {%d,%d,%d,%d} fails (%.4f)\n", s, tried, c[0], c[1], c[2], c[3], w);
+            }
+            fflush(stdout);
+        }
+        if (!found) { printf("  loop %d: no candidate in %d passed; stop\n", s, tried); return 1; }
+    }
+    printf("\n## retuned table\n");
+    for (int s = 0; s < KCI_LOOPS; s++) printf("  {%d, %d, %d, %d},\n", table[s][0], table[s][1], table[s][2], table[s][3]);
+    printf("\n## retuned table, all 512 starts\n");
+    table_starts((const uint8_t (*)[4])table, logn, t, NULL);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : "starts";
     const int logn = argc > 2 ? atoi(argv[2]) : 14;
@@ -156,47 +204,15 @@ int main(int argc, char **argv) {
         printf("  chacha:      r=4 max|eps| = %.4f\n", chacha_bias(4, logn));
         return 0;
     }
-    if (strcmp(mode, "retune") == 0) {
-        /* D-034: the v0.4 search re-run from loop RETUNE_FROM with the 16 rule (rho1/rho3 must include 16). Loops before it keep their
-         * v0.4 sets; from it on, each loop first tries its v0.4 set (as v0.4 first tried v0.3), then its own candidate sequence. */
-        enum { RETUNE_FROM = 4 };
-        uint8_t table[KCI_LOOPS][4];
-        memcpy(table, V04, sizeof table);
-        for (int s = RETUNE_FROM; s < KCI_LOOPS; s++) {
-            double w;
-            if (has16(V04[s]) && accept(table, s, V04[s], logn, t, &w)) {
-                printf("  loop %d: kept v0.4 set {%d,%d,%d,%d}, worst start %.4f\n", s, V04[s][0], V04[s][1], V04[s][2], V04[s][3], w);
-                continue;
-            }
-            printf("  loop %d: v0.4 set {%d,%d,%d,%d} %s; searching\n", s, V04[s][0], V04[s][1], V04[s][2], V04[s][3],
-                   has16(V04[s]) ? "fails the bias rule" : "has no 16");
-            uint64_t seed = kci_loop_packed[s];
-            int tried = 0, found = 0;
-            while (!found && tried < 5000) {
-                uint64_t v = splitmix(&seed);
-                uint8_t c[4] = {(uint8_t)(8 * (1 + v % 3)), (uint8_t)(1 + (v >> 8) % 31),
-                                (uint8_t)(8 * (1 + (v >> 16) % 3)), (uint8_t)(1 + (v >> 24) % 31)};
-                if (!valid(c) || !has16(c)) continue;
-                int dup = 0;
-                for (int j = 0; j < s; j++) dup |= memcmp(table[j], c, 4) == 0;
-                if (dup) continue;
-                tried++;
-                if (accept(table, s, c, logn, t, &w)) {
-                    printf("  loop %d: candidate %d (of the 16-rule sets) {%d,%d,%d,%d} accepted, worst start %.4f\n", s, tried, c[0], c[1], c[2], c[3], w);
-                    found = 1;
-                } else {
-                    printf("  loop %d: candidate %d {%d,%d,%d,%d} fails (%.4f)\n", s, tried, c[0], c[1], c[2], c[3], w);
-                }
-                fflush(stdout);
-            }
-            if (!found) { printf("  loop %d: no candidate in %d passed; stop\n", s, tried); return 1; }
-        }
-        printf("\n## retuned table\n");
-        for (int s = 0; s < KCI_LOOPS; s++) printf("  {%d, %d, %d, %d},\n", table[s][0], table[s][1], table[s][2], table[s][3]);
-        printf("\n## retuned table, all 512 starts\n");
-        table_starts((const uint8_t (*)[4])table, logn, t, NULL);
-        return 0;
+    if (strcmp(mode, "retune") == 0)      /* D-034: from loop 4 on the v0.4 table, 16 rule */
+        return retune(V04, "v0.4", 4, 0, logn, t);
+    if (strcmp(mode, "retune2") == 0) {   /* D-035: from loop 0 on the D-034 table, 16 rule and rho1 = 8 */
+        uint8_t base[KCI_LOOPS][4];
+        memcpy(base, V04, sizeof base);
+        memcpy(base[4], (uint8_t[4]){8, 10, 16, 1}, 4);
+        memcpy(base[5], (uint8_t[4]){8, 3, 16, 30}, 4);
+        return retune((const uint8_t (*)[4])base, "D-034", 0, 1, logn, t);
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|retune [log2_samples [tolerance]]\n");
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|retune|retune2 [log2_samples [tolerance]]\n");
     return 2;
 }
