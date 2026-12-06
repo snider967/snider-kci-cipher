@@ -1,9 +1,15 @@
 /* Poly1305 one-time authenticator (RFC 8439 section 2.5), two implementations with identical output:
  *   - 44/44/42-bit limbs with 64x64 -> 128-bit products, where the compiler has unsigned __int128 (x86-64, ARM64)
  *   - 26-bit limbs with 32x32 -> 64-bit products everywhere else (32-bit CPUs, MCUs), or with -DKCI_NO_INT128
+ * plus, for long inputs on x86 CPUs with AVX2, a 4-block vector path (src/simd/kci_poly1305_avx2.c) chosen at run time.
  * Constant-time where the multiply is (see vault/Refactor/KCI-Primitive-Design.md section 8 for the Cortex-M3 caveat).
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "kci_internal.h"
+
+/* Shortest run of full blocks given to the AVX2 code (its setup, r^2..r^4, costs about as much as a few scalar blocks). */
+#ifndef KCI_POLY_AVX2_MIN
+#define KCI_POLY_AVX2_MIN 128
+#endif
 
 #if defined(__SIZEOF_INT128__) && !defined(KCI_NO_INT128)
 #define KCI_POLY64 1
@@ -60,6 +66,34 @@ static void blocks(kci_poly1305_state *st, const uint8_t *m, size_t bytes, uint6
 }
 
 #define HIBIT_FULL ((uint64_t)1 << 40)
+
+#if KCI_HAVE_AVX2
+/* 44/44/42-bit limbs -> 26-bit limbs (x1 may carry a few bits past 44; x0 < 2^44). */
+static void to26(uint32_t l[5], uint64_t x0, uint64_t x1, uint64_t x2)
+{
+    x2 += x1 >> 44; x1 &= M44;
+    l[0] = (uint32_t)(x0 & 0x3ffffff);
+    l[1] = (uint32_t)(((x0 >> 26) | (x1 << 18)) & 0x3ffffff);
+    l[2] = (uint32_t)((x1 >> 8) & 0x3ffffff);
+    l[3] = (uint32_t)(((x1 >> 34) | (x2 << 10)) & 0x3ffffff);
+    l[4] = (uint32_t)(x2 >> 16);
+}
+
+static void avx2_blocks(kci_poly1305_state *st, const uint8_t *m, size_t blocks)
+{
+    uint32_t h[5], r[5];
+    to26(h, st->u.p64.h[0], st->u.p64.h[1], st->u.p64.h[2]);
+    to26(r, st->u.p64.r[0], st->u.p64.r[1], st->u.p64.r[2]);
+    kci_avx2_poly1305(h, r, m, blocks);
+    uint64_t v = (uint64_t)h[0] + ((uint64_t)h[1] << 26);               /* back to 44/44/42 (h[1] may exceed 26 bits) */
+    st->u.p64.h[0] = v & M44;
+    v = (v >> 44) + ((uint64_t)h[2] << 8) + ((uint64_t)h[3] << 34);
+    st->u.p64.h[1] = v & M44;
+    st->u.p64.h[2] = (v >> 44) + ((uint64_t)h[4] << 16);
+    volatile uint32_t *w = r;                                               /* r is key material: wipe (word stores) */
+    for (int i = 0; i < 5; i++) w[i] = 0;
+}
+#endif
 
 static void finish(kci_poly1305_state *st, uint8_t tag[16])
 {
@@ -146,6 +180,13 @@ static void blocks(kci_poly1305_state *st, const uint8_t *m, size_t bytes, uint3
 
 #define HIBIT_FULL (1u << 24)
 
+#if KCI_HAVE_AVX2
+static void avx2_blocks(kci_poly1305_state *st, const uint8_t *m, size_t blocks)
+{
+    kci_avx2_poly1305(st->u.p32.h, st->u.p32.r, m, blocks);
+}
+#endif
+
 static void finish(kci_poly1305_state *st, uint8_t tag[16])
 {
     uint32_t h0 = st->u.p32.h[0], h1 = st->u.p32.h[1], h2 = st->u.p32.h[2], h3 = st->u.p32.h[3], h4 = st->u.p32.h[4], c;
@@ -201,7 +242,14 @@ void kci_poly1305_update(kci_poly1305_state *st, const uint8_t *m, size_t bytes)
     }
     if (bytes >= 16) {
         size_t full = bytes & ~(size_t)15;
-        blocks(st, m, full, HIBIT_FULL);
+#if KCI_HAVE_AVX2
+        if (full >= KCI_POLY_AVX2_MIN && kci_avx2_available()) {    /* 64-byte groups on AVX2, the rest below */
+            const size_t quad = full & ~(size_t)63;
+            avx2_blocks(st, m, quad / 16);
+            m += quad; bytes -= quad; full -= quad;
+        }
+#endif
+        if (full) blocks(st, m, full, HIBIT_FULL);
         m += full; bytes -= full;
     }
     for (size_t i = 0; i < bytes; i++) st->buf[i] = m[i];

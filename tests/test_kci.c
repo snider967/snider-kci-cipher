@@ -210,6 +210,35 @@ static void test_poly1305_edges(void) {
     }
 }
 
+/* Long messages reach the AVX2 Poly1305 path (one-shot update of >= 256 bytes); 15-byte pieces never do (scalar reference).
+ * Covers every length 0..2100, 64 KiB, random and all-0xff data (largest limbs), and r at its clamped maximum. */
+static void test_poly1305_simd(void) {
+    static uint8_t msg[65536 + 64];
+    uint32_t x = 0x9e3779b9u;
+    for (size_t i = 0; i < sizeof msg; i++) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; msg[i] = (uint8_t)(x >> 24); }
+    static uint8_t ffs[65536];
+    memset(ffs, 0xff, sizeof ffs);
+    int bad = 0, n = 0;
+    for (int key = 0; key < 5; key++) {
+        if (key == 2) continue;                              /* key 2 has r = 0 */
+        for (int pool = 0; pool < 2; pool++) {
+            const uint8_t *m = pool ? msg + 3 : ffs;         /* +3: unaligned loads */
+            for (size_t len = 0; len <= 2100 + 1; len++) {
+                const size_t L = len == 2101 ? 65536 : len;
+                uint8_t a[16], b[16];
+                kci_poly1305(a, m, L, kat_poly_keys[key]);
+                kci_poly1305_state st;
+                kci_poly1305_init(&st, kat_poly_keys[key]);
+                for (size_t pos = 0; pos < L; pos += 15) kci_poly1305_update(&st, m + pos, L - pos < 15 ? L - pos : 15);
+                kci_poly1305_final(&st, b);
+                bad += memcmp(a, b, 16) != 0; n++;
+            }
+        }
+    }
+    CHECK(bad == 0, "Poly1305 long one-shot (AVX2 when available) = scalar pieces: %d of %d differ (%s)", bad, n,
+          kci_avx2_available() && KCI_HAVE_AVX2 ? "avx2" : "scalar only");
+}
+
 static void test_aead_rfc8439(void) {
     kci_key k; uint8_t ct[KAT_RFC_AEAD_LEN], pt[KAT_RFC_AEAD_LEN], tag[16];
     chacha_mode_key(&k, kat_rfc_aead_key);
@@ -474,6 +503,7 @@ int main(void) {
     test_counter_limit();
     test_poly1305();
     test_poly1305_edges();
+    test_poly1305_simd();
     test_aead_rfc8439();
     test_aead_kats();
     test_aead_streaming();

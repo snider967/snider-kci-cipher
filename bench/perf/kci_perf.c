@@ -526,13 +526,14 @@ static int cmd_ct(const char *target, long total)
     enum { CHUNK = 100000 };
     const size_t CMPN = 4096;
     int tgt = !strcmp(target, "keysetup") ? 0 : !strcmp(target, "block") ? 1 : !strcmp(target, "stream512") ? 2 :
-              !strcmp(target, "aead64") ? 3 : !strcmp(target, "ctmemcmp") ? 4 : !strcmp(target, "memcmp") ? 5 : -1;
-    if (tgt < 0) { fprintf(stderr, "targets: keysetup block stream512 aead64 ctmemcmp memcmp\n"); return 2; }
+              !strcmp(target, "aead64") ? 3 : !strcmp(target, "ctmemcmp") ? 4 : !strcmp(target, "memcmp") ? 5 :
+              !strcmp(target, "aead1k") ? 6 : !strcmp(target, "poly1k") ? 7 : -1;
+    if (tgt < 0) { fprintf(stderr, "targets: keysetup block stream512 aead64 ctmemcmp memcmp aead1k poly1k\n"); return 2; }
     print_env("env,");
     uint8_t *cls = malloc(CHUNK);
     uint8_t (*keys)[32] = malloc((size_t)CHUNK * 32);
-    kci_key *xk = (tgt >= 1 && tgt <= 3) ? aligned_alloc(64, (size_t)CHUNK * sizeof(kci_key)) : NULL;
-    uint8_t *cmpb = (tgt >= 4) ? alloc64((size_t)CHUNK * 64) : NULL;   /* first 64 bytes of each comparison's second buffer */
+    kci_key *xk = ((tgt >= 1 && tgt <= 3) || tgt == 6) ? aligned_alloc(64, (size_t)CHUNK * sizeof(kci_key)) : NULL;
+    uint8_t *cmpb = (tgt == 4 || tgt == 5) ? alloc64((size_t)CHUNK * 64) : NULL;   /* first 64 bytes of each comparison's second buffer */
     uint8_t *ref = alloc64(CMPN), *other = alloc64(CMPN), *buf = alloc64(4096), out[64], tag[16];
     uint64_t *dt = malloc((size_t)CHUNK * sizeof(uint64_t)), *sorted = malloc((size_t)CHUNK * sizeof(uint64_t));
     uint8_t fixed_key[32] = { 0 };
@@ -557,7 +558,10 @@ static int cmd_ct(const char *target, long total)
             case 2: t0 = tsc(); kci_stream_init(&s, &xk[i], NONCE, 1); kci_stream_xor(&s, buf, buf, 512); t1 = tsc(); SINK ^= buf[0]; break;
             case 3: t0 = tsc(); kci_aead_encrypt(buf, tag, buf, 64, NULL, 0, &xk[i], NONCE); t1 = tsc(); SINK ^= tag[0]; break;
             case 4: memcpy(other, cmpb + (size_t)i * 64, 64); t0 = tsc(); SINK ^= (uint8_t)kci_ct_memcmp(ref, other, CMPN); t1 = tsc(); break;
-            default: memcpy(other, cmpb + (size_t)i * 64, 64); t0 = tsc(); SINK ^= (uint8_t)plain_memcmp(ref, other, CMPN); t1 = tsc(); break;
+            case 5: memcpy(other, cmpb + (size_t)i * 64, 64); t0 = tsc(); SINK ^= (uint8_t)plain_memcmp(ref, other, CMPN); t1 = tsc(); break;
+            /* 1 KiB: the MAC takes the AVX2 Poly1305 path where available; poly1k gives the key straight to Poly1305 */
+            case 6: t0 = tsc(); kci_aead_encrypt(buf, tag, buf, 1024, NULL, 0, &xk[i], NONCE); t1 = tsc(); SINK ^= tag[0]; break;
+            default: t0 = tsc(); kci_poly1305(tag, buf, 1024, keys[i]); t1 = tsc(); SINK ^= tag[0]; break;
             }
             dt[i] = t1 - t0;
         }

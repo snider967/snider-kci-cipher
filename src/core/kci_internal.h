@@ -68,6 +68,9 @@ int  kci_avx2_available(void);
 /* out = in XOR keystream of blocks ctr .. ctr + 8*groups - 1 (512 bytes per group); caller ensures no counter wrap. */
 void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t groups,
                   const kci_key *k, const uint32_t nonce[3], uint32_t ctr);
+/* AVX2 Poly1305 (src/simd/kci_poly1305_avx2.c): h = (...((h + m_0) r + m_1) r ...) r over full 16-byte blocks with the
+ * 2^128 bit; blocks is a multiple of 4 and >= 4. h and r in 26-bit limbs (h may exceed 26 bits slightly). */
+void kci_avx2_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t *m, size_t blocks);
 
 /* Deck derivation without expansion: writes the 20 secret loop picks (spec 4.2 steps 1-2). Test hook. */
 void kci_shuffle_deck(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES]);
