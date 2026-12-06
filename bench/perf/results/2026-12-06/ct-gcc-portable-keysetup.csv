@@ -1,0 +1,16 @@
+env,cpu,Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz
+env,compiler,15.2.0
+env,cflags,gcc -O2 -DKCI_NO_SIMD (library: make CFLAGS='-O2 -DKCI_NO_SIMD')
+env,kci_impl,portable
+env,openssl,OpenSSL 3.5.5 27 Jan 2026
+env,libsodium,1.0.18 (aes-gcm available)
+env,tsc_ghz,3.0000
+env,core_ghz,4.4810
+columns,ct,target,impl,crop_percentile,n_fixed,n_random,mean_fixed_tsc,mean_random_tsc,t
+ct,keysetup,portable,1.000,2500264,2499736,1227.79,1227.41,0.277
+ct,keysetup,portable,0.999,2497762,2497281,1186.87,1186.89,-0.815
+ct,keysetup,portable,0.990,2477893,2477598,1185.35,1185.39,-1.772
+ct,keysetup,portable,0.950,2284640,2283886,1181.20,1181.22,-1.516
+ct,keysetup,portable,0.900,2077352,2076207,1177.92,1177.94,-1.311
+ct,keysetup,portable,0.750,1602831,1600595,1171.53,1171.54,-0.188
+ct,keysetup,portable,0.500,1031283,1028935,1164.48,1164.48,0.581

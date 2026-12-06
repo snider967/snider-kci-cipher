@@ -1,0 +1,11 @@
+date,2026-12-06T13:29:24-04:00
+kernel,6.18.33.2-microsoft-standard-WSL2
+loadavg_start,0.47 0.19 0.06 1/438 496
+git,17c01ac60c758c7c6c752b91f7599589d3033705
+runs,5
+rounds,60
+batch_ms,4
+ct_n,5000000
+legacy,skipped,numpy not installed
+loadavg_end,1.91 2.22 1.48 1/412 1779
+date_end,2026-12-06T13:56:20-04:00
