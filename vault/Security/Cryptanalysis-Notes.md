@@ -114,7 +114,7 @@ work found is greedy, not optimal).
 |---|---|---|
 | 1 round, nonce input | 3 | all 3 (sampled ok) |
 | 3 rounds, full input | 12 (6, 0, 6) | loops 0, 1, 2, 3, 5, 6, 7: 12 · **loop 4: 10 (5, 0, 5)**, sampled 0.00112 vs 2⁻¹⁰ = 0.00098 |
-| 2 rounds, nonce input | ≥ 9 | incomplete: ≥ 7 … ≥ 11 after 15 min with 9 runs in parallel; loop 7 alone reached ≥ 26 in 280 s |
+| 2 rounds, nonce input | ≥ 9 | incomplete: ≥ 7 … ≥ 11 after 15 min with 9 runs in parallel; loop 7 alone reached ≥ 26 in 280 s, and ≥ 28 in 1500 s with Matsui bounds (no trail found) |
 
 **Reading.**
 - Loops 3 and 7 (the small ρ4 = 2 and 1, flagged in §13) are **not** weaker than ChaCha in these bounds.

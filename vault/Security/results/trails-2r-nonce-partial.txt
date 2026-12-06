@@ -12,3 +12,4 @@
   deck 7,7                   (8, 12, 16, 1)     0..None (time limit; best trail per round -)   900.1 s
 
 # single case alone (best 2 7 --input nonce, killed after 280 s): weight >= 26 proven
+# single case alone with Matsui bounds (best 2 7 --input nonce --matsui --timeout 1500): weight >= 28 proven, no trail found in 1500 s (2026-12-05 20:15)
