@@ -1,0 +1,29 @@
+env,cpu,Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz
+env,compiler,15.2.0
+env,cflags,gcc -O2 -DKCI_NO_SIMD (library: make CFLAGS='-O2 -DKCI_NO_SIMD')
+env,kci_impl,portable
+env,openssl,OpenSSL 3.5.5 27 Jan 2026
+env,libsodium,1.0.18 (aes-gcm available)
+env,tsc_ghz,3.0000
+env,core_ghz,4.4662
+columns,threads,run,rep,impl,lib,family,op,nthreads,MBps_total
+threads,1,0,portable,kci,KCI-20-Poly1305,aead-enc,2,619.9
+threads,1,0,portable,kci,KCI-20-Poly1305,aead-enc,1,313.3
+threads,1,0,portable,kci,KCI-20-Poly1305,aead-enc,8,2450.9
+threads,1,0,portable,kci,KCI-20-Poly1305,aead-enc,4,1227.9
+threads,1,1,portable,kci,KCI-20-Poly1305,aead-enc,1,314.6
+threads,1,1,portable,kci,KCI-20-Poly1305,aead-enc,8,2422.6
+threads,1,1,portable,kci,KCI-20-Poly1305,aead-enc,2,620.4
+threads,1,1,portable,kci,KCI-20-Poly1305,aead-enc,4,1226.9
+threads,1,2,portable,kci,KCI-20-Poly1305,aead-enc,1,314.8
+threads,1,2,portable,kci,KCI-20-Poly1305,aead-enc,8,2458.1
+threads,1,2,portable,kci,KCI-20-Poly1305,aead-enc,4,1226.9
+threads,1,2,portable,kci,KCI-20-Poly1305,aead-enc,2,617.9
+threads,1,3,portable,kci,KCI-20-Poly1305,aead-enc,4,1226.4
+threads,1,3,portable,kci,KCI-20-Poly1305,aead-enc,8,2442.6
+threads,1,3,portable,kci,KCI-20-Poly1305,aead-enc,1,314.8
+threads,1,3,portable,kci,KCI-20-Poly1305,aead-enc,2,616.6
+threads,1,4,portable,kci,KCI-20-Poly1305,aead-enc,2,620.2
+threads,1,4,portable,kci,KCI-20-Poly1305,aead-enc,8,2452.6
+threads,1,4,portable,kci,KCI-20-Poly1305,aead-enc,4,1227.6
+threads,1,4,portable,kci,KCI-20-Poly1305,aead-enc,1,314.7

@@ -22,6 +22,7 @@ Back to [[00-Index]]
 | `tests/cli_test.sh` | end-to-end CLI tests, cross-checked with `tools/kci_file.py` |
 | `tools/kci_ref.py`, `tools/gen_vectors.py`, `tools/kci_file.py` | Python reference sketch, vector generator, independent file-format tool |
 | `bench/prototype/` | Session 02 prototype benchmarks (fixed vs key-selected rotations) |
+| `bench/perf/` | runtime/performance study against OpenSSL and libsodium (`kci_perf.c`, `run_study.sh`, `analyze.py`, results); see [[Performance-Study-2026-12-06]] |
 | `Makefile`, `CMakeLists.txt` | build (CMake is tested in CI only; no cmake on the dev machine) |
 | `.github/workflows/ci.yml` | CI: Linux x86-64 gcc/clang, Linux ARM64, macOS ARM64, gcc -m32, CMake (D-025) |
 | `tools/analysis/kci_diffbias.c`, `kci_deckstats.c`, `kci_rotsearch.c`, `analysis_common.h` | security analysis tools and the rotation searches (v0.4 `search`, v0.5 `retune`/`retune2`; `make analysis`); `kci_trails.py` SAT trail bounds (pysat, `.venv`); results in `vault/Security/results/`, write-up in [[Cryptanalysis-Notes]] |

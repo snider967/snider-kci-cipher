@@ -81,5 +81,11 @@ Alternating runs of v0.5 and v0.4 builds (`vault/Security/results/v05-bench-vs-v
 0.45–0.46 s for both. Unchanged within noise: d rotations are still byte shuffles. Since v0.5 fixes ρ1 = 8 and ρ3 = 16 for every loop, the AVX2 path
 could use fixed shuffles for the d rotations instead of key-selected masks; that is a code change for the owner to decide, not done.
 
+## Full study against industry baselines (2026-12-06)
+See [[Performance-Study-2026-12-06]] (method `bench/perf/README.md`, data `bench/perf/results/2026-12-06/`). Machine for that study: i7-9700
+(the Session 02 numbers above were an i7-8700T). Headline: KCI-20 costs the same as ChaCha20 on the same code (ratio 1.000 ± 0.006);
+1 MiB AEAD 1 316 MB/s (gcc) / 1 369 (clang) vs OpenSSL ChaCha20-Poly1305 2 602 and AES-256-GCM 4 972; raw keystream 1.24–1.45 cpb vs
+OpenSSL ChaCha20 1.17; PBKDF2 2.1 × slower than OpenSSL; dudect finds no leak (control |t| ≈ 17 000).
+
 ## Baseline numbers (Python)
 _Not measured yet._
