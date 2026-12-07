@@ -1,7 +1,8 @@
 # Before/after benchmark on a free ARM64 runner (bench/perf/ab_poly1305.sh against origin/main).
 # Runs only when pushed to a bench/** branch or started by hand; never on pull requests or main.
 # HARD RULE (D-025): $0. Free standard runner, public repository only, short timeout, no caches, no artifacts:
-# the summary and the raw results (tar.gz, base64) are printed to the job log, which is where they are read from.
+# the summary and the raw results (tar.gz, base64 in 76-column lines: one long line was dropped from the log) are printed to
+# the job log, which is where they are read from.
 # Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
 name: bench
 
@@ -40,4 +41,4 @@ jobs:
       - name: raw results (tar.gz, base64)
         run: |
           . bench/perf/bench-ci.env
-          echo "BEGIN-RESULTS"; tar -C bench/perf/results -czf - "$TAG" | base64 -w 0; echo; echo "END-RESULTS"
+          echo "BEGIN-RESULTS"; tar -C bench/perf/results -czf - "$TAG" | base64 -w 76; echo "END-RESULTS"
