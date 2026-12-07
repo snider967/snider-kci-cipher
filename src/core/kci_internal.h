@@ -131,6 +131,38 @@ static inline void kci_simd_xor(uint8_t *out, const uint8_t *in, size_t len,
 /* AVX2 Poly1305 (src/simd/kci_poly1305_avx2.c): h = (...((h + m_0) r + m_1) r ...) r over full 16-byte blocks with the
  * 2^128 bit; blocks is a multiple of 4 and >= 4. h and r in 26-bit limbs (h may exceed 26 bits slightly). */
 void kci_avx2_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t *m, size_t blocks);
+/* NEON Poly1305 (src/simd/kci_poly1305_neon.c): same contract as kci_avx2_poly1305. */
+void kci_neon_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t *m, size_t blocks);
+/* The Poly1305 SIMD path of this build and CPU (the same one as the keystream: AVX2 or NEON). blocks: a multiple of 4, >= 4. */
+static inline void kci_simd_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t *m, size_t blocks)
+{
+#if KCI_HAVE_AVX2
+    kci_avx2_poly1305(h, r, m, blocks);
+#else
+    kci_neon_poly1305(h, r, m, blocks);
+#endif
+}
+/* a = a * b mod 2^130 - 5 in 26-bit limbs (scalar; used for r^2, r^3, r^4). Inputs may exceed 26 bits slightly. */
+static inline void kci_mul26(uint32_t a[5], const uint32_t b[5])
+{
+    const uint64_t b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3], b4 = b[4];
+    const uint64_t s1 = b1 * 5, s2 = b2 * 5, s3 = b3 * 5, s4 = b4 * 5;
+    const uint64_t a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3], a4 = a[4];
+    uint64_t d0 = a0 * b0 + a1 * s4 + a2 * s3 + a3 * s2 + a4 * s1;
+    uint64_t d1 = a0 * b1 + a1 * b0 + a2 * s4 + a3 * s3 + a4 * s2;
+    uint64_t d2 = a0 * b2 + a1 * b1 + a2 * b0 + a3 * s4 + a4 * s3;
+    uint64_t d3 = a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0 + a4 * s4;
+    uint64_t d4 = a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0;
+    uint64_t c;
+    c = d0 >> 26; d0 &= 0x3ffffffu; d1 += c;
+    c = d1 >> 26; d1 &= 0x3ffffffu; d2 += c;
+    c = d2 >> 26; d2 &= 0x3ffffffu; d3 += c;
+    c = d3 >> 26; d3 &= 0x3ffffffu; d4 += c;
+    c = d4 >> 26; d4 &= 0x3ffffffu; d0 += c * 5;
+    c = d0 >> 26; d0 &= 0x3ffffffu; d1 += c;
+    a[0] = (uint32_t)d0; a[1] = (uint32_t)d1; a[2] = (uint32_t)d2; a[3] = (uint32_t)d3; a[4] = (uint32_t)d4;
+}
+
 
 /* Deck derivation without expansion: writes the 20 secret loop picks (spec 4.2 steps 1-2). Test hook. */
 void kci_shuffle_deck(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES]);

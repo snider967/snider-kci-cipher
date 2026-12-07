@@ -1,14 +1,15 @@
 /* Poly1305 one-time authenticator (RFC 8439 section 2.5), two implementations with identical output:
  *   - 44/44/42-bit limbs with 64x64 -> 128-bit products, where the compiler has unsigned __int128 (x86-64, ARM64)
  *   - 26-bit limbs with 32x32 -> 64-bit products everywhere else (32-bit CPUs, MCUs), or with -DKCI_NO_INT128
- * plus, for long inputs on x86 CPUs with AVX2, a 4-block vector path (src/simd/kci_poly1305_avx2.c) chosen at run time.
+ * plus, for long inputs, a 4-block vector path: AVX2 on x86 (src/simd/kci_poly1305_avx2.c, chosen at run time) or NEON on
+ * AArch64 (src/simd/kci_poly1305_neon.c).
  * Constant-time where the multiply is (see the KCI-20 specification, section 8, for the Cortex-M3 caveat).
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "kci_internal.h"
 
-/* Shortest run of full blocks given to the AVX2 code (its setup, r^2..r^4, costs about as much as a few scalar blocks). */
-#ifndef KCI_POLY_AVX2_MIN
-#define KCI_POLY_AVX2_MIN 128
+/* Shortest run of full blocks given to the SIMD code (its setup, r^2..r^4, costs about as much as a few scalar blocks). */
+#ifndef KCI_POLY_SIMD_MIN
+#define KCI_POLY_SIMD_MIN 128
 #endif
 
 #if defined(__SIZEOF_INT128__) && !defined(KCI_NO_INT128)
@@ -67,7 +68,7 @@ static void blocks(kci_poly1305_state *st, const uint8_t *m, size_t bytes, uint6
 
 #define HIBIT_FULL ((uint64_t)1 << 40)
 
-#if KCI_HAVE_AVX2
+#if KCI_HAVE_AVX2 || KCI_HAVE_NEON
 /* 44/44/42-bit limbs -> 26-bit limbs (x1 may carry a few bits past 44; x0 < 2^44). */
 static void to26(uint32_t l[5], uint64_t x0, uint64_t x1, uint64_t x2)
 {
@@ -79,12 +80,12 @@ static void to26(uint32_t l[5], uint64_t x0, uint64_t x1, uint64_t x2)
     l[4] = (uint32_t)(x2 >> 16);
 }
 
-static void avx2_blocks(kci_poly1305_state *st, const uint8_t *m, size_t blocks)
+static void simd_blocks(kci_poly1305_state *st, const uint8_t *m, size_t blocks)
 {
     uint32_t h[5], r[5];
     to26(h, st->u.p64.h[0], st->u.p64.h[1], st->u.p64.h[2]);
     to26(r, st->u.p64.r[0], st->u.p64.r[1], st->u.p64.r[2]);
-    kci_avx2_poly1305(h, r, m, blocks);
+    kci_simd_poly1305(h, r, m, blocks);
     uint64_t v = (uint64_t)h[0] + ((uint64_t)h[1] << 26);               /* back to 44/44/42 (h[1] may exceed 26 bits) */
     st->u.p64.h[0] = v & M44;
     v = (v >> 44) + ((uint64_t)h[2] << 8) + ((uint64_t)h[3] << 34);
@@ -180,10 +181,10 @@ static void blocks(kci_poly1305_state *st, const uint8_t *m, size_t bytes, uint3
 
 #define HIBIT_FULL (1u << 24)
 
-#if KCI_HAVE_AVX2
-static void avx2_blocks(kci_poly1305_state *st, const uint8_t *m, size_t blocks)
+#if KCI_HAVE_AVX2 || KCI_HAVE_NEON
+static void simd_blocks(kci_poly1305_state *st, const uint8_t *m, size_t blocks)
 {
-    kci_avx2_poly1305(st->u.p32.h, st->u.p32.r, m, blocks);
+    kci_simd_poly1305(st->u.p32.h, st->u.p32.r, m, blocks);
 }
 #endif
 
@@ -242,10 +243,10 @@ void kci_poly1305_update(kci_poly1305_state *st, const uint8_t *m, size_t bytes)
     }
     if (bytes >= 16) {
         size_t full = bytes & ~(size_t)15;
-#if KCI_HAVE_AVX2
-        if (full >= KCI_POLY_AVX2_MIN && kci_avx2_available()) {    /* 64-byte groups on AVX2, the rest below */
+#if KCI_HAVE_AVX2 || KCI_HAVE_NEON
+        if (full >= KCI_POLY_SIMD_MIN && kci_simd_available()) {    /* 64-byte groups on AVX2 or NEON, the rest below */
             const size_t quad = full & ~(size_t)63;
-            avx2_blocks(st, m, quad / 16);
+            simd_blocks(st, m, quad / 16);
             m += quad; bytes -= quad; full -= quad;
         }
 #endif

@@ -17,6 +17,7 @@ add_library(kci STATIC
     src/simd/kci_avx2.c
     src/simd/kci_neon.c
     src/simd/kci_poly1305_avx2.c
+    src/simd/kci_poly1305_neon.c
     src/util/kci_wipe.c)
 target_include_directories(kci PUBLIC include)
 

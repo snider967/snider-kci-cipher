@@ -1,8 +1,8 @@
 /* NEON path (AArch64): KCI-20 blocks 8 per pass (two interleaved 4-lane sets), then 4 per pass for the rest.
  * Same contract as src/simd/kci_avx2.c with 256-byte groups (see kci_simd_xor in kci_internal.h): blocks ctr .. ctr + 4 * ceil(len / 256) - 1.
  * One 128-bit register per state word; lane j holds block (ctr + j).
- *   d rotations: rho1 = 8 and rho3 = 16 for every loop (spec v0.5, section 4.3), so they are public and fixed: one byte table
- *   lookup (tbl) and one halfword swap (rev32).
+ *   d rotations (rho1, rho3): whole bytes (KCI-20 v0.5: always 8 and 16; ChaCha mode: 16 and 8), so each is one byte table
+ *   lookup (tbl). The index vector is computed per round from the count with arithmetic only, like the AVX2 masks.
  *   b rotations (rho2, rho4, secret): two per-lane shifts, vshlq_u32 by +r and by r - 32 (a negative count shifts right), with
  *   the counts broadcast into vector registers. No branch, memory index or instruction choice depends on the key.
  * Two sets per pass give the core two independent dependency chains per quarter round (a 4-block pass is latency-bound).
@@ -20,25 +20,24 @@
 
 #define ADD(a, b) vaddq_u32(a, b)
 #define XOR(a, b) veorq_u32(a, b)
-#define R8(x)  vreinterpretq_u32_u8(vqtbl1q_u8(vreinterpretq_u8_u32(x), rot8))
-#define R16(x) vreinterpretq_u32_u16(vrev32q_u16(vreinterpretq_u16_u32(x)))
+#define RB(x, i) vreinterpretq_u32_u8(vqtbl1q_u8(vreinterpretq_u8_u32(x), i))
 #define RV(x, l, q) vorrq_u32(vshlq_u32(x, l), vshlq_u32(x, q))
 
-/* A_rho(a, b, c, d), spec 4.3: d <<<= 8, b <<<= rho2, d <<<= 16, b <<<= rho4 */
+/* A_rho(a, b, c, d), spec 4.3: d <<<= rho1, b <<<= rho2, d <<<= rho3, b <<<= rho4 */
 #define ACT(a, b, c, d)                                  \
-    a = ADD(a, b); d = R8(XOR(d, a));                    \
+    a = ADD(a, b); d = RB(XOR(d, a), i1);                \
     c = ADD(c, d); b = RV(XOR(b, c), l2, q2);            \
-    a = ADD(a, b); d = R16(XOR(d, a));                   \
+    a = ADD(a, b); d = RB(XOR(d, a), i3);                \
     c = ADD(c, d); b = RV(XOR(b, c), l4, q4);
 
 /* Two independent activations, step by step side by side (sets x and y). */
 #define ACT2(a, b, c, d, A, B, C, D)                                           \
     a = ADD(a, b);              A = ADD(A, B);                                 \
-    d = R8(XOR(d, a));          D = R8(XOR(D, A));                             \
+    d = RB(XOR(d, a), i1);      D = RB(XOR(D, A), i1);                         \
     c = ADD(c, d);              C = ADD(C, D);                                 \
     b = RV(XOR(b, c), l2, q2);  B = RV(XOR(B, C), l2, q2);                     \
     a = ADD(a, b);              A = ADD(A, B);                                 \
-    d = R16(XOR(d, a));         D = R16(XOR(D, A));                            \
+    d = RB(XOR(d, a), i3);      D = RB(XOR(D, A), i3);                         \
     c = ADD(c, d);              C = ADD(C, D);                                 \
     b = RV(XOR(b, c), l4, q4);  B = RV(XOR(B, C), l4, q4);
 
@@ -49,8 +48,11 @@
 #define DIAGONAL2 ACT2(x0,x5,x10,x15, y0,y5,y10,y15) ACT2(x1,x6,x11,x12, y1,y6,y11,y12) \
                   ACT2(x2,x7,x8,x13, y2,y7,y8,y13) ACT2(x3,x4,x9,x14, y3,y4,y9,y14)
 
-/* Shift-count vectors for the b rotations of round r: left by rho, right by 32 - rho (as the negative count rho - 32). */
+/* Round r: byte index vectors for the d rotations (result byte j of a word = source byte (j - rho/8) mod 4), and shift-count
+ * vectors for the b rotations (left by rho, right by 32 - rho as the negative count rho - 32). */
+#define BIDX(rho) vorrq_u8(wbase, vandq_u8(vsubq_u8(bpos, vdupq_n_u8((uint8_t)((rho) >> 3))), three))
 #define LOAD_ROT(r)                                                                                     \
+    const uint8x16_t i1 = BIDX(k->rot[r][0]), i3 = BIDX(k->rot[r][2]);                                  \
     const int32x4_t l2 = vdupq_n_s32((int32_t)k->rot[r][1]), q2 = vdupq_n_s32((int32_t)k->rot[r][1] - 32); \
     const int32x4_t l4 = vdupq_n_s32((int32_t)k->rot[r][3]), q4 = vdupq_n_s32((int32_t)k->rot[r][3] - 32)
 
@@ -95,8 +97,9 @@ void kci_neon_xor(uint8_t *out, const uint8_t *in, size_t len,
                   const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
 {
     static const uint32_t lane_init[4] = { 0, 1, 2, 3 };
-    static const uint8_t rot8_idx[16] = { 3, 0, 1, 2, 7, 4, 5, 6, 11, 8, 9, 10, 15, 12, 13, 14 };   /* <<< 8 per word */
-    const uint8x16_t rot8 = vld1q_u8(rot8_idx);
+    static const uint8_t bpos_init[16] = { 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3 };
+    static const uint8_t wbase_init[16] = { 0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12 };
+    const uint8x16_t bpos = vld1q_u8(bpos_init), wbase = vld1q_u8(wbase_init), three = vdupq_n_u8(3);
     const uint32x4_t lane = vld1q_u32(lane_init), four = vdupq_n_u32(4);
     const uint32x4_t c0 = vdupq_n_u32(k->c[0]), c1 = vdupq_n_u32(k->c[1]), c2 = vdupq_n_u32(k->c[2]), c3 = vdupq_n_u32(k->c[3]);
     const uint32x4_t k0 = vdupq_n_u32(k->k[0]), k1 = vdupq_n_u32(k->k[1]), k2 = vdupq_n_u32(k->k[2]), k3 = vdupq_n_u32(k->k[3]);
