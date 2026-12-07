@@ -35,7 +35,7 @@ jobs:
       - name: before/after (settings in bench/perf/bench-ci.env)
         run: |
           . bench/perf/bench-ci.env
-          export CCS EXP TITLE RUNS ROUNDS MS CTN CT
+          export CCS EXP TITLE RUNS ROUNDS MS CTN CT NEWFLAGS
           sh bench/perf/ab_poly1305.sh "$TAG" origin/main
           python3 -I bench/perf/ab_analyze.py "bench/perf/results/$TAG"
       - name: raw results (tar.gz, base64)

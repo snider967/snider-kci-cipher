@@ -29,6 +29,8 @@ static void chacha_mode_key(kci_key *k, const uint8_t key[32]) {
 
 static void test_tables(void) {
     CHECK(memcmp(kci_loop_rot, kat_loop_rot, sizeof kat_loop_rot) == 0, "loop rotation table != Python FROZEN");
+    for (int j = 0; j < KCI_LOOPS; j++)   /* the SIMD paths do these two as fixed byte shuffles (spec v0.5 rule) */
+        CHECK(kci_loop_rot[j][0] == 8 && kci_loop_rot[j][2] == 16, "loop %d: rho1 != 8 or rho3 != 16", j);
     CHECK(memcmp(kci_loop_packed, kat_loop_packed, sizeof kat_loop_packed) == 0, "packed loop table != Python");
     uint8_t b[16];
     for (int i = 0; i < 4; i++) kci_store32(b + 4 * i, kci_stack_const[i]);
