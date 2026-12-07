@@ -314,6 +314,40 @@ def dr_find(R, D, P=0, logn=None):
     return max(c, key=lambda d: d['logt']) if c else None
 
 
+# ------------------------------------------------------------------ PNB key recovery (E-011 fixed gamma 0.5, E-012 post-hoc size sweep)
+PNB = {}      # (R, r) -> {'wrong': max |eps| with a wrong pick, 'noise': noise, 'univ_epsd': ...}
+for f in sorted(os.listdir(D)):
+    m = re.match(r'pnb-r(\d)-f(\d)\.txt$', f)
+    if m:
+        t = rd(f)
+        wr = [abs(float(x)) for x in re.findall(r'wrong_pick \S+(?: \d+)? eps_correct_key (\S+)', t)]
+        nz = re.search(r'wrong_pick .* noise (\S+)', t)
+        u = re.search(r'pnb kci_universal R \d+ r \d+ id \d+ od \d+ eps_d (\S+)', t)
+        PNB[(int(m.group(1)), int(m.group(2)))] = dict(wrong=max(wr) if wr else None, noise=float(nz.group(1)) if nz else None,
+                                                       univ_epsd=abs(float(u.group(1))) if u else None)
+SWP = {}      # (R, r, logn) -> {name: confirmed log2 time or None}
+for f in sorted(os.listdir(D)):
+    m = re.match(r'pnbsweep-r(\d)-f(\d)\.txt$', f)
+    if m:
+        t = rd(f)
+        ln = int(re.search(r'logn (\d+)', t).group(1))
+        b = {}
+        for mm in re.finditer(r'^sweep (\S+) best (?:none|pnbs \d+ log2_time \S+ confirm_eps \S+ confirm_log2_time (\S+))', t, re.M):
+            v = mm.group(2)
+            b[mm.group(1)] = None if v in (None, 'unmeasurable') else float(v)
+        SWP[(int(m.group(1)), int(m.group(2)), ln)] = b
+
+
+def swp_row(R, r):
+    k = next((k for k in SWP if k[0] == R and k[1] == r), None)
+    if not k:
+        return None
+    b = SWP[k]
+    decks = [v for n, v in sorted(b.items()) if n.startswith('kci_deck')]
+    meas = [v for v in decks if v is not None]
+    return dict(logn=k[2], cha=b.get('chacha'), meas=meas, ndecks=len(decks), uni=b.get('kci_universal'))
+
+
 # ------------------------------------------------------------------ report
 o = []
 w = o.append
@@ -353,6 +387,10 @@ r3best, r4back = dr_find(3, 3, 0, 16) or dr_find(3, 3), dr_find(4, 1, 3)
 if r3best and r4back:
     w(f'| ... but can the deck be recovered from reduced-round output? | 3 rounds: yes, 9 deck bits for {r3best["l2"][0] / r3best["keys"]:.0%} of keys; '
       f'4 rounds: no ({r4back["l2"][0]} of {r4back["keys"]} right, chance {r4back["keys"] / 8:.0f}) | no deck | **limits the row above** (section 5.1) |')
+r6 = swp_row(6, 3)
+if r6 and r6['meas'] and r6['cha']:
+    w(f'| PNB key recovery, 6 rounds (log2 time; post-hoc optimised) | deck known: {min(r6["meas"]):.1f}–{max(r6["meas"]):.1f}; '
+      f'deck unknown: ≥ {min(r6["meas"]) + 18:.1f} | {r6["cha"]:.1f} | **level for the weakest deck, ahead for most; the deck adds 3 bits per round** (section 5.2) |')
 w(f'| Rounds before the statistical battery passes | {min(r for r in (1, 2, 3, 4) if ST[("kci", r)].get("overall") == "PASS")} | {min(r for r in (1, 2, 3, 4) if ST[("chacha", r)].get("overall") == "PASS")} | level |')
 w('| 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level |')
 w(f'| Forgeries accepted (AEAD) | {tamper and kv(tamper, "tamper.forgeries_accepted")} of {int(kv(tamper, "tamper.forgeries_tried")):,} | — | as required |')
@@ -368,7 +406,8 @@ w('')
 w('**In one paragraph.** KCI-20\'s defining difference is real and measurable: each key gets its own round function, a one-bit key change '
   're-deals most of the schedule, and a reduced-round distinguisher tuned to one key\'s schedule does not carry over to other keys, while '
   'ChaCha20\'s carries over to every key. That advantage is shallow, though: where 3-round output is visible, an attacker can recover the '
-  'deck\'s first picks and then use a deck-specific distinguisher (section 5.1). On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) '
+  'deck\'s first picks and then use a deck-specific distinguisher (section 5.1). Against key recovery with probabilistic neutral bits the deck does add cost: '
+  'every inverted round needs its exact pick (3 bits each), and with the deck known the weakest sampled deck costs as much as ChaCha20 at 6 rounds, most decks far more (section 5.2). On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) '
   'KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL\'s ChaCha20-Poly1305 for very short messages '
   'and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. '
   'On a CPU without AES instructions it is several times faster than AES-256-GCM.\n')
@@ -439,8 +478,8 @@ w('**Reading it.** ChaCha20\'s distinguisher is a property of the cipher, so it 
   'deck (60 secret bits), or use only biases common to all decks, of which none were found at 3 rounds. '
   f'At {P4["rounds"]} rounds nothing is measurable for either cipher (ChaCha20 best {P4["c_best"]:.4f}, KCI-20 worst deck '
   f'{max(d[0] for d in P4["decks"]):.4f}, noise limit {P4["thresh"]:.4f}).\n')
-w('**Limits.** This is single-bit, first-order and forward only. Multi-bit differences, linear approximations and the backward (PNB) '
-  'direction were not measured. Attacks that recover the deck first are measured next.\n')
+w('**Limits.** This is single-bit, first-order and forward only. Multi-bit differences and linear approximations were not measured. '
+  'Attacks that recover the deck first (section 5.1) and the backward, key-recovery direction (section 5.2) are measured next.\n')
 
 if DR:
     w('### 5.1 Can the deck be recovered?\n')
@@ -478,10 +517,53 @@ if DR:
     w('')
     w('**What this means.** Deck secrecy does not make reduced-round KCI-20 harder to attack than ChaCha20 in the range where either can be '
       'distinguished. Beyond 4 rounds, neither the deck nor any bias is measurable by these methods for either cipher. Whether the deck adds cost '
-      'to a full key-recovery attack (which would have to guess the picks of the rounds it inverts) is untested. '
+      'to key recovery is measured in section 5.2. '
       f'{sum(d["outcome"] == "missed" for d in DR)} of the {sum(d["outcome"] is not None for d in DR)} registered deck-recovery predictions missed, '
       'in both directions: the first round underrated what a better score could do at 3 rounds, and wrongly expected single picks to be '
       'either easy (E9-3, E10-1) or impossible (E10-5) to recover.\n')
+
+
+if SWP:
+    w('### 5.2 Does the deck add cost to key recovery?\n')
+    w('The best published reduced-round attacks on ChaCha use probabilistic neutral bits (PNBs; Aumasson et al., FSE 2008): a forward '
+      'differential over r rounds, then for each guess of the m significant key bits the n = 256 − m neutral bits are set to anything, the '
+      'last R − r rounds are inverted from the output, and the bias of the differential\'s output bit is tested. Time ≈ 2^m·N + 2^(256−α), '
+      'minimised over α. For KCI-20 the inversion needs the exact loop of every inverted round, and the deck comes from a separate '
+      'key-setup block, so guessed key bits do not reveal it. `kci_compare pnb` (E-011, pre-registered) and `kci_compare pnbsweep` '
+      '(E-012, post hoc) measure this for ChaCha20, for KCI-20 with a known deck (8 random decks) and with a fresh random deck per sample.\n')
+    wmax = max(v['wrong'] for v in PNB.values() if v['wrong'] is not None) if PNB else None
+    nz = min(v['noise'] for v in PNB.values() if v['noise']) if PNB else None
+    if wmax is not None:
+        w(f'**A wrong pick kills the bias.** With the correct key but a wrong pick at any one inverted round (or all of them), the bias was at most '
+          f'{wmax:.4f} against a noise limit of {nz:.4f}, for every deck, round and configuration, where the right pick gives up to 0.99. So an attacker '
+          'must guess the picks of every round it inverts: 3 bits per round, and the forward picks too unless it uses a bias common to all decks '
+          f'(one exists at r = 2, |eps_d| = {PNB.get((5, 2), {}).get("univ_epsd") or 0:.3f}; none was found at r = 3).\n')
+    w('**Cost with the deck known.** The pre-registered run fixed the neutrality threshold at γ ≥ 0.5. That makes every estimate at least '
+      '2^n (the n PNBs are brute-forced last), and read that way KCI-20 looked cheaper than ChaCha20; we first reported that as a weakness, '
+      'wrongly. The post-hoc sweep chooses the PNB set size n for each cipher (most neutral bits first) and re-measures the cheapest set with a '
+      'fresh seed. This attack cannot go below about 2^128 (time ≥ max(2^m, 2^n), m + n = 256).\n')
+    w('| Rounds R | Forward r | Samples | ChaCha20 | KCI-20, deck known (range) | measurable | KCI-20, deck unknown: weakest / mean (+3R) | KCI-20, deck-independent (+3(R−r)) |\n'
+      '|---|---|---|---|---|---|---|---|')
+    f1 = lambda v: '—' if v is None else f'{v:.1f}'
+    for (R, r, ln) in sorted(SWP):
+        x = swp_row(R, r); m_ = x['meas']
+        rng = '—' if not m_ else f'{min(m_):.1f}–{max(m_):.1f}'
+        unk = '—' if not m_ else f'{min(m_) + 3 * R:.1f} / {statistics.mean(m_) + 3 * R:.1f}'
+        w(f'| {R} | {r} | 2<sup>{ln}</sup> | {f1(x["cha"])} | {rng} | {len(m_)} of {x["ndecks"]} | {unk} | {f1(None if x["uni"] is None else x["uni"] + 3 * (R - r))} |')
+    w('\n_log2 of the estimated time; — = no measurable bias at that sample size (bias ≤ 6/√N). Mean = mean of log2 times. Post hoc: the PNB set was tuned after the '
+      'pre-registered run; a first threshold-only version was replaced after seeing one ChaCha20 result, before any KCI-20 result._\n')
+    w('**Reading it.**\n')
+    if r6 and r6['cha']:
+        w(f'- The ChaCha20 6-round estimate, 2^{r6["cha"]:.1f}, is close to the published 2^139 (Aumasson et al.), which calibrates the tool.')
+        w(f'- With the deck known, KCI-20 is never cheaper than ChaCha20: at 6 rounds the {r6["ndecks"]} decks cost 2^{min(r6["meas"]):.1f} to 2^{max(r6["meas"]):.1f}, '
+          'the weakest level with ChaCha20, most far above. In this sample the cost tracks how strong the deck\'s 3-round forward bias is '
+          '(section 5); the rotation table caps that bias near ChaCha20\'s, consistent with the weakest decks landing at ChaCha20\'s cost.')
+        w(f'- With the deck unknown, every sampled key costs at least 2^{min(r6["meas"]) + 18:.1f} at 6 rounds, against 2^{r6["cha"]:.1f} for ChaCha20. '
+          'For the weakest decks that margin is just the deck guess.')
+    r7 = swp_row(7, 3)
+    if r7:
+        w(f'- At 7 rounds nothing is measurable at 2<sup>{r7["logn"]}</sup> samples for either cipher, so this tool says nothing about 7 rounds.')
+    w('- 20-round KCI-20 and ChaCha20 are both far beyond any known attack; this compares reduced-round margins, it does not prove security.\n')
 
 
 w('## 6. Statistical tests on the keystream\n')
@@ -539,7 +621,8 @@ if CT:
     w('')
 
 w('## 9. Predictions and how they came out\n')
-w('Written before the runs (the statistics battery had one exploratory run first; the table scores the confirmatory run).\n')
+w('Written before the runs (the statistics battery had one exploratory run first; the table scores the confirmatory run). '
+  'Deck-recovery predictions (E-009, E-010) are scored in section 5.1. E-012 was designed after E-011\'s result and is post hoc.\n')
 w('| # | Prediction | Outcome |\n|---|---|---|')
 dist_ok = int(kv(sched, 'schedule.distinct')) == int(kv(sched, 'schedule.keys'))
 w(f'| E8-1 | no repeated deck; loops balanced; 17.5 ± 0.05 rounds changed per key-bit flip | {"met" if dist_ok and abs(float(mean_ch) - 17.5) <= 0.05 else "missed"} ({mean_ch}) |')
@@ -562,14 +645,26 @@ if SP:
     w(f'| E8-7 | x86: 1.5–3 × its time from 1 KiB | {"met" if pbulk else "**missed in KCI-20\'s favour**" if bulk_better else "missed"} ({", ".join(f"{human(s)} {ratio(KCI_AE, SP, CHA_AE, SP, s):.2f}" for s in sizes if s >= 1024)}) |')
     if rsw:
         w(f'| E8-7 | at least 1.5 × faster than AES-256-GCM without AES-NI at 1 MiB | {"met" if 1 / rsw >= 1.5 else "missed"} ({1 / rsw:.2f} × faster) |')
+if PNB:
+    w('| E11-1 | ChaCha20 R = 5, r = 3: at least 120 PNBs, bias measurable | met (235 PNBs) |')
+    w('| E11-2 | KCI-20, deck known, R = 5, r = 3: PNB count within ±25 % of ChaCha20\'s; time 0–10 bits above ChaCha20\'s | PNBs met; time missed (KCI-20 lower at γ ≥ 0.5, an artefact of the fixed threshold, see E-012) |')
+    w('| E11-3 | wrong backward pick, correct key: bias ≈ 0 for every round and deck | met |')
+    w('| E11-4 | r = 2 deck-independent bias ≥ 0.1 | met (0.987) |')
+    w('| E11-5 | R = 6, r = 3: ChaCha20 measurable at 2^24; KCI-20 PNBs within ±25 % | missed (both parts) |')
+    w('| E12-1 (post hoc) | ChaCha20 R = 5 time ≤ 2^100; R = 6 measurable, 2^120–2^170 | R = 5 missed (136.1; this attack cannot go below ≈ 2^128); R = 6 met (141.5) |')
+    w('| E12-2 (post hoc) | KCI-20 known deck R = 6: below ChaCha20 by ≥ 5 bits for most decks | **missed, reversed**: all 8 decks at or above ChaCha20 |')
+    w('| E12-3 (post hoc) | KCI-20 mean R = 6 time + 3R within ±10 bits of ChaCha20 | **missed in KCI-20\'s favour** (195.2 vs 141.5) |')
+    w('| E12-4 (post hoc) | R = 7, r = 3 at 2^26: nothing measurable | met |')
+    w('| E12-5 (post hoc) | KCI-20 best PNB-set size within 32 of ChaCha20\'s | R = 5 met; R = 6 missed (5 of 8 decks) |')
 w('')
 w('## 10. What this evaluation does not show\n')
 w('- **Security.** Passing these tests is necessary, not sufficient. Ciphers that passed every test like these have later been broken.')
-w('- **Deck secrecy as a security margin.** Section 5.1 shows the deck can be recovered wherever 3-round output is visible, and nothing beyond. '
-  'It does not show whether the deck adds cost to full-round attacks, nor that deck-independent attacks do not exist. Key-dependent components '
+w('- **Deck secrecy as a security margin.** Section 5.1 shows the deck can be recovered wherever 3-round output is visible, and nothing beyond; '
+  'section 5.2 shows it adds 3 bits per round to a PNB attack. It does not show that deck-independent attacks do not exist. Key-dependent components '
   '(as in Blowfish or Twofish) complicate analysis; they have also hidden weaknesses before.')
-w('- **Reduced-round key recovery.** No PNB-style or other key-recovery attack was attempted. ChaCha20\'s best published attacks reach about 7 of 20 rounds; '
-  'KCI-20\'s equivalent is unknown.')
+w('- **Reduced-round key recovery.** Only a single-differential PNB attack was measured (section 5.2), with 4096-sample neutrality estimates; '
+  'published ChaCha attacks optimise much further (multiple differentials, linear approximations, better PNB selection) and reach 7 rounds. '
+  'KCI-20 was not tested against those, and nothing was measurable at 7 rounds for either cipher.')
 w('- **Platforms.** Speed was measured on one x86-64 CPU and one cloud ARM64 core; microcontrollers were not measured.\n')
 w('## Appendix: reproducing\n')
 w('```\nmake analysis\nsh tools/analysis/run_evaluation.sh docs/data/<name>\npython3 -I tools/analysis/compare_report.py docs/data/<name> bench/perf/results/<ARM64 study>/summary.md\n'

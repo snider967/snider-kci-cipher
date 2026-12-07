@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run the KCI-20 evaluation (E-008) and keep every raw output in docs/data/<date>/ for tools/analysis/compare_report.py.
 #   sh tools/analysis/run_evaluation.sh [OUTDIR]          (default docs/data/$(date +%F)-$(uname -m))
-# Analysis: schedule, diffusion, portability (3 and 4 rounds), statistics, tamper, deck recovery (build/kci_compare, OpenMP).
+# Analysis: schedule, diffusion, portability (3 and 4 rounds), statistics, tamper, deck recovery, PNB (build/kci_compare, OpenMP).
 # Speed: kci_perf speed twice (plus dudect constant-time targets), once with OpenSSL's AES hardware paths masked (x86: AES-NI + PCLMULQDQ; ARM64: AES + PMULL),
 # to model CPUs without AES instructions. Run on an idle machine; the analysis part uses every core, the speed part one.
 # Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
@@ -30,6 +30,13 @@ if [ -z "$SKIP_ANALYSIS" ]; then
            "4 1 20 20 32:deckrec-r4d1" "3 1 14 18 50 2:e010-r3-last1" "3 2 14 16 50 1:e010-r3-last2" "3 1 14 18 50 0:e010-r3-first1" \
            "3 3 12 16 50:e010-r3d3-n12" "3 3 16 16 50:e010-r3d3-n16" "4 1 21 22 32 3:e010-r4-last1"; do
     build/kci_compare deckrec ${a%%:*} > "$OUT/${a##*:}.txt"
+  done
+  # PNB key recovery (E-011, gamma 0.5) and the post-hoc PNB-set size sweep (E-012): about 25 minutes on 12 threads
+  for a in "5 3 22 8:pnb-r5-f3" "5 2 22 8:pnb-r5-f2" "6 3 24 4:pnb-r6-f3"; do
+    build/kci_compare pnb ${a%%:*} > "$OUT/${a##*:}.txt"
+  done
+  for a in "5 3 22 8:pnbsweep-r5-f3" "6 3 24 8:pnbsweep-r6-f3" "5 2 22 8:pnbsweep-r5-f2" "7 3 26 4:pnbsweep-r7-f3"; do
+    build/kci_compare pnbsweep ${a%%:*} > "$OUT/${a##*:}.txt"
   done
 fi
 

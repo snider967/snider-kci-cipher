@@ -1,0 +1,48 @@
+pnb.self_check ok
+pnb.params R 5 r 2 logn 22 decks 8 gamma 0.5 neutrality_samples 4096 search_samples 262144
+pnb chacha R 5 r 2 id 0 od 19 eps_d -1.00000 pnbs 87 eps_correct_key -1.00000 eps_pnb -0.026658 noise 0.002930 log2_time 186.9
+pnb kci_deck0 R 5 r 2 id 6 od 42 eps_d -1.00000 pnbs 102 eps_correct_key -1.00000 eps_pnb -0.095227 noise 0.002930 log2_time 168.5
+pnb kci_deck0 wrong_pick round 2 eps_correct_key -0.00061 noise 0.00586
+pnb kci_deck0 wrong_pick round 3 eps_correct_key 0.00028 noise 0.00586
+pnb kci_deck0 wrong_pick round 4 eps_correct_key 0.00051 noise 0.00586
+pnb kci_deck0 wrong_pick all_backward eps_correct_key -0.00040 noise 0.00586
+pnb kci_deck1 R 5 r 2 id 87 od 76 eps_d 0.99998 pnbs 90 eps_correct_key 0.99994 eps_pnb 0.087039 noise 0.002930 log2_time 180.6
+pnb kci_deck1 wrong_pick round 2 eps_correct_key 0.00100 noise 0.00586
+pnb kci_deck1 wrong_pick round 3 eps_correct_key 0.00125 noise 0.00586
+pnb kci_deck1 wrong_pick round 4 eps_correct_key -0.00152 noise 0.00586
+pnb kci_deck1 wrong_pick all_backward eps_correct_key -0.00214 noise 0.00586
+pnb kci_deck2 R 5 r 2 id 23 od 27 eps_d -1.00000 pnbs 83 eps_correct_key -0.99998 eps_pnb -0.138002 noise 0.002930 log2_time 186.2
+pnb kci_deck2 wrong_pick round 2 eps_correct_key 0.00214 noise 0.00586
+pnb kci_deck2 wrong_pick round 3 eps_correct_key 0.00102 noise 0.00586
+pnb kci_deck2 wrong_pick round 4 eps_correct_key -0.00028 noise 0.00586
+pnb kci_deck2 wrong_pick all_backward eps_correct_key -0.00057 noise 0.00586
+pnb kci_deck3 R 5 r 2 id 10 od 51 eps_d -1.00000 pnbs 101 eps_correct_key -1.00000 eps_pnb -0.070563 noise 0.002930 log2_time 170.3
+pnb kci_deck3 wrong_pick round 2 eps_correct_key 0.00012 noise 0.00586
+pnb kci_deck3 wrong_pick round 3 eps_correct_key 0.00024 noise 0.00586
+pnb kci_deck3 wrong_pick round 4 eps_correct_key -0.00066 noise 0.00586
+pnb kci_deck3 wrong_pick all_backward eps_correct_key -0.00202 noise 0.00586
+pnb kci_deck4 R 5 r 2 id 11 od 51 eps_d -1.00000 pnbs 93 eps_correct_key -0.99999 eps_pnb -0.063772 noise 0.002930 log2_time 178.5
+pnb kci_deck4 wrong_pick round 2 eps_correct_key -0.00153 noise 0.00586
+pnb kci_deck4 wrong_pick round 3 eps_correct_key -0.00042 noise 0.00586
+pnb kci_deck4 wrong_pick round 4 eps_correct_key -0.00128 noise 0.00586
+pnb kci_deck4 wrong_pick all_backward eps_correct_key 0.00038 noise 0.00586
+pnb kci_deck5 R 5 r 2 id 4 od 4 eps_d 1.00000 pnbs 96 eps_correct_key 0.99999 eps_pnb 0.071322 noise 0.002930 log2_time 175.2
+pnb kci_deck5 wrong_pick round 2 eps_correct_key 0.00003 noise 0.00586
+pnb kci_deck5 wrong_pick round 3 eps_correct_key -0.00104 noise 0.00586
+pnb kci_deck5 wrong_pick round 4 eps_correct_key -0.00160 noise 0.00586
+pnb kci_deck5 wrong_pick all_backward eps_correct_key 0.00101 noise 0.00586
+pnb kci_deck6 R 5 r 2 id 1 od 8 eps_d 1.00000 pnbs 102 eps_correct_key 0.99998 eps_pnb 0.123975 noise 0.002930 log2_time 167.7
+pnb kci_deck6 wrong_pick round 2 eps_correct_key -0.00051 noise 0.00586
+pnb kci_deck6 wrong_pick round 3 eps_correct_key -0.00150 noise 0.00586
+pnb kci_deck6 wrong_pick round 4 eps_correct_key -0.00167 noise 0.00586
+pnb kci_deck6 wrong_pick all_backward eps_correct_key -0.00104 noise 0.00586
+pnb kci_deck7 R 5 r 2 id 10 od 8 eps_d -1.00000 pnbs 85 eps_correct_key -0.99998 eps_pnb -0.075962 noise 0.002930 log2_time 185.9
+pnb kci_deck7 wrong_pick round 2 eps_correct_key -0.00014 noise 0.00586
+pnb kci_deck7 wrong_pick round 3 eps_correct_key 0.00205 noise 0.00586
+pnb kci_deck7 wrong_pick round 4 eps_correct_key 0.00134 noise 0.00586
+pnb kci_deck7 wrong_pick all_backward eps_correct_key 0.00036 noise 0.00586
+pnb kci_universal R 5 r 2 id 62 od 64 eps_d -0.98679 pnbs 151 eps_correct_key -0.98630 eps_pnb -0.000616 noise 0.002930 log2_time unmeasurable
+pnb kci_universal wrong_pick round 2 eps_correct_key 0.00013 noise 0.00586
+pnb kci_universal wrong_pick round 3 eps_correct_key -0.00139 noise 0.00586
+pnb kci_universal wrong_pick round 4 eps_correct_key 0.00029 noise 0.00586
+pnb kci_universal wrong_pick all_backward eps_correct_key -0.00024 noise 0.00586
