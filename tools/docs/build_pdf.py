@@ -38,7 +38,6 @@ table { border-collapse: collapse; margin: .6em 0 1em; font-size: 8.8pt; break-i
 th, td { border: 1px solid #c9c4b8; padding: 3px 6px; vertical-align: top; }
 th { background: #ece6da; font-family: 'DejaVu Sans', sans-serif; font-size: 8.4pt; }
 tr { break-inside: avoid; }
-td:first-child { white-space: nowrap; }
 blockquote { margin: .8em 0; padding: .4em .8em; border: 1px solid #d9a7a7; background: #fbf1f1; }
 blockquote p { margin: .2em 0; }
 a { color: #7a1f1f; text-decoration: none; }

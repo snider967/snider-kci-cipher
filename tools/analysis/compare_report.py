@@ -211,8 +211,8 @@ OPS = [('KCI-20-Poly1305', ('kci', 'KCI-20-Poly1305', 'aead-enc'), SP, C_KCI),
 
 def human(s):
     if s & (s - 1):
-        return f'{s} B'
-    return f'{s >> 20} MiB' if s >= 1 << 20 else f'{s >> 10} KiB' if s >= 1024 else f'{s} B'
+        return f'{s}\u00a0B'
+    return f'{s >> 20}\u00a0MiB' if s >= 1 << 20 else f'{s >> 10}\u00a0KiB' if s >= 1024 else f'{s}\u00a0B'
 
 
 CT = {}
@@ -280,6 +280,40 @@ if ARM and os.path.exists(ARM):
     arm_title = re.sub(r'\s*\([^()]*\)$', '', re.search(r'^# Before/after: (.*)$', txt, re.M).group(1))
     arm_date = re.search(r'date: `([^`]+)`', txt).group(1)
 
+# ------------------------------------------------------------------ deck recovery (E-009, E-010)
+# (file, id, prediction text, score the prediction was registered on, test on top-1 %)
+DR_RUNS = [('deckrec-r2d2.txt', 'E9-1', '≥ 95 %', 'dot', lambda p: p >= 95),
+           ('deckrec-r3d3.txt', 'E9-2', '≥ 90 %', 'dot', lambda p: p >= 90),
+           ('deckrec-r3d3-t16-posthoc.txt', 'post hoc', '—', None, None),
+           ('e010-r3d3-n12.txt', 'E10-4', '≥ 50 %', 'l2', lambda p: p >= 50),
+           ('e010-r3d3-n16.txt', 'E10-4', '≥ 95 %', 'l2', lambda p: p >= 95),
+           ('deckrec-r3d1.txt', 'E9-3', '≥ 90 %', 'dot', lambda p: p >= 90),
+           ('e010-r3-first1.txt', 'E10-5', 'chance (≤ 25 %)', 'l2', lambda p: p <= 25),
+           ('e010-r3-last1.txt', 'E10-1', '≥ 50 %', 'l2', lambda p: p >= 50),
+           ('e010-r3-last2.txt', 'E10-2', '≥ 50 %', 'l2', lambda p: p >= 50),
+           ('deckrec-r4d1.txt', 'E9-4', 'chance (≤ 25 %)', 'dot', lambda p: p <= 25),
+           ('e010-r4-last1.txt', 'E10-3', 'chance (≤ 25 %)', 'l2', lambda p: p <= 25)]
+DR = []
+for f, pid, pred, basis, test in DR_RUNS:
+    t = rd(f)
+    if not t:
+        continue
+    m = re.search(r'deckrec\.rounds (\d+) prefix_picks (\d+) candidates (\d+) logn (\d+) logt (\d+) keys (\d+)', t)
+    R, Dp, cand, ln, lt, keys = map(int, m.groups())
+    P = int(kv(t, 'deckrec.first_pick') or 0)
+    dot = re.search(r'summary top1 (\d+) of (\d+) \(([\d.]+) %\) mean_rank ([\d.]+)', t)
+    l2 = re.search(r'summary_l2 top1 (\d+) of (\d+) \(([\d.]+) %\) mean_rank ([\d.]+)', t)
+    pct = {'dot': float(dot.group(3)), 'l2': float(l2.group(3))}
+    DR.append(dict(R=R, D=Dp, P=P, cand=cand, logn=ln, logt=lt, keys=keys, pid=pid, pred=pred, basis=basis,
+                   dot=(int(dot.group(1)), float(dot.group(4))), l2=(int(l2.group(1)), float(l2.group(4))),
+                   outcome=None if test is None else ('met' if test(pct[basis]) else 'missed')))
+
+
+def dr_find(R, D, P=0, logn=None):
+    c = [d for d in DR if d['R'] == R and d['D'] == D and d['P'] == P and (logn is None or d['logn'] == logn)]
+    return max(c, key=lambda d: d['logt']) if c else None
+
+
 # ------------------------------------------------------------------ report
 o = []
 w = o.append
@@ -315,6 +349,10 @@ w(f'| Rounds until a one-bit key change is invisible (bias test) | {first_clean(
 w(f'| Rounds until a counter/nonce bit change is invisible, random keys | {first_clean("kci", "input")} | {first_clean("chacha", "input")} | KCI-20 ahead on average over keys (section 4) |')
 w(f'| Best 3-round distinguisher, attacker picks the best pair for one schedule | {max(d[0] for d in decks3):.3f} (worst of {len(decks3)} decks) | {P3["c_best"]:.3f} (every key) | KCI-20 lower |')
 w(f'| Same distinguisher used on other keys | {statistics.mean(d[2] for d in decks3):.4f} (noise: {P3["thresh"]:.4f}) | {P3["c_tr"]:.3f} | **only ChaCha\'s carries over** |')
+r3best, r4back = dr_find(3, 3, 0, 16) or dr_find(3, 3), dr_find(4, 1, 3)
+if r3best and r4back:
+    w(f'| ... but can the deck be recovered from reduced-round output? | 3 rounds: yes, 9 deck bits for {r3best["l2"][0] / r3best["keys"]:.0%} of keys; '
+      f'4 rounds: no ({r4back["l2"][0]} of {r4back["keys"]} right, chance {r4back["keys"] / 8:.0f}) | no deck | **limits the row above** (section 5.1) |')
 w(f'| Rounds before the statistical battery passes | {min(r for r in (1, 2, 3, 4) if ST[("kci", r)].get("overall") == "PASS")} | {min(r for r in (1, 2, 3, 4) if ST[("chacha", r)].get("overall") == "PASS")} | level |')
 w('| 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level |')
 w(f'| Forgeries accepted (AEAD) | {tamper and kv(tamper, "tamper.forgeries_accepted")} of {int(kv(tamper, "tamper.forgeries_tried")):,} | — | as required |')
@@ -329,7 +367,8 @@ if 'gcc' in arm_rows:
 w('')
 w('**In one paragraph.** KCI-20\'s defining difference is real and measurable: each key gets its own round function, a one-bit key change '
   're-deals most of the schedule, and a reduced-round distinguisher tuned to one key\'s schedule does not carry over to other keys, while '
-  'ChaCha20\'s carries over to every key. On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) '
+  'ChaCha20\'s carries over to every key. That advantage is shallow, though: where 3-round output is visible, an attacker can recover the '
+  'deck\'s first picks and then use a deck-specific distinguisher (section 5.1). On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) '
   'KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL\'s ChaCha20-Poly1305 for very short messages '
   'and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. '
   'On a CPU without AES instructions it is several times faster than AES-256-GCM.\n')
@@ -400,8 +439,50 @@ w('**Reading it.** ChaCha20\'s distinguisher is a property of the cipher, so it 
   'deck (60 secret bits), or use only biases common to all decks, of which none were found at 3 rounds. '
   f'At {P4["rounds"]} rounds nothing is measurable for either cipher (ChaCha20 best {P4["c_best"]:.4f}, KCI-20 worst deck '
   f'{max(d[0] for d in P4["decks"]):.4f}, noise limit {P4["thresh"]:.4f}).\n')
-w('**Limits.** This is single-bit, first-order and forward only. Multi-bit differences, linear approximations, the backward (PNB) direction and '
-  'attacks that recover the deck first were not measured. Whether deck secrecy adds real security against a determined attacker is open.\n')
+w('**Limits.** This is single-bit, first-order and forward only. Multi-bit differences, linear approximations and the backward (PNB) '
+  'direction were not measured. Attacks that recover the deck first are measured next.\n')
+
+if DR:
+    w('### 5.1 Can the deck be recovered?\n')
+    w('Section 5\'s advantage holds only while the deck is unknown. So we attacked the deck directly. The attacker chooses counters and '
+      'nonces under one unknown key and sees the R-round output with feed-forward, using the 256 output bits it can un-mask (words 0–3 '
+      'and 12–15, whose inputs are public). At R rounds only the first R picks matter. Offline, without the key, it builds a reference '
+      'profile (the bias of every input bit/output bit pair) for each candidate value of some picks, with the other picks random. Online, it '
+      'measures the target\'s profile and takes the closest candidate. Success = the true picks rank first. Predictions were written '
+      'down before each round of runs; the second round (E10) switched the primary score from a dot product to squared distance, which '
+      'the first round showed works better. Both scores are reported.\n')
+    w('| Rounds | Picks attacked | Candidates | Pairs per input bit online / offline | Right (distance) | Right (dot product) | Chance | Prediction | Outcome |\n'
+      '|---|---|---|---|---|---|---|---|---|')
+    for d in DR:
+        picks = 'all ' + str(d['R']) if d['D'] == d['R'] else ('first' if d['P'] == 0 else 'last' if d['P'] + d['D'] == d['R'] else 'middle') + (f' {d["D"]}' if d['D'] > 1 else '')
+        bold = lambda x, k: f'**{x}**' if d['basis'] == k else x
+        w(f'| {d["R"]} | {picks} | {d["cand"]} | 2<sup>{d["logn"]}</sup> / 2<sup>{d["logt"]}</sup> | {bold(f"{d["l2"][0]} of {d["keys"]}", "l2")} | '
+          f'{bold(f"{d["dot"][0]} of {d["keys"]}", "dot")} | {100 / d["cand"]:.1f} % | {d["pid"]}: {d["pred"]} | {d["outcome"] or "not registered"} |')
+    w('\n_Bold = the score the prediction was registered on. Online data is 128 × pairs per input bit, all under one key; offline data is per '
+      'candidate and key-independent (computed once for every key)._\n')
+    a2, a3, b3, f3, l4 = dr_find(2, 2), dr_find(3, 3, 0, 16) or dr_find(3, 3), dr_find(3, 1, 2), dr_find(3, 1, 0), dr_find(4, 1, 3)
+    w('**Reading it.**\n')
+    if a2:
+        w(f'- **2 rounds:** the first two picks are recovered for {a2["l2"][0]} of {a2["keys"]} keys from 2<sup>{a2["logn"] + 7}</sup> chosen-nonce pairs.')
+    if a3:
+        w(f'- **3 rounds:** the first three picks (9 deck bits) are recovered for {a3["l2"][0]} of {a3["keys"]} keys (mean rank {a3["l2"][1]:.2f} of 512) '
+          f'from 2<sup>{a3["logn"] + 7}</sup> pairs online, after an offline table of 512 profiles (about 2<sup>{a3["logt"] + 7 + 9 + 1}</sup> three-round evaluations, once for all keys). '
+          'With the deck known, section 5\'s deck-specific distinguisher applies. **So at 3 rounds, deck secrecy costs an attacker about 9 bits of '
+          'work, not a security margin.**')
+    if b3 and f3:
+        w(f'- **One pick at a time** works only weakly at 3 rounds: the first pick alone is right for {f3["l2"][0]} of {f3["keys"]} keys and the last pick '
+          f'alone for {b3["l2"][0]} of {b3["keys"]} (chance {f3["keys"] / 8:.0f}). Picks are much easier to recover together than one by one.')
+    if l4:
+        w(f'- **4 rounds:** nothing is recovered, from the front or the back: the last pick is right for {l4["l2"][0]} of {l4["keys"]} keys '
+          f'(chance {l4["keys"] / 8:.0f}) with 2<sup>{l4["logn"] + 7}</sup> pairs. Deck recovery stops where single-bit distinguishing stops (section 4).')
+    w('')
+    w('**What this means.** Deck secrecy does not make reduced-round KCI-20 harder to attack than ChaCha20 in the range where either can be '
+      'distinguished. Beyond 4 rounds, neither the deck nor any bias is measurable by these methods for either cipher. Whether the deck adds cost '
+      'to a full key-recovery attack (which would have to guess the picks of the rounds it inverts) is untested. '
+      f'{sum(d["outcome"] == "missed" for d in DR)} of the {sum(d["outcome"] is not None for d in DR)} registered deck-recovery predictions missed, '
+      'in both directions: the first round underrated what a better score could do at 3 rounds, and wrongly expected single picks to be '
+      'either easy (E9-3, E10-1) or impossible (E10-5) to recover.\n')
+
 
 w('## 6. Statistical tests on the keystream\n')
 w(f'A battery in the style of NIST SP 800-22 (10 tests: frequency, block frequency, runs, longest run, byte χ², serial, approximate entropy, '
@@ -484,9 +565,9 @@ if SP:
 w('')
 w('## 10. What this evaluation does not show\n')
 w('- **Security.** Passing these tests is necessary, not sufficient. Ciphers that passed every test like these have later been broken.')
-w('- **Deck secrecy as a security margin.** Section 5 shows precomputed single-bit distinguishers do not transfer, but not that an attacker cannot '
-  'recover the deck, nor that deck-independent attacks do not exist. Key-dependent components (as in Blowfish or Twofish) complicate analysis; '
-  'they have also hidden weaknesses before.')
+w('- **Deck secrecy as a security margin.** Section 5.1 shows the deck can be recovered wherever 3-round output is visible, and nothing beyond. '
+  'It does not show whether the deck adds cost to full-round attacks, nor that deck-independent attacks do not exist. Key-dependent components '
+  '(as in Blowfish or Twofish) complicate analysis; they have also hidden weaknesses before.')
 w('- **Reduced-round key recovery.** No PNB-style or other key-recovery attack was attempted. ChaCha20\'s best published attacks reach about 7 of 20 rounds; '
   'KCI-20\'s equivalent is unknown.')
 w('- **Platforms.** Speed was measured on one x86-64 CPU and one cloud ARM64 core; microcontrollers were not measured.\n')

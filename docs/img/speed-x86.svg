@@ -16,17 +16,17 @@
 <line x1="62" x2="470" y1="50.6" y2="50.6" stroke="#e4e2dc" stroke-width="1"/>
 <text x="56" y="54.1" text-anchor="end" fill="#52514e">100</text>
 <line x1="69.2" x2="69.2" y1="256" y2="260" stroke="#52514e"/>
-<text x="69.2" y="271" text-anchor="middle" fill="#52514e">16 B</text>
+<text x="69.2" y="271" text-anchor="middle" fill="#52514e">16 B</text>
 <line x1="138.9" x2="138.9" y1="256" y2="260" stroke="#52514e"/>
-<text x="138.9" y="271" text-anchor="middle" fill="#52514e">256 B</text>
+<text x="138.9" y="271" text-anchor="middle" fill="#52514e">256 B</text>
 <line x1="208.6" x2="208.6" y1="256" y2="260" stroke="#52514e"/>
-<text x="208.6" y="271" text-anchor="middle" fill="#52514e">4 KiB</text>
+<text x="208.6" y="271" text-anchor="middle" fill="#52514e">4 KiB</text>
 <line x1="278.3" x2="278.3" y1="256" y2="260" stroke="#52514e"/>
-<text x="278.3" y="271" text-anchor="middle" fill="#52514e">64 KiB</text>
+<text x="278.3" y="271" text-anchor="middle" fill="#52514e">64 KiB</text>
 <line x1="348.0" x2="348.0" y1="256" y2="260" stroke="#52514e"/>
-<text x="348.0" y="271" text-anchor="middle" fill="#52514e">1 MiB</text>
+<text x="348.0" y="271" text-anchor="middle" fill="#52514e">1 MiB</text>
 <line x1="417.7" x2="417.7" y1="256" y2="260" stroke="#52514e"/>
-<text x="417.7" y="271" text-anchor="middle" fill="#52514e">16 MiB</text>
+<text x="417.7" y="271" text-anchor="middle" fill="#52514e">16 MiB</text>
 <line x1="62" x2="470" y1="256" y2="256" stroke="#52514e"/>
 <text x="266" y="292" text-anchor="middle" fill="#52514e">message size</text>
 <text transform="translate(14,143) rotate(-90)" text-anchor="middle" fill="#52514e">cycles per byte (log scale)</text>

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run the KCI-20 evaluation (E-008) and keep every raw output in docs/data/<date>/ for tools/analysis/compare_report.py.
 #   sh tools/analysis/run_evaluation.sh [OUTDIR]          (default docs/data/$(date +%F)-$(uname -m))
-# Analysis: schedule, diffusion, portability (3 and 4 rounds), statistics, tamper (build/kci_compare, OpenMP).
+# Analysis: schedule, diffusion, portability (3 and 4 rounds), statistics, tamper, deck recovery (build/kci_compare, OpenMP).
 # Speed: kci_perf speed twice (plus dudect constant-time targets), once with OpenSSL's AES hardware paths masked (x86: AES-NI + PCLMULQDQ; ARM64: AES + PMULL),
 # to model CPUs without AES instructions. Run on an idle machine; the analysis part uses every core, the speed part one.
 # Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
@@ -25,6 +25,12 @@ if [ -z "$SKIP_ANALYSIS" ]; then
   build/kci_compare portability 3 22 32 > "$OUT/portability3.txt"
   build/kci_compare portability 4 20 8 > "$OUT/portability4.txt"
   build/kci_compare stats 1000 1048576 > "$OUT/stats.txt"
+  # deck recovery (E-009, E-010): about 25 minutes on 12 threads
+  for a in "2 2 10 12 50:deckrec-r2d2" "3 3 14 12 50:deckrec-r3d3" "3 3 14 16 50:deckrec-r3d3-t16-posthoc" "3 1 12 16 50:deckrec-r3d1" \
+           "4 1 20 20 32:deckrec-r4d1" "3 1 14 18 50 2:e010-r3-last1" "3 2 14 16 50 1:e010-r3-last2" "3 1 14 18 50 0:e010-r3-first1" \
+           "3 3 12 16 50:e010-r3d3-n12" "3 3 16 16 50:e010-r3d3-n16" "4 1 21 22 32 3:e010-r4-last1"; do
+    build/kci_compare deckrec ${a%%:*} > "$OUT/${a##*:}.txt"
+  done
 fi
 
 ROUNDS=${ROUNDS:-30}
