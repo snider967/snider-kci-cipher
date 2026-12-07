@@ -65,9 +65,15 @@ void kci_pbkdf2_hmac_sha256(uint8_t *out, size_t out_len, const uint8_t *pw, siz
 #define KCI_HAVE_AVX2 0
 #endif
 int  kci_avx2_available(void);
-/* out = in XOR keystream of blocks ctr .. ctr + 8*groups - 1 (512 bytes per group); caller ensures no counter wrap. */
-void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t groups,
-                  const kci_key *k, const uint32_t nonce[3], uint32_t ctr);
+/* out = in XOR keystream from block ctr, len >= 1 bytes; a final partial 512-byte group is computed in full and cut to length.
+ * Computes blocks ctr .. ctr + 8 * ceil(len / 512) - 1: the caller ensures no counter wrap. If len % 64 != 0, the keystream of the
+ * last, partly used block is written to last[64]. */
+void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
+                  const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES]);
+/* Shortest kci_stream_xor run that goes to AVX2: below it, scalar blocks are cheaper than one 8-block group. */
+#ifndef KCI_AVX2_MIN_BYTES
+#define KCI_AVX2_MIN_BYTES 65
+#endif
 /* AVX2 Poly1305 (src/simd/kci_poly1305_avx2.c): h = (...((h + m_0) r + m_1) r ...) r over full 16-byte blocks with the
  * 2^128 bit; blocks is a multiple of 4 and >= 4. h and r in 26-bit limbs (h may exceed 26 bits slightly). */
 void kci_avx2_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t *m, size_t blocks);

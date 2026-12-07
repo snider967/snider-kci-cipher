@@ -452,9 +452,19 @@ static void test_simd_matches_portable(void) {
         if (kci_avx2_available()) {
             uint32_t nw[3]; for (int i = 0; i < 3; i++) nw[i] = kci_load32(nonce + 4 * i);
             uint32_t ctr = (t % 3 == 0) ? 0xfffffff8u - 8u * (uint32_t)(t % 2) : (uint32_t)t * 1000u;
-            kci_avx2_xor(a, in, 2, &k, nw, ctr);
+            uint8_t last[64];
+            kci_avx2_xor(a, in, 1024, &k, nw, ctr, last);
             ref_xor(b, in, 1024, &k, nonce, ctr);
             CHECK(memcmp(a, b, 1024) == 0, "AVX2 kernel != portable, key %d ctr 0x%08x", t, (unsigned)ctr);
+            if (ctr <= 0xfffffff0u) {                     /* partial final group: 1000 bytes = 15 full blocks + 40 bytes */
+                static const uint8_t zero[64];
+                uint8_t ks[64];
+                kci_avx2_xor(a, in, 1000, &k, nw, ctr, last);
+                ref_xor(b, in, 1000, &k, nonce, ctr);
+                ref_xor(ks, zero, 64, &k, nonce, ctr + 15);
+                CHECK(memcmp(a, b, 1000) == 0 && memcmp(last, ks, 64) == 0,
+                      "AVX2 kernel partial group != portable, key %d ctr 0x%08x", t, (unsigned)ctr);
+            }
         }
 
         /* through the stream API: odd lead-in, then a long run (dispatch), then a tail */
@@ -470,6 +480,47 @@ static void test_simd_matches_portable(void) {
             ref_xor(b, in, lead + len, &rk, nonce, 1);
             CHECK(memcmp(a, b, lead + len) == 0, "stream (lead %zu, len %zu) != portable, key %d", lead, len, t);
         }
+        kci_key_wipe(&k);
+    }
+
+    /* every length 1..1100 and three lead-ins, one call and then split in two at an odd point: the AVX2 tail path (partial groups,
+     * the last block's keystream carried into the next call) must equal the portable stream byte for byte */
+    {
+        kci_key k; kci_key_setup(&k, kat_stream_key);
+        kci_stream s; kci_raw_init(&s, &k, kat_stream_nonce);
+        kci_key rk = s.key;
+        static uint8_t ref[64 + 1100 + 64];
+        ref_xor(ref, in, sizeof ref, &rk, kat_stream_nonce, 1);
+        int bad = 0, n = 0;
+        for (size_t lead = 0; lead < 64; lead += 31) {
+            for (size_t len = 1; len <= 1100; len++, n++) {
+                size_t cut = len / 3 + 1;
+                kci_raw_init(&s, &k, kat_stream_nonce);
+                kci_stream_xor(&s, a, in, lead);
+                kci_stream_xor(&s, a + lead, in + lead, len);
+                kci_stream_xor(&s, a + lead + len, in + lead + len, 64);      /* continues after the carried block */
+                bad += memcmp(a, ref, lead + len + 64) != 0;
+                kci_raw_init(&s, &k, kat_stream_nonce);
+                kci_stream_xor(&s, a, in, lead);
+                kci_stream_xor(&s, a + lead, in + lead, cut);
+                kci_stream_xor(&s, a + lead + cut, in + lead + cut, len - cut);
+                bad += memcmp(a, ref, lead + len) != 0;
+            }
+        }
+        CHECK(bad == 0, "stream lengths 1..1100 (AVX2 tail when available) = portable: %d of %d differ", bad, 2 * n);
+        kci_key_wipe(&k);
+    }
+
+    /* near the limit a partial group must not compute counters past 2^32 - 1: 600 bytes from 2^32 - 12 = 1 group + 88 bytes */
+    {
+        kci_key k; kci_stream s;
+        kci_key_setup(&k, kat_stream_key);
+        kci_stream_init(&s, &k, kat_stream_nonce, 0xfffffff4u);
+        CHECK(kci_stream_xor(&s, a, in, 600) == KCI_OK, "partial group near the limit");
+        ref_xor(b, in, 600, &k, kat_stream_nonce, 0xfffffff4u);
+        CHECK(memcmp(a, b, 600) == 0, "partial group near the limit == portable");
+        CHECK(kci_stream_xor(&s, a, in, 168) == KCI_OK && kci_stream_xor(&s, a, in, 1) == KCI_ERR_LIMIT,
+              "exactly the rest of the keystream is left");
         kci_key_wipe(&k);
     }
 

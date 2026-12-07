@@ -4,11 +4,12 @@
 # runs interleaved across the 4 binaries with a rotating order, randomised cell order inside each round.
 # Writes bench/perf/results/$TAG/ (speed CSVs gzipped, check and ct CSVs, meta.csv). Keep the machine idle.
 #   sh bench/perf/ab_poly1305.sh 2026-12-06-poly1305-avx2 6b9a4c6
-# Env: CCS (compilers, default "gcc clang"), EXP (pre-registered criteria for ab_analyze.py, default E-001), TITLE.
+# Env: CCS (compilers, default "gcc clang"), EXP (pre-registered criteria for ab_analyze.py, default E-001), TITLE,
+# CT (dudect targets on the gcc-new build, default "poly1k aead1k aead64 memcmp").
 set -e
 cd "$(dirname "$0")/../.."
 TAG=${1:?tag}; BASE=${2:-origin/main}
-CCS=${CCS:-gcc clang}; EXP=${EXP:-E-001}; TITLE=${TITLE:-AVX2 Poly1305}
+CCS=${CCS:-gcc clang}; CT=${CT:-poly1k aead1k aead64 memcmp}; EXP=${EXP:-E-001}; TITLE=${TITLE:-AVX2 Poly1305}
 RUNS=${RUNS:-5}; ROUNDS=${ROUNDS:-60}; MS=${MS:-4}; CTN=${CTN:-5000000}
 OUT=bench/perf/results/$TAG; mkdir -p $OUT
 OLD=build-ab-base; rm -rf $OLD; mkdir -p $OLD
@@ -40,7 +41,7 @@ for run in $(seq 1 $RUNS); do
   done
   i=$((i+1))
 done
-for t in poly1k aead1k aead64 memcmp; do
+for t in $CT; do
   echo "ct gcc-new $t $(date +%T)" >&2; build-perf-gcc-new/kci_perf ct $t $CTN > $OUT/ct-gcc-new-$t.csv; done
 echo "loadavg_end,$(cat /proc/loadavg)" >> $OUT/meta.csv
 echo "date_end,$(date -Is)" >> $OUT/meta.csv

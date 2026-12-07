@@ -82,9 +82,19 @@ AVX2_FN static void make_sched(avx2_sched *S, const kci_key *k)
         o[3] = _mm256_permute2x128_si256(u3, u7, 0x20); o[7] = _mm256_permute2x128_si256(u3, u7, 0x31); \
     } while (0)
 
-/* out = in XOR keystream for blocks ctr .. ctr + 8*groups - 1. The caller guarantees no counter wrap. */
-AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t groups,
-                          const kci_key *k, const uint32_t nonce[3], uint32_t ctr)
+/* Full-width wipe: kci_wipe goes byte by byte, which costs ~4 500 cycles for the 4.5 KB schedule (more than a 512-byte group). */
+AVX2_FN static void wipe256(void *p, size_t n32)
+{
+    volatile __m256i *v = (volatile __m256i *)p;
+    for (size_t i = 0; i < n32; i++) v[i] = _mm256_setzero_si256();
+}
+
+/* out = in XOR keystream, len >= 1 bytes, from block ctr on. Whole 512-byte groups go straight through; a final partial group
+ * is computed in full into a local buffer and only len % 512 bytes are used. If len % 64 != 0, the keystream of the last,
+ * partly used block is copied to last[64] (the stream keeps it for the next call). Blocks ctr .. ctr + 8 * ceil(len / 512) - 1
+ * are computed: the caller guarantees that this does not run past counter 2^32 - 1. */
+AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
+                          const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
 {
     avx2_sched sched, *S = &sched;
     make_sched(S, k);
@@ -99,7 +109,7 @@ AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t groups,
     const __m256i n0 = _mm256_set1_epi32((int)nonce[0]), n1 = _mm256_set1_epi32((int)nonce[1]);
     const __m256i n2 = _mm256_set1_epi32((int)nonce[2]);
 
-    for (size_t g = 0; g < groups; g++, ctr += 8, in += 512, out += 512) {
+    for (;;) {
         const __m256i ctrv = ADD(_mm256_set1_epi32((int)ctr), lane);
         __m256i x0 = c0, x1 = c1, x2 = c2, x3 = c3, x4 = k0, x5 = k1, x6 = k2, x7 = k3;
         __m256i x8 = k4, x9 = k5, x10 = k6, x11 = k7, x12 = ctrv, x13 = n0, x14 = n1, x15 = n2;
@@ -119,14 +129,36 @@ AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t groups,
         __m256i lo[8], hi[8];
         TRANSPOSE8(x0, x1, x2, x3, x4, x5, x6, x7, lo);
         TRANSPOSE8(x8, x9, x10, x11, x12, x13, x14, x15, hi);
-        for (int j = 0; j < 8; j++) {
-            __m256i a = _mm256_loadu_si256((const __m256i *)(in + 64 * j));
-            __m256i b = _mm256_loadu_si256((const __m256i *)(in + 64 * j + 32));
-            _mm256_storeu_si256((__m256i *)(out + 64 * j), XOR(a, lo[j]));
-            _mm256_storeu_si256((__m256i *)(out + 64 * j + 32), XOR(b, hi[j]));
+        if (len >= 512) {
+            for (int j = 0; j < 8; j++) {
+                __m256i a = _mm256_loadu_si256((const __m256i *)(in + 64 * j));
+                __m256i b = _mm256_loadu_si256((const __m256i *)(in + 64 * j + 32));
+                _mm256_storeu_si256((__m256i *)(out + 64 * j), XOR(a, lo[j]));
+                _mm256_storeu_si256((__m256i *)(out + 64 * j + 32), XOR(b, hi[j]));
+            }
+            len -= 512;
+            if (len == 0) break;
+            ctr += 8; in += 512; out += 512;
+            continue;
         }
+        /* final partial group (len is public, so these branches are too) */
+        __m256i ks[16];
+        for (int j = 0; j < 8; j++) { ks[2 * j] = lo[j]; ks[2 * j + 1] = hi[j]; }
+        const uint8_t *kb = (const uint8_t *)ks;
+        size_t i = 0;
+        for (; i + 32 <= len; i += 32)
+            _mm256_storeu_si256((__m256i *)(out + i),
+                                XOR(_mm256_loadu_si256((const __m256i *)(in + i)), ks[i / 32]));
+        for (; i < len; i++) out[i] = in[i] ^ kb[i];
+        if (len % 64) {
+            const size_t b = len & ~(size_t)63;
+            for (int j = 0; j < 64; j++) last[j] = kb[b + (size_t)j];
+        }
+        wipe256(ks, 16);
+        wipe256(lo, 8); wipe256(hi, 8);
+        break;
     }
-    kci_wipe(&sched, sizeof sched);
+    wipe256(&sched, sizeof sched / 32);
 }
 
 int kci_avx2_available(void)
@@ -138,8 +170,8 @@ int kci_avx2_available(void)
 #else  /* not an x86-64 GCC/Clang build */
 
 int kci_avx2_available(void) { return 0; }
-void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t groups,
-                  const kci_key *k, const uint32_t nonce[3], uint32_t ctr)
-{ (void)out; (void)in; (void)groups; (void)k; (void)nonce; (void)ctr; }
+void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
+                  const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
+{ (void)out; (void)in; (void)len; (void)k; (void)nonce; (void)ctr; (void)last; }
 
 #endif
