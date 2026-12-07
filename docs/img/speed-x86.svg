@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10">
+<rect width="680" height="300" fill="#fcfcfb"/>
+<text x="62" y="16" font-size="11.5" font-weight="bold" fill="#0b0b0b">AEAD encryption cost by message size (lower is faster)</text>
+<line x1="62" x2="470" y1="241.6" y2="241.6" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="245.1" text-anchor="end" fill="#52514e">1</text>
+<line x1="62" x2="470" y1="212.8" y2="212.8" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="216.3" text-anchor="end" fill="#52514e">2</text>
+<line x1="62" x2="470" y1="174.8" y2="174.8" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="178.3" text-anchor="end" fill="#52514e">5</text>
+<line x1="62" x2="470" y1="146.1" y2="146.1" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="149.6" text-anchor="end" fill="#52514e">10</text>
+<line x1="62" x2="470" y1="117.3" y2="117.3" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="120.8" text-anchor="end" fill="#52514e">20</text>
+<line x1="62" x2="470" y1="79.3" y2="79.3" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="82.8" text-anchor="end" fill="#52514e">50</text>
+<line x1="62" x2="470" y1="50.6" y2="50.6" stroke="#e4e2dc" stroke-width="1"/>
+<text x="56" y="54.1" text-anchor="end" fill="#52514e">100</text>
+<line x1="69.2" x2="69.2" y1="256" y2="260" stroke="#52514e"/>
+<text x="69.2" y="271" text-anchor="middle" fill="#52514e">16 B</text>
+<line x1="138.9" x2="138.9" y1="256" y2="260" stroke="#52514e"/>
+<text x="138.9" y="271" text-anchor="middle" fill="#52514e">256 B</text>
+<line x1="208.6" x2="208.6" y1="256" y2="260" stroke="#52514e"/>
+<text x="208.6" y="271" text-anchor="middle" fill="#52514e">4 KiB</text>
+<line x1="278.3" x2="278.3" y1="256" y2="260" stroke="#52514e"/>
+<text x="278.3" y="271" text-anchor="middle" fill="#52514e">64 KiB</text>
+<line x1="348.0" x2="348.0" y1="256" y2="260" stroke="#52514e"/>
+<text x="348.0" y="271" text-anchor="middle" fill="#52514e">1 MiB</text>
+<line x1="417.7" x2="417.7" y1="256" y2="260" stroke="#52514e"/>
+<text x="417.7" y="271" text-anchor="middle" fill="#52514e">16 MiB</text>
+<line x1="62" x2="470" y1="256" y2="256" stroke="#52514e"/>
+<text x="266" y="292" text-anchor="middle" fill="#52514e">message size</text>
+<text transform="translate(14,143) rotate(-90)" text-anchor="middle" fill="#52514e">cycles per byte (log scale)</text>
+<path d="M69.2,54.3 L104.1,109.8 L138.9,159.9 L173.8,188.9 L183.4,193.6 L208.6,207.9 L243.5,213.9 L278.3,215.6 L348.0,215.8 L417.7,212.5" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="69.2" cy="54.3" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="104.1" cy="109.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="138.9" cy="159.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="173.8" cy="188.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="183.4" cy="193.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="208.6" cy="207.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="243.5" cy="213.9" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="278.3" cy="215.6" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="348.0" cy="215.8" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="417.7" cy="212.5" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M69.2,52.5 L104.1,109.3 L138.9,155.0 L173.8,196.3 L183.4,197.6 L208.6,213.1 L243.5,218.4 L278.3,219.9 L348.0,219.9 L417.7,216.6" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="69.2" cy="52.5" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="104.1" cy="109.3" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="138.9" cy="155.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="173.8" cy="196.3" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="183.4" cy="197.6" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="208.6" cy="213.1" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="243.5" cy="218.4" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="278.3" cy="219.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="348.0" cy="219.9" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="417.7" cy="216.6" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M69.2,72.9 L104.1,128.6 L138.9,177.6 L173.8,216.2 L183.4,222.1 L208.6,237.0 L243.5,243.8 L278.3,246.3 L348.0,246.7 L417.7,243.7" fill="none" stroke="#1baf7a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="69.2" cy="72.9" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="104.1" cy="128.6" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="138.9" cy="177.6" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="173.8" cy="216.2" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="183.4" cy="222.1" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="208.6" cy="237.0" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="243.5" cy="243.8" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="278.3" cy="246.3" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="348.0" cy="246.7" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="417.7" cy="243.7" r="4" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M69.2,39.3 L104.1,70.5 L138.9,112.0 L173.8,124.2 L183.4,124.2 L208.6,127.7 L243.5,128.7 L278.3,128.9 L348.0,128.9 L417.7,128.7" fill="none" stroke="#eda100" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="69.2" cy="39.3" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="104.1" cy="70.5" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="138.9" cy="112.0" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="173.8" cy="124.2" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="183.4" cy="124.2" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="208.6" cy="127.7" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="243.5" cy="128.7" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="278.3" cy="128.9" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="348.0" cy="128.9" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="417.7" cy="128.7" r="4" fill="#eda100" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="476" y="124.7" width="8" height="8" rx="2" fill="#eda100"/>
+<text x="488" y="132.2" fill="#0b0b0b">AES-256-GCM, no AES-NI (OpenSSL)</text>
+<rect x="476" y="208.5" width="8" height="8" rx="2" fill="#2a78d6"/>
+<text x="488" y="216.0" fill="#0b0b0b">KCI-20-Poly1305</text>
+<rect x="476" y="220.5" width="8" height="8" rx="2" fill="#eb6834"/>
+<text x="488" y="228.0" fill="#0b0b0b">ChaCha20-Poly1305 (OpenSSL)</text>
+<rect x="476" y="239.7" width="8" height="8" rx="2" fill="#1baf7a"/>
+<text x="488" y="247.2" fill="#0b0b0b">AES-256-GCM, AES-NI (OpenSSL)</text>
+</svg>

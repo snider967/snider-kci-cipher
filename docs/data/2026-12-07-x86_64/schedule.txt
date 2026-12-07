@@ -1,0 +1,8 @@
+schedule.space_log2 60
+schedule.keys 1000000
+schedule.distinct 1000000
+schedule.loop_balance_chi2 149.97 df 140 p 0.2670
+schedule.avalanche_flips 512000
+schedule.avalanche_mean_rounds_changed 17.499 of 20 (independent: 17.500)
+schedule.avalanche_sd 1.477 min 9 max 20
+schedule.avalanche_hist 0 0 0 0 0 0 0 0 0 6 18 150 720 3317 11488 32925 71803 117995 137181 100950 35447

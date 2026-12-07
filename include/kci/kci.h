@@ -1,6 +1,6 @@
 /*
  * KCI-20: an experimental stream cipher whose key chooses the Krark-Clan Ironworks loops it plays.
- * Spec: KCI-20 specification v0.5 (not yet published in this repository).
+ * Spec: KCI-20 specification v0.5, docs/KCI-20-Specification.md (section numbers below refer to it).
  *
  * WARNING: original, unreviewed cryptography. For research and fun; do not protect real data with it.
  *
@@ -124,7 +124,7 @@ int kci_kdf_password(uint8_t key[KCI_KEY_BYTES], const uint8_t *pw, size_t pw_le
 /* Constant-time comparison: 0 if equal, -1 otherwise. */
 int kci_ct_memcmp(const void *a, const void *b, size_t n);
 
-/* Which keystream implementation this build uses on this CPU: "avx2" or "portable". */
+/* Which keystream implementation this build uses on this CPU: "avx2", "neon" or "portable". */
 const char *kci_impl(void);
 
 /* Secure wipe (not removed by the optimiser). */

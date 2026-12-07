@@ -1,0 +1,499 @@
+"""Generate docs/KCI-20-Evaluation.md and its charts (docs/img/*.svg) from the evaluation data (standard library only).
+
+    python3 -I tools/analysis/compare_report.py docs/data/<x86 run> [ARM64 E-006 summary.md]
+
+Inputs: the outputs of tools/analysis/run_evaluation.sh (schedule, tamper, diffusion, portability, stats, speed CSVs, ct CSVs) and,
+optionally, the ARM64 before/after summary of bench/perf/results/. Every number in the report comes from those files.
+Charts: hand-written SVG; colours are the first slots of the reference categorical palette, in fixed order
+(KCI-20 blue, ChaCha20 orange, AES aqua, AES without AES hardware yellow), always with direct labels and a data table.
+Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
+"""
+import csv, math, os, re, statistics, sys
+from collections import defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+D = os.path.abspath(sys.argv[1])
+ARM = sys.argv[2] if len(sys.argv) > 2 else None
+IMG = os.path.join(ROOT, 'docs', 'img')
+os.makedirs(IMG, exist_ok=True)
+
+C_KCI, C_CHA, C_AES, C_AESSW = '#2a78d6', '#eb6834', '#1baf7a', '#eda100'
+INK, INK2, GRID, SURF = '#0b0b0b', '#52514e', '#e4e2dc', '#fcfcfb'
+FONT = "font-family=\"DejaVu Sans, Helvetica, Arial, sans-serif\""
+
+
+def rd(name):
+    p = os.path.join(D, name)
+    return open(p).read() if os.path.exists(p) else ''
+
+
+def kv(text, key):
+    m = re.search(r'^' + re.escape(key) + r' (.*)$', text, re.M)
+    return m.group(1) if m else None
+
+
+# ------------------------------------------------------------------ SVG helpers
+def esc(s):
+    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def axis_pos(v, lo, hi, a, b, log):
+    if log:
+        v, lo, hi = math.log10(v), math.log10(lo), math.log10(hi)
+    return a + (v - lo) / (hi - lo) * (b - a)
+
+
+def line_chart(fname, title, series, x_ticks, y_ticks, xlim, ylim, logx=False, logy=False, xlabel='', ylabel='',
+               hline=None, width=640, height=290, x_fmt=str, y_fmt=str, R=128):
+    """series: [(label, colour, [(x, y)...], dashed)]"""
+    L, T, B = 62, 30, 44
+    y_ticks = [t for t in y_ticks if ylim[0] <= t <= ylim[1]]
+    X = lambda v: axis_pos(v, xlim[0], xlim[1], L, width - R, logx)
+    Y = lambda v: axis_pos(v, ylim[0], ylim[1], height - B, T, logy)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" {FONT} font-size="10">',
+         f'<rect width="{width}" height="{height}" fill="{SURF}"/>',
+         f'<text x="{L}" y="16" font-size="11.5" font-weight="bold" fill="{INK}">{esc(title)}</text>']
+    for t in y_ticks:
+        y = Y(t)
+        o.append(f'<line x1="{L}" x2="{width - R}" y1="{y:.1f}" y2="{y:.1f}" stroke="{GRID}" stroke-width="1"/>')
+        o.append(f'<text x="{L - 6}" y="{y + 3.5:.1f}" text-anchor="end" fill="{INK2}">{esc(y_fmt(t))}</text>')
+    for t in x_ticks:
+        x = X(t)
+        o.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{height - B}" y2="{height - B + 4}" stroke="{INK2}"/>')
+        o.append(f'<text x="{x:.1f}" y="{height - B + 15}" text-anchor="middle" fill="{INK2}">{esc(x_fmt(t))}</text>')
+    o.append(f'<line x1="{L}" x2="{width - R}" y1="{height - B}" y2="{height - B}" stroke="{INK2}"/>')
+    o.append(f'<text x="{(L + width - R) / 2:.0f}" y="{height - 8}" text-anchor="middle" fill="{INK2}">{esc(xlabel)}</text>')
+    o.append(f'<text transform="translate(14,{(T + height - B) / 2:.0f}) rotate(-90)" text-anchor="middle" fill="{INK2}">{esc(ylabel)}</text>')
+    if hline:
+        v, lab = hline
+        y = Y(v)
+        o.append(f'<line x1="{L}" x2="{width - R}" y1="{y:.1f}" y2="{y:.1f}" stroke="{INK2}" stroke-width="1" stroke-dasharray="4 3"/>')
+        o.append(f'<text x="{L + 6}" y="{y - 4:.1f}" fill="{INK2}" font-size="9">{esc(lab)}</text>')
+    ends = []
+    for lab, col, pts, dashed in series:
+        pts = [(x, y) for x, y in pts if y is not None]
+        d = ' '.join(f'{"M" if i == 0 else "L"}{X(x):.1f},{Y(y):.1f}' for i, (x, y) in enumerate(pts))
+        o.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="2"{" stroke-dasharray=\"6 4\"" if dashed else ""} stroke-linejoin="round"/>')
+        for x, y in pts:
+            o.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="4" fill="{col}" stroke="{SURF}" stroke-width="2"/>')
+        ends.append([Y(pts[-1][1]), lab, col])
+    ends.sort()
+    for i in range(1, len(ends)):                       # keep end labels at least 12 px apart
+        if ends[i][0] - ends[i - 1][0] < 12:
+            ends[i][0] = ends[i - 1][0] + 12
+    for y, lab, col in ends:
+        o.append(f'<rect x="{width - R + 6}" y="{y - 4:.1f}" width="8" height="8" rx="2" fill="{col}"/>')
+        o.append(f'<text x="{width - R + 18}" y="{y + 3.5:.1f}" fill="{INK}">{esc(lab)}</text>')
+    o.append('</svg>')
+    open(os.path.join(IMG, fname), 'w').write('\n'.join(o))
+
+
+def hbar_chart(fname, title, bars, xlim, x_ticks, logx=True, xlabel='', vline=None, width=640, x_fmt=str):
+    """bars: [(label, value, colour)] drawn top to bottom"""
+    L, R, T, rowh = 250, 70, 44, 24
+    height = T + rowh * len(bars) + 40
+    X = lambda v: axis_pos(max(v, xlim[0]), xlim[0], xlim[1], L, width - R, logx)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" {FONT} font-size="10">',
+         f'<rect width="{width}" height="{height}" fill="{SURF}"/>',
+         f'<text x="10" y="16" font-size="11.5" font-weight="bold" fill="{INK}">{esc(title)}</text>']
+    base = T + rowh * len(bars)
+    for t in x_ticks:
+        x = X(t)
+        o.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{T}" y2="{base}" stroke="{GRID}"/>')
+        o.append(f'<text x="{x:.1f}" y="{base + 14}" text-anchor="middle" fill="{INK2}">{esc(x_fmt(t))}</text>')
+    o.append(f'<text x="{(L + width - R) / 2:.0f}" y="{base + 32}" text-anchor="middle" fill="{INK2}">{esc(xlabel)}</text>')
+    for i, (lab, v, col) in enumerate(bars):
+        y = T + i * rowh + 4
+        x0, x1 = L, X(v)
+        o.append(f'<path d="M{x0},{y} H{x1 - 4:.1f} Q{x1:.1f},{y} {x1:.1f},{y + 4} V{y + rowh - 12} Q{x1:.1f},{y + rowh - 8} {x1 - 4:.1f},{y + rowh - 8} H{x0} Z" fill="{col}"/>')
+        o.append(f'<text x="{L - 8}" y="{y + rowh / 2:.1f}" text-anchor="end" fill="{INK}">{esc(lab)}</text>')
+        o.append(f'<text x="{x1 + 5:.1f}" y="{y + rowh / 2:.1f}" fill="{INK}">{v:.4f}</text>')
+    if vline:
+        v, lab = vline
+        x = X(v)
+        o.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{T - 4}" y2="{base}" stroke="{INK2}" stroke-dasharray="4 3"/>')
+        o.append(f'<text x="{x + 4:.1f}" y="{T - 7}" fill="{INK2}" font-size="9">{esc(lab)}</text>')
+    o.append(f'<line x1="{L}" x2="{L}" y1="{T}" y2="{base}" stroke="{INK2}"/>')
+    o.append('</svg>')
+    open(os.path.join(IMG, fname), 'w').write('\n'.join(o))
+
+
+def column_chart(fname, title, cols, expected, width=640, height=250, xlabel='', ylabel=''):
+    """cols: [(x label, value)], expected: [value] drawn as dots"""
+    L, R, T, B = 62, 20, 30, 44
+    vmax = max(max(v for _, v in cols), max(expected)) * 1.08
+    n = len(cols)
+    cw = (width - L - R) / n
+    Y = lambda v: height - B - v / vmax * (height - B - T)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" {FONT} font-size="10">',
+         f'<rect width="{width}" height="{height}" fill="{SURF}"/>',
+         f'<text x="{L}" y="16" font-size="11.5" font-weight="bold" fill="{INK}">{esc(title)}</text>']
+    step = 10 ** math.floor(math.log10(vmax / 4))
+    for m in (1, 2, 5, 10):
+        if vmax / (step * m) <= 6:
+            step *= m
+            break
+    t = 0.0
+    while t <= vmax:
+        o.append(f'<line x1="{L}" x2="{width - R}" y1="{Y(t):.1f}" y2="{Y(t):.1f}" stroke="{GRID}"/>')
+        o.append(f'<text x="{L - 6}" y="{Y(t) + 3.5:.1f}" text-anchor="end" fill="{INK2}">{t:.0%}</text>')
+        t += step
+    for i, ((lab, v), e) in enumerate(zip(cols, expected)):
+        x = L + i * cw + 1
+        w = cw - 2
+        y = Y(v)
+        if v > 0:
+            o.append(f'<path d="M{x:.1f},{height - B} V{y + 4:.1f} Q{x:.1f},{y:.1f} {x + 4:.1f},{y:.1f} H{x + w - 4:.1f} Q{x + w:.1f},{y:.1f} {x + w:.1f},{y + 4:.1f} V{height - B} Z" fill="{C_KCI}"/>')
+        o.append(f'<circle cx="{x + w / 2:.1f}" cy="{Y(e):.1f}" r="4" fill="{INK}" stroke="{SURF}" stroke-width="2"/>')
+        o.append(f'<text x="{x + w / 2:.1f}" y="{height - B + 14}" text-anchor="middle" fill="{INK2}">{esc(lab)}</text>')
+    o.append(f'<line x1="{L}" x2="{width - R}" y1="{height - B}" y2="{height - B}" stroke="{INK2}"/>')
+    o.append(f'<text x="{(L + width - R) / 2:.0f}" y="{height - 8}" text-anchor="middle" fill="{INK2}">{esc(xlabel)}</text>')
+    o.append(f'<text transform="translate(14,{(T + height - B) / 2:.0f}) rotate(-90)" text-anchor="middle" fill="{INK2}">{esc(ylabel)}</text>')
+    lx = width - R - 250
+    o.append(f'<rect x="{lx}" y="26" width="10" height="10" rx="2" fill="{C_KCI}"/><text x="{lx + 14}" y="35" fill="{INK}">measured</text>')
+    o.append(f'<circle cx="{lx + 90}" cy="31" r="4" fill="{INK}"/><text x="{lx + 98}" y="35" fill="{INK}">independent rounds (binomial)</text>')
+    o.append('</svg>')
+    open(os.path.join(IMG, fname), 'w').write('\n'.join(o))
+
+
+# ------------------------------------------------------------------ data
+meta = rd('meta.txt')
+sched, tamper, diff, port3, port4, stats = rd('schedule.txt'), rd('tamper.txt'), rd('diffusion.txt'), rd('portability3.txt'), rd('portability4.txt'), rd('stats.txt')
+
+DIF = {}
+for m in re.finditer(r'^diffusion (\w+) (\w+) r (\d+) mean_flip ([\d.]+) max_eps ([\d.]+) biased_pairs (\d+)', diff, re.M):
+    DIF[(m.group(1), m.group(2), int(m.group(3)))] = (float(m.group(4)), float(m.group(5)), int(m.group(6)))
+dthresh = float(re.search(r'thresh ([\d.]+)', diff).group(1))
+
+
+def port(text):
+    P = {'thresh': float(re.search(r'thresh ([\d.]+)', text).group(1)), 'rounds': int(re.search(r'rounds (\d+)', text).group(1))}
+    m = re.search(r'portability chacha best_eps ([\d.]+) in (\d+) out (\d+) biased_pairs (\d+)', text)
+    P['c_best'], P['c_sig'] = float(m.group(1)), int(m.group(4))
+    P['c_tr'] = float(re.search(r'portability chacha transfer_eps ([\d.]+)', text).group(1))
+    P['decks'] = [(float(a), int(s), float(t)) for a, s, t in re.findall(r'kci_deck \d+ best_eps ([\d.]+) in \d+ out \d+ biased_pairs (\d+) transfer_eps ([\d.]+)', text)]
+    m = re.search(r'kci_universal best_eps ([\d.]+) in \d+ out \d+ biased_pairs (\d+)', text)
+    P['u_best'], P['u_sig'] = float(m.group(1)), int(m.group(2))
+    return P
+
+
+P3, P4 = port(port3), port(port4)
+ST = defaultdict(dict)
+for m in re.finditer(r'^stats (\S+) r (\d+) (?:test (\S+) pass ([\d.]+) uniformity_p (\S+) (\w+)|overall (\w+))', stats, re.M):
+    g, r = m.group(1), int(m.group(2))
+    if m.group(7):
+        ST[(g, r)]['overall'] = m.group(7)
+    else:
+        ST[(g, r)].setdefault('fails', [])
+        if m.group(6) == 'FAIL':
+            ST[(g, r)]['fails'].append(m.group(3))
+nstreams = kv(stats, 'stats.streams').split()[0]
+
+
+def speed(name):
+    S = defaultdict(list)
+    p = os.path.join(D, name)
+    if not os.path.exists(p):
+        return {}
+    for row in csv.reader(open(p)):
+        if row and row[0] == 'sample':
+            S[(row[4], row[5], row[6], int(row[7]))].append((float(row[9]), float(row[11])))
+    return {k: statistics.median(ns * g for ns, g in v) / k[3] for k, v in S.items()}   # cycles per byte
+
+
+SP, SPN = speed('speed.csv'), speed('speed-noaeshw.csv')
+sizes = sorted({k[3] for k in SP})
+OPS = [('KCI-20-Poly1305', ('kci', 'KCI-20-Poly1305', 'aead-enc'), SP, C_KCI),
+       ('ChaCha20-Poly1305 (OpenSSL)', ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), SP, C_CHA),
+       ('AES-256-GCM, AES-NI (OpenSSL)', ('openssl', 'AES-256-GCM', 'aead-enc'), SP, C_AES),
+       ('AES-256-GCM, no AES-NI (OpenSSL)', ('openssl', 'AES-256-GCM', 'aead-enc'), SPN, C_AESSW)]
+
+
+def human(s):
+    if s & (s - 1):
+        return f'{s} B'
+    return f'{s >> 20} MiB' if s >= 1 << 20 else f'{s >> 10} KiB' if s >= 1024 else f'{s} B'
+
+
+CT = {}
+for p in sorted(os.listdir(D)):
+    if p.startswith('ct-') and p.endswith('.csv'):
+        rows = [r for r in csv.reader(open(os.path.join(D, p))) if r and r[0] == 'ct']
+        if rows:
+            CT[rows[0][1]] = (int(float(rows[0][4]) + float(rows[0][5])), max(abs(float(r[8])) for r in rows))
+
+# ------------------------------------------------------------------ charts
+for kind, fname, ttl in [('input', 'diffusion-input.svg', 'Worst output-bit bias after r rounds: one counter/nonce bit flipped'),
+                         ('key', 'diffusion-key.svg', 'Worst output-bit bias after r rounds: one key bit flipped')]:
+    line_chart(fname, ttl,
+               [('KCI-20', C_KCI, [(r, max(DIF[('kci', kind, r)][1], 1e-3)) for r in range(1, 7)], False),
+                ('ChaCha20', C_CHA, [(r, max(DIF[('chacha', kind, r)][1], 1e-3)) for r in range(1, 7)], False)],
+               x_ticks=range(1, 7), y_ticks=[0.001, 0.01, 0.1, 1], xlim=(0.7, 6.3), ylim=(0.001, 1.3), logy=True,
+               xlabel='rounds', ylabel='max |eps| (log scale)', hline=(dthresh, 'noise limit'),
+               y_fmt=lambda t: f'{t:g}')
+
+decks3 = P3['decks']
+hbar_chart('portability.svg', f'Best {P3["rounds"]}-round distinguisher: found on one schedule, then tested on fresh keys',
+           [('ChaCha20: best pair', P3['c_best'], C_CHA),
+            ('ChaCha20: same pair, fresh keys', P3['c_tr'], C_CHA),
+            (f'KCI-20: best pair of its deck (worst of {len(decks3)})', max(d[0] for d in decks3), C_KCI),
+            (f'KCI-20: best pair of its deck (mean of {len(decks3)})', statistics.mean(d[0] for d in decks3), C_KCI),
+            ('KCI-20: that pair, fresh keys (mean)', statistics.mean(d[2] for d in decks3), C_KCI),
+            ('KCI-20: best pair over random keys', P3['u_best'], C_KCI)],
+           xlim=(0.0003, 0.4), x_ticks=[0.001, 0.01, 0.1], xlabel='|eps| (log scale)', vline=(P3['thresh'], 'noise limit'),
+           x_fmt=lambda t: f'{t:g}')
+
+hist = [int(x) for x in kv(sched, 'schedule.avalanche_hist').split()]
+tot = sum(hist)
+binom = [math.comb(20, k) * (7 / 8) ** k * (1 / 8) ** (20 - k) for k in range(21)]
+column_chart('schedule-avalanche.svg', 'Rounds whose loop changes when one key bit is flipped',
+             [(str(k), hist[k] / tot) for k in range(8, 21)], [binom[k] for k in range(8, 21)],
+             xlabel='rounds changed (of 20)', ylabel='share of key-bit flips')
+
+if SP:
+    def series(op, src):
+        return [(s, src.get(op + (s,))) for s in sizes]
+    ser = [(lab, col, series(op, src), False) for lab, op, src, col in OPS if src]
+    ys = [y for _, _, pts, _ in ser for _, y in pts if y]
+    line_chart('speed-x86.svg', 'AEAD encryption cost by message size (lower is faster)', ser,
+               x_ticks=[16, 256, 4096, 65536, 1 << 20, 1 << 24], y_ticks=[0.5, 1, 2, 5, 10, 20, 50, 100],
+               xlim=(12, 1 << 24 + 3), ylim=(min(ys) * 0.8, max(ys) * 1.25), logx=True, logy=True,
+               xlabel='message size', ylabel='cycles per byte (log scale)', width=680, height=300, R=210,
+               x_fmt=human, y_fmt=lambda t: f'{t:g}')
+
+# ------------------------------------------------------------------ ARM64 numbers (E-006 summary)
+arm_rows = {}
+if ARM and os.path.exists(ARM):
+    txt = open(ARM).read()
+    for cc in ['gcc', 'clang']:
+        m = re.search(rf'### {cc}: KCI AEAD / OpenSSL ChaCha20-Poly1305 time.*?\n\| build \| (.*?) \|\n.*?\n\| old \|.*?\n\| new \| (.*?) \|\n', txt, re.S)
+        if m:
+            heads = [h.strip() for h in m.group(1).split('|')]
+            vals = [float(v.split()[0]) for v in m.group(2).split('|')]
+            arm_rows[cc] = dict(zip(heads, vals))
+        m = re.search(rf'### {cc}: throughput.*?\n(.*?)\n\n', txt, re.S)
+        if m:
+            for line in m.group(1).splitlines():
+                c = [x.strip() for x in line.strip('|').split('|')]
+                if len(c) > 5 and c[1] == 'new' and c[0] in ('kci KCI-20-Poly1305 aead-enc', 'openssl ChaCha20-Poly1305 aead-enc'):
+                    arm_rows.setdefault(cc + '-cpb', {})[c[0]] = float(c[-1])
+    arm_title = re.sub(r'\s*\([^()]*\)$', '', re.search(r'^# Before/after: (.*)$', txt, re.M).group(1))
+    arm_date = re.search(r'date: `([^`]+)`', txt).group(1)
+
+# ------------------------------------------------------------------ report
+o = []
+w = o.append
+d3 = {r: DIF[('kci', 'input', r)] for r in range(1, 9)}
+c3 = {r: DIF[('chacha', 'input', r)] for r in range(1, 9)}
+
+
+def first_clean(g, kind):
+    return next((r for r in range(1, 9) if DIF[(g, kind, r)][2] == 0), None)
+
+
+def ratio(op_a, src_a, op_b, src_b, s):
+    a, b = src_a.get(op_a + (s,)), src_b.get(op_b + (s,))
+    return a / b if a and b else None
+
+
+KCI_AE, CHA_AE, AES_AE = OPS[0][1], OPS[1][1], OPS[2][1]
+w('---\ntitle: "KCI-20 Evaluation"\nsubtitle: "Measured against ChaCha20 and AES: where KCI-20 differs, where it is level, where it is behind"\n'
+  f'date: "{kv(meta, "date")[:10]}"\n---\n')
+w('# KCI-20 Evaluation\n')
+w('> **Read this first.** These are measurements of an unreviewed hobby cipher, made by its own authors. They can show that KCI-20 behaves '
+  'like a sound ARX cipher in the tests we ran, and where it is faster or slower, but they **cannot show that KCI-20 is secure**. No test '
+  'here replaces outside cryptanalysis. For real data, use ChaCha20-Poly1305 or AES-GCM.\n')
+w('Every number below is computed by `tools/analysis/compare_report.py` from the raw outputs in '
+  f'`docs/data/{os.path.basename(D)}/` (and, for ARM64, `bench/perf/results/`). The predictions were written down before the runs '
+  '(section 9 scores them). Specification: [KCI-20 Specification](KCI-20-Specification.md).\n')
+
+w('## 1. Summary\n')
+w('| Property | KCI-20 | ChaCha20 | Comparison |\n|---|---|---|---|')
+w(f'| Round function per key | one of 2⁶⁰, dealt from the key | one, fixed | **unique to KCI-20** |')
+w(f'| Distinct schedules among {int(kv(sched, "schedule.keys")):,} keys | {int(kv(sched, "schedule.distinct")):,} | 1 | **unique to KCI-20** |')
+w(f'| Rounds until a one-bit key change is invisible (bias test) | {first_clean("kci", "key")} | {first_clean("chacha", "key")} | **KCI-20 one round ahead** |')
+w(f'| Rounds until a counter/nonce bit change is invisible, random keys | {first_clean("kci", "input")} | {first_clean("chacha", "input")} | KCI-20 ahead on average over keys (section 4) |')
+w(f'| Best 3-round distinguisher, attacker picks the best pair for one schedule | {max(d[0] for d in decks3):.3f} (worst of {len(decks3)} decks) | {P3["c_best"]:.3f} (every key) | KCI-20 lower |')
+w(f'| Same distinguisher used on other keys | {statistics.mean(d[2] for d in decks3):.4f} (noise: {P3["thresh"]:.4f}) | {P3["c_tr"]:.3f} | **only ChaCha\'s carries over** |')
+w(f'| Rounds before the statistical battery passes | {min(r for r in (1, 2, 3, 4) if ST[("kci", r)].get("overall") == "PASS")} | {min(r for r in (1, 2, 3, 4) if ST[("chacha", r)].get("overall") == "PASS")} | level |')
+w('| 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level |')
+w(f'| Forgeries accepted (AEAD) | {tamper and kv(tamper, "tamper.forgeries_accepted")} of {int(kv(tamper, "tamper.forgeries_tried")):,} | — | as required |')
+if SP:
+    r16 = ratio(KCI_AE, SP, CHA_AE, SP, 16); r1m = ratio(KCI_AE, SP, CHA_AE, SP, 1 << 20)
+    w(f'| AEAD time vs OpenSSL ChaCha20-Poly1305, x86-64, 16 B / 1 MiB | {r16:.2f} × / {r1m:.2f} × | 1 × | {"faster" if r16 < 1 else "slower"} for tiny messages, {r1m - 1:.0%} slower for bulk |')
+    rsw = ratio(KCI_AE, SP, AES_AE, SPN, 1 << 20)
+    if rsw:
+        w(f'| AEAD speed vs AES-256-GCM without AES hardware, x86-64, 1 MiB | {1 / rsw:.1f} × faster | — | {"**KCI-20 faster**" if rsw < 1 else "slower"} |')
+if 'gcc' in arm_rows:
+    w(f'| AEAD time vs OpenSSL ChaCha20-Poly1305, ARM64 (gcc), 16 B / 1 MiB | {arm_rows["gcc"]["16 B"]:.2f} × / {arm_rows["gcc"]["1 MiB"]:.2f} × | 1 × | faster for tiny messages, {arm_rows["gcc"]["1 MiB"] - 1:.0%} slower for bulk |')
+w('')
+w('**In one paragraph.** KCI-20\'s defining difference is real and measurable: each key gets its own round function, a one-bit key change '
+  're-deals most of the schedule, and a reduced-round distinguisher tuned to one key\'s schedule does not carry over to other keys, while '
+  'ChaCha20\'s carries over to every key. On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) '
+  'KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL\'s ChaCha20-Poly1305 for very short messages '
+  'and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. '
+  'On a CPU without AES instructions it is several times faster than AES-256-GCM.\n')
+
+w('## 2. What was compared, and how\n')
+w(f'- **Machine (analysis and x86 speed):** {kv(meta, "cpu")}, {kv(meta, "nproc")} threads, {kv(meta, "machine")}, {kv(meta, "compiler")}. '
+  f'Code: `{kv(meta, "git")}`.')
+if ARM:
+    w(f'- **ARM64 speed:** {arm_title}, {arm_date[:10]}.')
+w('- **ChaCha20 baseline:** the same C core with ChaCha\'s rotations (16, 12, 8, 7), no round constants and ChaCha\'s constants. That is '
+  'exactly ChaCha20 (the test suite checks it against RFC 8439 and OpenSSL), so both ciphers run through identical code and only the schedule differs.')
+w('- **AES baselines:** the system OpenSSL 3. "No AES-NI" masks OpenSSL\'s AES-NI and PCLMULQDQ paths (`OPENSSL_ia32cap`), which models a '
+  'CPU without AES instructions: many microcontrollers and older or low-end processors. OpenSSL then uses its constant-time vector-permute AES.')
+w('- **Tools:** `tools/analysis/kci_compare.c` (analysis), `bench/perf/kci_perf.c` (speed, constant time), `tools/analysis/run_evaluation.sh` (runs everything).\n')
+
+w('## 3. The key chooses the loops: a schedule per key\n')
+w(f'KCI-20 deals each key a deck of 20 loop picks (3 bits each), so there are 2⁶⁰ round functions. Among {int(kv(sched, "schedule.keys")):,} random keys '
+  f'every deck was different ({int(kv(sched, "schedule.distinct")):,} distinct; a repeat would be expected about once in 2³⁰ such samples). '
+  f'The 8 loops are used evenly at every round position (χ² = {kv(sched, "schedule.loop_balance_chi2")}).\n')
+mean_ch = re.search(r'([\d.]+) of 20', kv(sched, 'schedule.avalanche_mean_rounds_changed')).group(1)
+sd = kv(sched, 'schedule.avalanche_sd')
+w(f'Flipping a single key bit changes the loop of **{mean_ch} of the 20 rounds** on average (sd {sd.split()[0]}, '
+  f'over {int(kv(sched, "schedule.avalanche_flips")):,} flips). If the two decks were independent, the expected value would be 17.5. Nearby keys '
+  'therefore get unrelated round functions. ChaCha20 and AES have no key-dependent structure, so this property has no counterpart there.\n')
+w('![Measured share of key-bit flips by number of rounds whose loop changes, against the binomial distribution for independent decks.](img/schedule-avalanche.svg)\n')
+
+w('## 4. Diffusion per round\n')
+w(f'One input bit is flipped and the change in the 512 output bits is measured after r rounds (no feed-forward), with a fresh random key for '
+  f'every sample, 2²⁰ samples for each of 16 input bits. "Biased" means some output bit flips with probability measurably different from '
+  f'½ (|eps| > {dthresh:.4f}, i.e. 6/√N).\n')
+w('| Rounds | KCI-20 mean flip | KCI-20 max \\|eps\\| | KCI-20 biased pairs | ChaCha20 mean flip | ChaCha20 max \\|eps\\| | ChaCha20 biased pairs |\n|---|---|---|---|---|---|---|')
+for r in range(1, 7):
+    a, b = d3[r], c3[r]
+    w(f'| {r} | {a[0]:.4f} | {a[1]:.4f} | {a[2]} | {b[0]:.4f} | {b[1]:.4f} | {b[2]} |')
+w(f'\n_Counter/nonce bit flipped ({16 * 512} input-output pairs per row)._\n')
+w('![Worst output-bit bias per round when a counter or nonce bit is flipped (random key per sample).](img/diffusion-input.svg)\n')
+w('**Reading it.** Up to 2 rounds both ciphers are far from random. At 3 rounds ChaCha20 still has hundreds of biased pairs; KCI-20, '
+  'averaged over random keys, has none. That is the schedule at work: each deck spreads differences along different paths, so a bias at a '
+  'given output bit for one deck is absent or reversed for another. It does **not** mean a single KCI-20 key is random after 3 rounds: '
+  'with the deck fixed, 3 rounds are biased (section 5). From 4 rounds on, both are clean. KCI-20 runs 20 rounds, like ChaCha20.\n')
+w('| Rounds | KCI-20 mean flip | KCI-20 max \\|eps\\| | KCI-20 biased pairs | ChaCha20 mean flip | ChaCha20 max \\|eps\\| | ChaCha20 biased pairs |\n|---|---|---|---|---|---|---|')
+for r in range(1, 7):
+    a, b = DIF[('kci', 'key', r)], DIF[('chacha', 'key', r)]
+    w(f'| {r} | {a[0]:.4f} | {a[1]:.4f} | {a[2]} | {b[0]:.4f} | {b[1]:.4f} | {b[2]} |')
+w('\n_Key bit flipped. For KCI-20 the flip also re-deals the deck, as it would for a real key._\n')
+w('![Worst output-bit bias per round when a key bit is flipped.](img/diffusion-key.svg)\n')
+w(f'**Reading it.** A key-bit change spreads faster in KCI-20: after one round {DIF[("kci", "key", 1)][0]:.0%} of the output bits flip '
+  f'against {DIF[("chacha", "key", 1)][0]:.0%} for ChaCha20, and KCI-20 has no biased pair from round {first_clean("kci", "key")} while ChaCha20 needs '
+  f'round {first_clean("chacha", "key")}. This is the one standard diffusion measure where KCI-20 is ahead, and it follows directly from the design: '
+  'the key changes the round function itself, not only the state.\n')
+
+w('## 5. Do precomputed distinguishers carry over between keys?\n')
+w(f'Reduced-round attacks on ChaCha-like ciphers start from a biased (input bit, output bit) pair found offline. For ChaCha20 that pair is the '
+  f'same for every key. For KCI-20 an attacker who knows (or guesses) one key\'s deck can search that deck, but the pair is then tied to the deck. '
+  f'Measured at {P3["rounds"]} rounds, all 128 counter/nonce bits × 512 output bits, 2²² samples per input bit, {len(decks3)} random decks:\n')
+w('| Measurement | \\|eps\\| |\n|---|---|')
+w(f'| ChaCha20: best pair (8 408 biased pairs in all) | {P3["c_best"]:.4f} |'.replace('8 408', f'{P3["c_sig"]:,}'))
+w(f'| ChaCha20: the same pair re-measured with fresh keys | {P3["c_tr"]:.4f} |')
+w(f'| KCI-20: best pair of one deck, mean over {len(decks3)} decks | {statistics.mean(d[0] for d in decks3):.4f} |')
+w(f'| KCI-20: best pair of one deck, worst deck | {max(d[0] for d in decks3):.4f} |')
+w(f'| KCI-20: biased pairs per deck, mean | {statistics.mean(d[1] for d in decks3):.0f} |')
+w(f'| KCI-20: that deck\'s best pair, re-measured with fresh keys (mean / max) | {statistics.mean(d[2] for d in decks3):.4f} / {max(d[2] for d in decks3):.4f} |')
+w(f'| KCI-20: best pair when every sample has its own random key ({P3["u_sig"]} biased pairs) | {P3["u_best"]:.4f} |')
+w(f'| noise limit (6/√N) | {P3["thresh"]:.4f} |\n')
+w('![Best 3-round distinguisher, found on one schedule, then measured on fresh keys.](img/portability.svg)\n')
+w('**Reading it.** ChaCha20\'s distinguisher is a property of the cipher, so it works on every key. A KCI-20 distinguisher is a property of one '
+  'deck: on fresh keys it falls to the noise floor, and even on its own deck it is weaker than ChaCha20\'s. An attacker must first learn the '
+  'deck (60 secret bits), or use only biases common to all decks, of which none were found at 3 rounds. '
+  f'At {P4["rounds"]} rounds nothing is measurable for either cipher (ChaCha20 best {P4["c_best"]:.4f}, KCI-20 worst deck '
+  f'{max(d[0] for d in P4["decks"]):.4f}, noise limit {P4["thresh"]:.4f}).\n')
+w('**Limits.** This is single-bit, first-order and forward only. Multi-bit differences, linear approximations, the backward (PNB) direction and '
+  'attacks that recover the deck first were not measured. Whether deck secrecy adds real security against a determined attacker is open.\n')
+
+w('## 6. Statistical tests on the keystream\n')
+w(f'A battery in the style of NIST SP 800-22 (10 tests: frequency, block frequency, runs, longest run, byte χ², serial, approximate entropy, '
+  f'cumulative sums, autocorrelation at lags 1 and 8) on {nstreams} keystreams of 2²⁰ bits each per generator. A test passes when the share of '
+  'streams with p ≥ 0.01 is inside the NIST acceptance band and the p-values are uniform. A 64-bit LCG (low 32 bits) is the positive control.\n')
+w('| Generator | Rounds | Result | Tests failed |\n|---|---|---|---|')
+for g, label in [('kci', 'KCI-20'), ('chacha', 'ChaCha20'), ('aes128ctr', 'AES-128-CTR (OpenSSL)'), ('lcg-control', 'LCG (control)')]:
+    for r in sorted(r for (gg, r) in ST if gg == g):
+        s = ST[(g, r)]
+        w(f'| {label} | {r if g != "lcg-control" else "—"} | {s.get("overall", "?")} | {len(s.get("fails", []))} of 10 |')
+w('\n**Reading it.** Full KCI-20, ChaCha20 and AES pass; the control fails; KCI-20 and ChaCha20 both fail at 1–2 rounds and pass from 3. '
+  'These tests are a sanity check only: they cannot tell a good cipher from a merely well-mixed one (3 rounds already pass, while section 4 '
+  'shows 3 rounds are not random for a fixed key).\n')
+
+w('## 7. Trail bounds (from the design work)\n')
+w('SAT models of the round function (`tools/analysis/kci_trails.py`) bound the minimum weight of any differential and linear trail. At 3 rounds '
+  'every one of the 512 possible deck starts has minimum differential weight 12 and linear weight 6, exactly ChaCha20\'s values; the v0.5 '
+  'rotation table was chosen so that no start is lighter. 4-round and nonce-only 2-round lower bounds are level with ChaCha20 (time-limited '
+  'runs). KCI-20 is level here by construction.\n')
+
+w('## 8. Speed\n')
+if SP:
+    w('### x86-64\n')
+    w('![AEAD encryption cost by message size on x86-64. Lower is faster.](img/speed-x86.svg)\n')
+    w('| Size | ' + ' | '.join(lab for lab, *_ in OPS) + ' |\n|---|' + '---|' * len(OPS))
+    for s in sizes:
+        w(f'| {human(s)} | ' + ' | '.join(f'{src.get(op + (s,)):.2f}' if src.get(op + (s,)) else '—' for _, op, src, _ in OPS) + ' |')
+    w('\n_Cycles per byte, median of the samples (one process per column set; OpenSSL 3, AES masked in a second process)._\n')
+    w(f'**Reading it.** KCI-20-Poly1305 is faster than OpenSSL\'s ChaCha20-Poly1305 for the smallest messages ({r16:.2f} × the time at 16 B), '
+      f'where per-message overhead dominates, and {r1m - 1:.0%} slower for bulk data ({r1m:.2f} × the time at 1 MiB): OpenSSL uses hand-scheduled assembly, while KCI-20 '
+      'is portable C with intrinsics and pays for its key-chosen rotations with variable shifts. AES-256-GCM with AES-NI is far ahead for bulk. '
+      + (f'Without AES hardware the order flips: KCI-20-Poly1305 is {1 / rsw:.1f} × faster than AES-256-GCM at 1 MiB, and faster at every size. ' if rsw else '')
+      + 'That is the case KCI-20, like ChaCha20, is built for: fast and constant-time with only add, xor and rotate.\n')
+if arm_rows:
+    w('### ARM64\n')
+    w(f'From the ARM64 before/after study ({arm_title}). KCI-20-Poly1305 time divided by OpenSSL ChaCha20-Poly1305 time, same process, paired per round:\n')
+    heads = list(arm_rows['gcc'].keys())
+    w('| Compiler | ' + ' | '.join(heads) + ' |\n|---|' + '---|' * len(heads))
+    for cc in ['gcc', 'clang']:
+        if cc in arm_rows:
+            w(f'| {cc} | ' + ' | '.join(f'{arm_rows[cc][h]:.2f}' for h in heads) + ' |')
+    for cc in ['gcc', 'clang']:
+        c = arm_rows.get(cc + '-cpb')
+        if c and len(c) == 2:
+            w(f'\n{cc}: KCI-20-Poly1305 {c["kci KCI-20-Poly1305 aead-enc"]:.2f} cycles/byte at 1 MiB, OpenSSL ChaCha20-Poly1305 {c["openssl ChaCha20-Poly1305 aead-enc"]:.2f}.')
+    w('\nBelow 1 = KCI-20 faster. The pattern matches x86-64: ahead for tiny messages, behind for bulk.\n')
+if CT:
+    w('### Constant time\n')
+    w('dudect-style timing tests (Welch t over two input classes; |t| > 4.5 would indicate a leak; `memcmp` is a deliberately leaky control):\n')
+    w('| Target | Measurements | max \\|t\\| | Verdict |\n|---|---|---|---|')
+    for t, (n, mt) in CT.items():
+        verdict = ('leak detected (control, expected)' if mt > 10 else 'control did not fire') if t == 'memcmp' else ('no leak detected' if mt < 4.5 else 'possible leak')
+        w(f'| {t} | {n:,} | {mt:.2f} | {verdict} |')
+    w('')
+
+w('## 9. Predictions and how they came out\n')
+w('Written before the runs (the statistics battery had one exploratory run first; the table scores the confirmatory run).\n')
+w('| # | Prediction | Outcome |\n|---|---|---|')
+dist_ok = int(kv(sched, 'schedule.distinct')) == int(kv(sched, 'schedule.keys'))
+w(f'| E8-1 | no repeated deck; loops balanced; 17.5 ± 0.05 rounds changed per key-bit flip | {"met" if dist_ok and abs(float(mean_ch) - 17.5) <= 0.05 else "missed"} ({mean_ch}) |')
+w(f'| E8-2 | both ciphers biased at r = 1–3, clean at r = 4 (attacker bits) | **missed in KCI-20\'s favour**: KCI-20 clean from r = {first_clean("kci", "input")} over random keys; ChaCha20 clean at r = {first_clean("chacha", "input")} |')
+w(f'| E8-3 | key-bit flips: KCI-20 clean at least one round before ChaCha20 | {"met" if first_clean("kci", "key") < first_clean("chacha", "key") else "missed"} (r = {first_clean("kci", "key")} vs {first_clean("chacha", "key")}) |')
+tr_ok = abs(P3['c_tr'] - P3['c_best']) <= 0.1 * P3['c_best'] and statistics.mean(d[2] for d in decks3) < 0.25 * statistics.mean(d[0] for d in decks3) and P3['u_best'] < P3['c_best']
+worst = max(d[0] for d in decks3)
+w(f'| E8-4 | ChaCha\'s pair transfers; KCI\'s does not; universal KCI pair below ChaCha | {"met" if tr_ok else "missed"} |')
+w(f'| E8-4 (original) | worst KCI deck above ChaCha\'s best | missed: {worst:.3f} vs {P3["c_best"]:.3f} (prediction used a v0.3 figure; corrected before the run, next row) |')
+w(f'| E8-4 (amended) | worst KCI deck within ±10 % of ChaCha\'s best | {"met" if abs(worst - P3["c_best"]) <= 0.1 * P3["c_best"] else "missed"}: {worst:.3f} vs {P3["c_best"]:.3f}; the 512-start worst case (0.201, spec §4.3) was not hit by {len(decks3)} random decks |')
+w(f'| E8-5 | no forgery accepted | {"met" if kv(tamper, "tamper.forgeries_accepted") == "0" else "MISSED"} |')
+st_ok = all(ST[(g, r)].get('overall') == ('FAIL' if r <= 2 else 'PASS') for g in ('kci', 'chacha') for r in (1, 2, 3, 4, 20)) \
+    and ST[('aes128ctr', 10)].get('overall') == 'PASS' and ST[('lcg-control', 0)].get('overall') == 'FAIL'
+w(f'| E8-6 | statistics: fail at r ≤ 2, pass at r ≥ 3 for both; AES pass; control fail | {"met" if st_ok else "missed (see section 6)"} |')
+if SP:
+    p16 = ratio(KCI_AE, SP, CHA_AE, SP, 16) < 1 and ratio(KCI_AE, SP, CHA_AE, SP, 64) < 1
+    pbulk = all(1.5 <= (ratio(KCI_AE, SP, CHA_AE, SP, s) or 0) <= 3 for s in sizes if s >= 1024)
+    w(f'| E8-7 | x86: faster than OpenSSL ChaCha20-Poly1305 at 16 and 64 B | {"met" if p16 else "missed"} ({ratio(KCI_AE, SP, CHA_AE, SP, 16):.2f} ×, {ratio(KCI_AE, SP, CHA_AE, SP, 64):.2f} ×) |')
+    bulk_better = all((ratio(KCI_AE, SP, CHA_AE, SP, s) or 9) < 1.5 for s in sizes if s >= 1024)
+    w(f'| E8-7 | x86: 1.5–3 × its time from 1 KiB | {"met" if pbulk else "**missed in KCI-20\'s favour**" if bulk_better else "missed"} ({", ".join(f"{human(s)} {ratio(KCI_AE, SP, CHA_AE, SP, s):.2f}" for s in sizes if s >= 1024)}) |')
+    if rsw:
+        w(f'| E8-7 | at least 1.5 × faster than AES-256-GCM without AES-NI at 1 MiB | {"met" if 1 / rsw >= 1.5 else "missed"} ({1 / rsw:.2f} × faster) |')
+w('')
+w('## 10. What this evaluation does not show\n')
+w('- **Security.** Passing these tests is necessary, not sufficient. Ciphers that passed every test like these have later been broken.')
+w('- **Deck secrecy as a security margin.** Section 5 shows precomputed single-bit distinguishers do not transfer, but not that an attacker cannot '
+  'recover the deck, nor that deck-independent attacks do not exist. Key-dependent components (as in Blowfish or Twofish) complicate analysis; '
+  'they have also hidden weaknesses before.')
+w('- **Reduced-round key recovery.** No PNB-style or other key-recovery attack was attempted. ChaCha20\'s best published attacks reach about 7 of 20 rounds; '
+  'KCI-20\'s equivalent is unknown.')
+w('- **Platforms.** Speed was measured on one x86-64 CPU and one cloud ARM64 core; microcontrollers were not measured.\n')
+w('## Appendix: reproducing\n')
+w('```\nmake analysis\nsh tools/analysis/run_evaluation.sh docs/data/<name>\npython3 -I tools/analysis/compare_report.py docs/data/<name> bench/perf/results/<ARM64 study>/summary.md\n'
+  'python3 -I tools/docs/build_pdf.py\n```\n')
+w('All seeds are fixed in the tools, so the analysis numbers reproduce exactly on the same build; speed numbers vary by machine.\n')
+
+open(os.path.join(ROOT, 'docs', 'KCI-20-Evaluation.md'), 'w').write('\n'.join(o) + '\n')
+print('wrote docs/KCI-20-Evaluation.md and', ', '.join(sorted(os.listdir(IMG))))

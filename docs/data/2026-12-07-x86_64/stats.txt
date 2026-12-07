@@ -1,0 +1,133 @@
+stats.streams 1000 bits 1048576 alpha 0.01 min_pass_proportion 0.9806
+stats kci r 1 test frequency pass 0.0510 uniformity_p 0 FAIL
+stats kci r 1 test block_frequency pass 0.5920 uniformity_p 0 FAIL
+stats kci r 1 test runs pass 0.0030 uniformity_p 0 FAIL
+stats kci r 1 test longest_run pass 0.0040 uniformity_p 0 FAIL
+stats kci r 1 test byte_chi2 pass 0.0000 uniformity_p 0 FAIL
+stats kci r 1 test serial_m4 pass 0.0000 uniformity_p 0 FAIL
+stats kci r 1 test approx_entropy_m4 pass 0.0000 uniformity_p 0 FAIL
+stats kci r 1 test cumulative_sums pass 0.0320 uniformity_p 0 FAIL
+stats kci r 1 test autocorr_lag1 pass 0.0520 uniformity_p 0 FAIL
+stats kci r 1 test autocorr_lag8 pass 0.0490 uniformity_p 0 FAIL
+stats kci r 1 overall FAIL
+stats kci r 2 test frequency pass 0.1770 uniformity_p 0 FAIL
+stats kci r 2 test block_frequency pass 0.7400 uniformity_p 0 FAIL
+stats kci r 2 test runs pass 0.0590 uniformity_p 0 FAIL
+stats kci r 2 test longest_run pass 0.8680 uniformity_p 2.019e-169 FAIL
+stats kci r 2 test byte_chi2 pass 0.0000 uniformity_p 0 FAIL
+stats kci r 2 test serial_m4 pass 0.0000 uniformity_p 0 FAIL
+stats kci r 2 test approx_entropy_m4 pass 0.0000 uniformity_p 0 FAIL
+stats kci r 2 test cumulative_sums pass 0.0710 uniformity_p 0 FAIL
+stats kci r 2 test autocorr_lag1 pass 0.2040 uniformity_p 0 FAIL
+stats kci r 2 test autocorr_lag8 pass 0.5160 uniformity_p 0 FAIL
+stats kci r 2 overall FAIL
+stats kci r 3 test frequency pass 0.9870 uniformity_p 0.1081 ok
+stats kci r 3 test block_frequency pass 0.9900 uniformity_p 0.6787 ok
+stats kci r 3 test runs pass 0.9940 uniformity_p 0.04872 ok
+stats kci r 3 test longest_run pass 0.9910 uniformity_p 0.5893 ok
+stats kci r 3 test byte_chi2 pass 0.9890 uniformity_p 0.7656 ok
+stats kci r 3 test serial_m4 pass 0.9870 uniformity_p 0.783 ok
+stats kci r 3 test approx_entropy_m4 pass 0.9910 uniformity_p 0.09543 ok
+stats kci r 3 test cumulative_sums pass 0.9870 uniformity_p 0.9006 ok
+stats kci r 3 test autocorr_lag1 pass 0.9940 uniformity_p 0.08353 ok
+stats kci r 3 test autocorr_lag8 pass 0.9910 uniformity_p 0.9775 ok
+stats kci r 3 overall PASS
+stats kci r 4 test frequency pass 0.9900 uniformity_p 0.01517 ok
+stats kci r 4 test block_frequency pass 0.9870 uniformity_p 0.199 ok
+stats kci r 4 test runs pass 0.9950 uniformity_p 0.3314 ok
+stats kci r 4 test longest_run pass 0.9860 uniformity_p 0.8847 ok
+stats kci r 4 test byte_chi2 pass 0.9920 uniformity_p 0.9724 ok
+stats kci r 4 test serial_m4 pass 0.9910 uniformity_p 0.4447 ok
+stats kci r 4 test approx_entropy_m4 pass 0.9850 uniformity_p 0.5463 ok
+stats kci r 4 test cumulative_sums pass 0.9890 uniformity_p 0.5646 ok
+stats kci r 4 test autocorr_lag1 pass 0.9950 uniformity_p 0.2344 ok
+stats kci r 4 test autocorr_lag8 pass 0.9910 uniformity_p 0.09833 ok
+stats kci r 4 overall PASS
+stats kci r 20 test frequency pass 0.9930 uniformity_p 0.08404 ok
+stats kci r 20 test block_frequency pass 0.9910 uniformity_p 0.4866 ok
+stats kci r 20 test runs pass 0.9870 uniformity_p 0.6267 ok
+stats kci r 20 test longest_run pass 0.9910 uniformity_p 0.3027 ok
+stats kci r 20 test byte_chi2 pass 0.9880 uniformity_p 0.8429 ok
+stats kci r 20 test serial_m4 pass 0.9910 uniformity_p 0.07857 ok
+stats kci r 20 test approx_entropy_m4 pass 0.9920 uniformity_p 0.07433 ok
+stats kci r 20 test cumulative_sums pass 0.9910 uniformity_p 0.4885 ok
+stats kci r 20 test autocorr_lag1 pass 0.9870 uniformity_p 0.5873 ok
+stats kci r 20 test autocorr_lag8 pass 0.9890 uniformity_p 0.2012 ok
+stats kci r 20 overall PASS
+stats chacha r 1 test frequency pass 0.0510 uniformity_p 0 FAIL
+stats chacha r 1 test block_frequency pass 0.6180 uniformity_p 0 FAIL
+stats chacha r 1 test runs pass 0.0050 uniformity_p 0 FAIL
+stats chacha r 1 test longest_run pass 0.0040 uniformity_p 0 FAIL
+stats chacha r 1 test byte_chi2 pass 0.0000 uniformity_p 0 FAIL
+stats chacha r 1 test serial_m4 pass 0.0000 uniformity_p 0 FAIL
+stats chacha r 1 test approx_entropy_m4 pass 0.0000 uniformity_p 0 FAIL
+stats chacha r 1 test cumulative_sums pass 0.0360 uniformity_p 0 FAIL
+stats chacha r 1 test autocorr_lag1 pass 0.0480 uniformity_p 0 FAIL
+stats chacha r 1 test autocorr_lag8 pass 0.0520 uniformity_p 0 FAIL
+stats chacha r 1 overall FAIL
+stats chacha r 2 test frequency pass 0.1850 uniformity_p 0 FAIL
+stats chacha r 2 test block_frequency pass 0.7340 uniformity_p 0 FAIL
+stats chacha r 2 test runs pass 0.0550 uniformity_p 0 FAIL
+stats chacha r 2 test longest_run pass 0.8220 uniformity_p 4.113e-295 FAIL
+stats chacha r 2 test byte_chi2 pass 0.0000 uniformity_p 0 FAIL
+stats chacha r 2 test serial_m4 pass 0.0000 uniformity_p 0 FAIL
+stats chacha r 2 test approx_entropy_m4 pass 0.0000 uniformity_p 0 FAIL
+stats chacha r 2 test cumulative_sums pass 0.0630 uniformity_p 0 FAIL
+stats chacha r 2 test autocorr_lag1 pass 0.1920 uniformity_p 0 FAIL
+stats chacha r 2 test autocorr_lag8 pass 0.2800 uniformity_p 0 FAIL
+stats chacha r 2 overall FAIL
+stats chacha r 3 test frequency pass 0.9940 uniformity_p 0.9879 ok
+stats chacha r 3 test block_frequency pass 0.9910 uniformity_p 0.5544 ok
+stats chacha r 3 test runs pass 0.9880 uniformity_p 0.7279 ok
+stats chacha r 3 test longest_run pass 0.9860 uniformity_p 0.7459 ok
+stats chacha r 3 test byte_chi2 pass 0.9920 uniformity_p 0.3669 ok
+stats chacha r 3 test serial_m4 pass 0.9880 uniformity_p 0.9493 ok
+stats chacha r 3 test approx_entropy_m4 pass 0.9870 uniformity_p 0.9724 ok
+stats chacha r 3 test cumulative_sums pass 0.9930 uniformity_p 0.4866 ok
+stats chacha r 3 test autocorr_lag1 pass 0.9880 uniformity_p 0.6828 ok
+stats chacha r 3 test autocorr_lag8 pass 0.9850 uniformity_p 0.7637 ok
+stats chacha r 3 overall PASS
+stats chacha r 4 test frequency pass 0.9920 uniformity_p 0.7637 ok
+stats chacha r 4 test block_frequency pass 0.9950 uniformity_p 0.3838 ok
+stats chacha r 4 test runs pass 0.9900 uniformity_p 0.4866 ok
+stats chacha r 4 test longest_run pass 0.9870 uniformity_p 0.1503 ok
+stats chacha r 4 test byte_chi2 pass 0.9880 uniformity_p 0.3473 ok
+stats chacha r 4 test serial_m4 pass 0.9970 uniformity_p 0.2368 ok
+stats chacha r 4 test approx_entropy_m4 pass 0.9910 uniformity_p 0.3619 ok
+stats chacha r 4 test cumulative_sums pass 0.9890 uniformity_p 0.8786 ok
+stats chacha r 4 test autocorr_lag1 pass 0.9900 uniformity_p 0.4731 ok
+stats chacha r 4 test autocorr_lag8 pass 0.9910 uniformity_p 0.2308 ok
+stats chacha r 4 overall PASS
+stats chacha r 20 test frequency pass 0.9910 uniformity_p 0.5261 ok
+stats chacha r 20 test block_frequency pass 0.9900 uniformity_p 0.4827 ok
+stats chacha r 20 test runs pass 0.9960 uniformity_p 0.6184 ok
+stats chacha r 20 test longest_run pass 0.9890 uniformity_p 0.5463 ok
+stats chacha r 20 test byte_chi2 pass 0.9910 uniformity_p 0.9585 ok
+stats chacha r 20 test serial_m4 pass 0.9910 uniformity_p 0.07857 ok
+stats chacha r 20 test approx_entropy_m4 pass 0.9900 uniformity_p 0.9522 ok
+stats chacha r 20 test cumulative_sums pass 0.9890 uniformity_p 0.4905 ok
+stats chacha r 20 test autocorr_lag1 pass 0.9960 uniformity_p 0.7177 ok
+stats chacha r 20 test autocorr_lag8 pass 0.9890 uniformity_p 0.04903 ok
+stats chacha r 20 overall PASS
+stats aes128ctr r 10 test frequency pass 0.9860 uniformity_p 0.1421 ok
+stats aes128ctr r 10 test block_frequency pass 0.9910 uniformity_p 0.608 ok
+stats aes128ctr r 10 test runs pass 0.9830 uniformity_p 0.1405 ok
+stats aes128ctr r 10 test longest_run pass 0.9880 uniformity_p 0.4788 ok
+stats aes128ctr r 10 test byte_chi2 pass 0.9950 uniformity_p 0.05227 ok
+stats aes128ctr r 10 test serial_m4 pass 0.9930 uniformity_p 0.159 ok
+stats aes128ctr r 10 test approx_entropy_m4 pass 0.9880 uniformity_p 0.9006 ok
+stats aes128ctr r 10 test cumulative_sums pass 0.9890 uniformity_p 0.3206 ok
+stats aes128ctr r 10 test autocorr_lag1 pass 0.9840 uniformity_p 0.1134 ok
+stats aes128ctr r 10 test autocorr_lag8 pass 0.9880 uniformity_p 0.4047 ok
+stats aes128ctr r 10 overall PASS
+stats lcg-control r 0 test frequency pass 0.9990 uniformity_p 1.773e-21 FAIL
+stats lcg-control r 0 test block_frequency pass 1.0000 uniformity_p 0 FAIL
+stats lcg-control r 0 test runs pass 0.9970 uniformity_p 4.989e-17 FAIL
+stats lcg-control r 0 test longest_run pass 0.9900 uniformity_p 0.009741 ok
+stats lcg-control r 0 test byte_chi2 pass 1.0000 uniformity_p 0 FAIL
+stats lcg-control r 0 test serial_m4 pass 1.0000 uniformity_p 6.641e-198 FAIL
+stats lcg-control r 0 test approx_entropy_m4 pass 1.0000 uniformity_p 0 FAIL
+stats lcg-control r 0 test cumulative_sums pass 1.0000 uniformity_p 2.259e-63 FAIL
+stats lcg-control r 0 test autocorr_lag1 pass 0.9970 uniformity_p 1.878e-17 FAIL
+stats lcg-control r 0 test autocorr_lag8 pass 0.9990 uniformity_p 6.189e-09 FAIL
+stats lcg-control r 0 overall FAIL

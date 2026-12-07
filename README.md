@@ -4,8 +4,13 @@ That being said the real purpose of this cipher is to attempt to construct a wor
 
 ## KCI-20 (C rewrite, spec v0.5)
 The C rewrite turns the idea into **KCI-20**, a new stream cipher whose key chooses which of 8
-Krark-Clan Ironworks loops each of its 20 rounds plays. The written specification (v0.5) is not yet
-published in this repository.
+Krark-Clan Ironworks loops each of its 20 rounds plays.
+
+- **Specification:** [docs/KCI-20-Specification.md](docs/KCI-20-Specification.md) ([PDF](docs/KCI-20-Specification.pdf))
+- **Evaluation against ChaCha20 and AES:** [docs/KCI-20-Evaluation.md](docs/KCI-20-Evaluation.md) ([PDF](docs/KCI-20-Evaluation.pdf)):
+  where KCI-20 differs, where it is level, and where it is behind. Raw data in `docs/data/`.
+
+Implementations: portable C11, AVX2 (x86-64, chosen at run time) and NEON (AArch64) for the keystream and Poly1305.
 
 > **Warning:** KCI-20 is original, unreviewed cryptography. It is a research and hobby project; do not use it to protect real data.
 
@@ -18,7 +23,8 @@ Build and test (GNU make + a C11 compiler):
 make test        # library + known-answer tests
 make sanitize    # same tests under AddressSanitizer + UndefinedBehaviorSanitizer
 make vectors     # regenerate tests/kat_vectors.h from tools/kci_ref.py
-make analysis    # security-analysis tools (tools/analysis/)
+make analysis    # security-analysis tools (tools/analysis/), incl. kci_compare (KCI-20 vs ChaCha20 / AES)
+python3 -I tools/docs/build_pdf.py   # docs/*.md -> docs/*.pdf (needs python3-markdown and Chrome/Chromium)
 ```
 Use (key file or password; output is written only after the integrity check passes):
 ```
