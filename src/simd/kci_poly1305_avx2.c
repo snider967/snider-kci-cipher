@@ -13,27 +13,6 @@
 #define AVX2_FN __attribute__((target("avx2")))
 #define M26 0x3ffffffu
 
-/* a = a * b mod 2^130 - 5 in 26-bit limbs (scalar; used for r^2, r^3, r^4). Inputs may exceed 26 bits slightly. */
-static void mul26(uint32_t a[5], const uint32_t b[5])
-{
-    const uint64_t b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3], b4 = b[4];
-    const uint64_t s1 = b1 * 5, s2 = b2 * 5, s3 = b3 * 5, s4 = b4 * 5;
-    const uint64_t a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3], a4 = a[4];
-    uint64_t d0 = a0 * b0 + a1 * s4 + a2 * s3 + a3 * s2 + a4 * s1;
-    uint64_t d1 = a0 * b1 + a1 * b0 + a2 * s4 + a3 * s3 + a4 * s2;
-    uint64_t d2 = a0 * b2 + a1 * b1 + a2 * b0 + a3 * s4 + a4 * s3;
-    uint64_t d3 = a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0 + a4 * s4;
-    uint64_t d4 = a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0;
-    uint64_t c;
-    c = d0 >> 26; d0 &= M26; d1 += c;
-    c = d1 >> 26; d1 &= M26; d2 += c;
-    c = d2 >> 26; d2 &= M26; d3 += c;
-    c = d3 >> 26; d3 &= M26; d4 += c;
-    c = d4 >> 26; d4 &= M26; d0 += c * 5;
-    c = d0 >> 26; d0 &= M26; d1 += c;
-    a[0] = (uint32_t)d0; a[1] = (uint32_t)d1; a[2] = (uint32_t)d2; a[3] = (uint32_t)d3; a[4] = (uint32_t)d4;
-}
-
 /* The vector code below works on named variables, not arrays: gcc keeps __m256i arrays in memory and does not unroll the
  * 5-limb loops at -O2, which made it store and reload the accumulator every 4 blocks (0.87 cpb against clang's 0.64). */
 #define MUL(x, y) _mm256_mul_epu32(x, y)
@@ -101,11 +80,11 @@ AVX2_FN void kci_avx2_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t
 {
     uint32_t r2[5], r3[5], r4[5];
     for (int i = 0; i < 5; i++) r2[i] = r[i];
-    mul26(r2, r);
+    kci_mul26(r2, r);
     for (int i = 0; i < 5; i++) r3[i] = r2[i];
-    mul26(r3, r);
+    kci_mul26(r3, r);
     for (int i = 0; i < 5; i++) r4[i] = r3[i];
-    mul26(r4, r);
+    kci_mul26(r4, r);
 
     const __m256i mask = _mm256_set1_epi64x(M26), hibit = _mm256_set1_epi64x(1 << 24);
     /* r^4 broadcast, 5 r^4 broadcast (index 5..8 = s1..s4). Read through a pointer that the loop launders (see LAUNDER), so
