@@ -4,7 +4,7 @@
  *   kci_compare schedule  N M        key-chosen schedules: distinct decks among N keys, loop balance, schedule avalanche (M keys)
  *   kci_compare diffusion LOGN       avalanche per round, rounds 1..8: attacker-bit flips and key-bit flips
  *   kci_compare portability R LOGN   is a distinguisher found for one schedule still good for other keys?  (R rounds)
- *   kci_compare deckrec R D LOGN LOGT KEYS   deck recovery: rank of the true first-D-pick prefix from R-round output under one key
+ *   kci_compare deckrec R D LOGN LOGT KEYS [P]   deck recovery: rank of the true picks P..P+D-1 from R-round output under one key
  *   kci_compare stats S BITS         statistical battery on S keystreams of BITS bits each, reduced and full rounds
  *   kci_compare tamper N             AEAD: flip every bit of ciphertext / tag / AAD / nonce, truncate, extend: none may verify
  *
@@ -348,10 +348,10 @@ static void cmd_portability(int rounds, int logn, int ndecks)
  * correlation, and the rank of the true D-pick prefix is reported. Later picks are drawn uniformly instead of from a key setup:
  * picks are uniform and independent (E8-1), and it keeps template building cheap. */
 #define NOBS 256
-static void dr_profile(float *eps, const sched *scheds, int R, int D, int prefix, const uint8_t *fixed_key, int logn, uint64_t seed)
+static void dr_profile(float *eps, const sched *scheds, int R, int D, int P, int prefix, const uint8_t *fixed_key, int logn, uint64_t seed)
 {
     const long n = 1L << logn;
-    const int nlater = 1 << (3 * (R - D));
+    const int nfull = 1 << (3 * R), mask = ((1 << (3 * D)) - 1) << (3 * P);
     #pragma omp parallel for schedule(dynamic, 1)
     for (int t = 0; t < NIN; t++) {
         uint32_t cnt[NOBS];
@@ -365,8 +365,8 @@ static void dr_profile(float *eps, const sched *scheds, int R, int D, int prefix
                 S = scheds;
                 for (int j = 0; j < 8; j++) memcpy(&x[4 + j], fixed_key + 4 * j, 4);
             } else {
-                const int later = nlater > 1 ? (int)(splitmix(&rs) % (uint64_t)nlater) : 0;
-                S = &scheds[prefix | later << (3 * D)];
+                const int other = mask == nfull - 1 ? 0 : (int)(splitmix(&rs) % (uint64_t)nfull) & ~mask;   /* other picks uniform */
+                S = &scheds[other | prefix << (3 * P)];
                 for (int j = 4; j < 12; j += 2) { uint64_t v = splitmix(&rs); x[j] = (uint32_t)v; x[j + 1] = (uint32_t)(v >> 32); }
             }
             memcpy(x, S->c, sizeof S->c);
@@ -388,10 +388,11 @@ static void dr_profile(float *eps, const sched *scheds, int R, int D, int prefix
     }
 }
 
-static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys)
+static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys, int P)
 {
-    if (R < 1 || R > 5 || D < 1 || D > R || D > 3) { fprintf(stderr, "deckrec: need 1 <= D <= R <= 5, D <= 3\n"); exit(2); }
+    if (R < 1 || R > 5 || D < 1 || D > 3 || P < 0 || P + D > R) { fprintf(stderr, "deckrec: need 1 <= D <= 3, 0 <= P, P + D <= R <= 5\n"); exit(2); }
     const int ncand = 1 << (3 * D), nfull = 1 << (3 * R);
+    printf("deckrec.first_pick %d\n", P);
     printf("deckrec.rounds %d prefix_picks %d candidates %d logn %d logt %d keys %d observable_bits %d\n", R, D, ncand, logn, logt, nkeys, NOBS);
     sched *scheds = malloc(sizeof *scheds * (size_t)nfull);         /* every R-pick prefix (later picks irrelevant at R rounds) */
     for (int p = 0; p < nfull; p++) {
@@ -401,7 +402,7 @@ static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys)
     }
     const size_t psz = (size_t)NIN * NOBS;
     float *tmpl = malloc(sizeof(float) * psz * (size_t)ncand), *tgt = malloc(sizeof(float) * psz);
-    for (int c = 0; c < ncand; c++) dr_profile(tmpl + psz * (size_t)c, scheds, R, D, c, NULL, logt, 0x7e3b1a7e + (uint64_t)c);
+    for (int c = 0; c < ncand; c++) dr_profile(tmpl + psz * (size_t)c, scheds, R, D, P, c, NULL, logt, 0x7e3b1a7e + (uint64_t)c);
     uint64_t rs = 0xdec4dec4;
     int top1 = 0, top1_l2 = 0; double sum_rank = 0, sum_margin = 0, sum_rank_l2 = 0;
     for (int k = 0; k < nkeys; k++) {
@@ -409,9 +410,9 @@ static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys)
         key_from_rng(key, &rs);
         kci_shuffle_deck(deck, key);
         int truth = 0;
-        for (int r = 0; r < D; r++) truth |= deck[r] << (3 * r);
+        for (int r = 0; r < D; r++) truth |= deck[P + r] << (3 * r);
         sched S; sched_from_deck(&S, deck);
-        dr_profile(tgt, &S, R, D, 0, key, logn, 0x5a5a0000 + (uint64_t)k);
+        dr_profile(tgt, &S, R, D, P, 0, key, logn, 0x5a5a0000 + (uint64_t)k);
         double best_other = -1e300, s_true = 0; int arg_other = -1;
         double *score = malloc(sizeof(double) * (size_t)ncand), *dist = malloc(sizeof(double) * (size_t)ncand);
         for (int c = 0; c < ncand; c++) {
@@ -432,7 +433,7 @@ static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys)
     }
     printf("deckrec summary top1 %d of %d (%.1f %%) mean_rank %.2f random_mean_rank %.1f mean_margin %.4f\n",
            top1, nkeys, 100.0 * top1 / nkeys, sum_rank / nkeys, (ncand + 1) / 2.0, sum_margin / nkeys);
-    printf("deckrec summary_l2 top1 %d of %d (%.1f %%) mean_rank %.2f   (post-hoc metric: squared distance; the pre-registered score is the line above)\n",
+    printf("deckrec summary_l2 top1 %d of %d (%.1f %%) mean_rank %.2f   (squared distance: primary score from E-010 on; E-009 pre-registered the dot product above)\n",
            top1_l2, nkeys, 100.0 * top1_l2 / nkeys, sum_rank_l2 / nkeys);
     free(scheds); free(tmpl); free(tgt);
 }
@@ -599,9 +600,9 @@ int main(int argc, char **argv)
     if (argc >= 4 && !strcmp(argv[1], "schedule")) cmd_schedule(atol(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "diffusion")) cmd_diffusion(atoi(argv[2]));
     else if (argc >= 4 && !strcmp(argv[1], "portability")) cmd_portability(atoi(argv[2]), atoi(argv[3]), argc >= 5 ? atoi(argv[4]) : 16);
-    else if (argc >= 7 && !strcmp(argv[1], "deckrec")) cmd_deckrec(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]));
+    else if (argc >= 7 && !strcmp(argv[1], "deckrec")) cmd_deckrec(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), argc >= 8 ? atoi(argv[7]) : 0);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
