@@ -353,6 +353,37 @@ static void test_aead_tamper(void) {
 #undef EXPECT_AUTH_FAIL
 }
 
+/* One-shot calls (short messages take the one-call AVX2 path where available) must equal the streaming API (block 0 from the
+ * scalar block function) for every length 0..520, with and without AAD, in place; a bad tag must leave pt untouched. */
+static void test_aead_oneshot_matches_streaming(void) {
+    static uint8_t m[520], a[520], b[520], out[520];
+    uint8_t key[32], nonce[12], aad[13], ta[16], tb[16];
+    for (int i = 0; i < 32; i++) key[i] = (uint8_t)(3 * i + 1);
+    for (int i = 0; i < 12; i++) nonce[i] = (uint8_t)(200 - i);
+    for (int i = 0; i < 13; i++) aad[i] = (uint8_t)(i * i);
+    for (size_t i = 0; i < sizeof m; i++) m[i] = (uint8_t)(i * 7 + 3);
+    kci_key k; kci_key_setup(&k, key);
+    int bad = 0, n = 0;
+    for (size_t al = 0; al <= 13; al += 13) {
+        for (size_t len = 0; len <= sizeof m; len++, n++) {
+            kci_aead_ctx c;
+            kci_aead_init(&c, &k, nonce, al ? aad : NULL, al);
+            kci_aead_encrypt_update(&c, b, m, len);
+            kci_aead_encrypt_final(&c, tb);
+            memcpy(a, m, len);                                            /* in place */
+            bad += kci_aead_encrypt(a, ta, a, len, al ? aad : NULL, al, &k, nonce) != KCI_OK;
+            bad += memcmp(a, b, len) != 0 || memcmp(ta, tb, 16) != 0;
+            bad += kci_aead_decrypt(a, a, len, ta, al ? aad : NULL, al, &k, nonce) != KCI_OK || memcmp(a, m, len) != 0;
+            ta[len % 16] ^= 0x10;
+            memset(out, 0xa5, sizeof out);
+            bad += kci_aead_decrypt(out, b, len, ta, al ? aad : NULL, al, &k, nonce) != KCI_ERR_AUTH;
+            for (size_t j = 0; j < sizeof out; j++) bad += out[j] != 0xa5;
+        }
+    }
+    CHECK(bad == 0, "one-shot AEAD (short AVX2 path when available) = streaming, lengths 0..520: %d failures over %d cases", bad, n);
+    kci_key_wipe(&k);
+}
+
 static void test_aead_limit_and_ctcmp(void) {
     kci_key k; uint8_t tag[16] = {0}, b[1] = {0};
     kci_key_setup(&k, kat_stream_key);
@@ -559,6 +590,7 @@ int main(void) {
     test_aead_kats();
     test_aead_streaming();
     test_aead_tamper();
+    test_aead_oneshot_matches_streaming();
     test_aead_limit_and_ctcmp();
     test_sha256();
     test_hmac_sha256();
