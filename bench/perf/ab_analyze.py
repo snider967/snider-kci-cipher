@@ -6,7 +6,8 @@ Writes summary.md in that directory. "old" and "new" are separate processes, so 
 with a conservative interval (lo_old / hi_new, hi_old / lo_new) from distribution-free 95 % order-statistic CIs.
 KCI vs OpenSSL inside the same process is paired by (run, round): median of per-round ratios with its order-statistic CI.
 The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305), E-002 (Q1-Q7, gcc spills), E-003 (T1-T7, AVX2 tail path), E-004 (S1-S8, short messages)
-or E-005 (V1-V9, NEON keystream on ARM64),
+E-005 (V1-V9, NEON keystream on ARM64)
+or E-006 (W1-W8, NEON byte-table rotations, 8 blocks per pass, NEON Poly1305),
 chosen by the `experiment` line of meta.csv (default E-001). Only the compilers present in the data are analysed.
 """
 import csv, glob, gzip, math, os, re, statistics, sys
@@ -256,6 +257,30 @@ elif EXP == 'E-005':
         (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else 'all') + f': {verdict(not bad)}')
     controls('V8', cc, stream_is_control=False)
   ct_checks('V9')
+elif EXP == 'E-006':
+  # registered 2026-12-07 before the run, after two pilots (pilot-neon8-a: 8 blocks per pass, pilot-neon8-b: 4 per pass) on the same
+  # code (vault: Performance-Notes, E-006). Old = main with the first NEON kernel. Predictions are per compiler: (gcc, clang).
+  def at_least(tag, cc, o, size, lo_min, pred):
+    p = pred[0] if cc == 'gcc' else pred[1]
+    r = R[(cc,) + o + (size,)]
+    w(f'- {tag} {cc}: {o[1]} {o[2]} {human(size)} speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs lower bound >= {lo_min} '
+      f'(predicted {p[0]}-{p[1]}): {verdict(r[1] >= lo_min)} (prediction {"met" if p[0] <= r[0] <= p[1] else "missed"})')
+  ST, AE, AD = ('kci', 'KCI-20', 'stream'), ('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-dec')
+  NOREG = ((0.98, 1.02), (0.98, 1.02))
+  for cc in CCS:
+    at_least('W1', cc, AE, 16, 0.97, NOREG)
+    at_least('W1', cc, AE, 64, 0.97, NOREG)
+    at_least('W2', cc, ST, 256, 1.08, ((1.12, 1.17), (1.17, 1.22)))
+    at_least('W3', cc, ST, M, 1.15, ((1.20, 1.26), (1.22, 1.28)))
+    at_least('W4', cc, AE, 1024, 1.12, ((1.19, 1.25), (1.18, 1.23)))
+    at_least('W5', cc, AE, M, 1.2, ((1.26, 1.33), (1.23, 1.29)))
+    at_least('W5', cc, AD, M, 1.2, ((1.26, 1.33), (1.23, 1.29)))
+    for o in [ST, AE]:
+      bad = [(s, R[(cc,) + o + (s,)][1]) for s in sizes if s >= 256 and R[(cc,) + o + (s,)][1] < 1.0]
+      w(f'- W6 {cc}: {o[1]} {o[2]} >= 256 B, lower bound >= 1.0: ' +
+        (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else 'all') + f': {verdict(not bad)}')
+    controls('W7', cc, stream_is_control=False)
+  ct_checks('W8')
 w()
 open(os.path.join(D, 'summary.md'), 'w').write('\n'.join(OUT) + '\n')
 print('\n'.join(OUT))

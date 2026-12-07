@@ -212,7 +212,7 @@ static void test_poly1305_edges(void) {
     }
 }
 
-/* Long messages reach the AVX2 Poly1305 path (one-shot update of >= 256 bytes); 15-byte pieces never do (scalar reference).
+/* Long messages reach the SIMD Poly1305 path (AVX2 or NEON) (one-shot update of >= 256 bytes); 15-byte pieces never do (scalar reference).
  * Covers every length 0..2100, 64 KiB, random and all-0xff data (largest limbs), and r at its clamped maximum. */
 static void test_poly1305_simd(void) {
     static uint8_t msg[65536 + 64];
@@ -237,8 +237,8 @@ static void test_poly1305_simd(void) {
             }
         }
     }
-    CHECK(bad == 0, "Poly1305 long one-shot (AVX2 when available) = scalar pieces: %d of %d differ (%s)", bad, n,
-          kci_avx2_available() && KCI_HAVE_AVX2 ? "avx2" : "scalar only");   /* Poly1305 SIMD is AVX2 only */
+    CHECK(bad == 0, "Poly1305 long one-shot (SIMD when available) = scalar pieces: %d of %d differ (%s)", bad, n,
+          kci_simd_available() ? kci_impl() : "scalar only");
 }
 
 static void test_aead_rfc8439(void) {
@@ -355,7 +355,7 @@ static void test_aead_tamper(void) {
 #undef EXPECT_AUTH_FAIL
 }
 
-/* One-shot calls (short messages take the one-call AVX2 path where available) must equal the streaming API (block 0 from the
+/* One-shot calls (short messages take the one-call SIMD path where available) must equal the streaming API (block 0 from the
  * scalar block function) for every length 0..520, with and without AAD, in place; a bad tag must leave pt untouched. */
 static void test_aead_oneshot_matches_streaming(void) {
     static uint8_t m[520], a[520], b[520], out[520];
@@ -382,7 +382,7 @@ static void test_aead_oneshot_matches_streaming(void) {
             for (size_t j = 0; j < sizeof out; j++) bad += out[j] != 0xa5;
         }
     }
-    CHECK(bad == 0, "one-shot AEAD (short AVX2 path when available) = streaming, lengths 0..520: %d failures over %d cases", bad, n);
+    CHECK(bad == 0, "one-shot AEAD (short SIMD path when available) = streaming, lengths 0..520: %d failures over %d cases", bad, n);
     kci_key_wipe(&k);
 }
 
@@ -468,7 +468,7 @@ static void ref_xor(uint8_t *out, const uint8_t *in, size_t len, const kci_key *
     }
 }
 
-/* The AVX2 path (when this CPU has it) must equal the portable block function exactly. */
+/* The SIMD path (AVX2 or NEON, when present) must equal the portable block function exactly. */
 static void test_simd_matches_portable(void) {
     static uint8_t in[8192 + 64], a[8192 + 64], b[8192 + 64];
     uint32_t seed = 0x6b636921u;
@@ -540,7 +540,7 @@ static void test_simd_matches_portable(void) {
                 bad += memcmp(a, ref, lead + len) != 0;
             }
         }
-        CHECK(bad == 0, "stream lengths 1..1100 (AVX2 tail when available) = portable: %d of %d differ", bad, 2 * n);
+        CHECK(bad == 0, "stream lengths 1..1100 (SIMD tail when available) = portable: %d of %d differ", bad, 2 * n);
         kci_key_wipe(&k);
     }
 
@@ -557,13 +557,13 @@ static void test_simd_matches_portable(void) {
         kci_key_wipe(&k);
     }
 
-    /* last 8 counters before the limit go through AVX2 without wrapping */
+    /* last 8 counters before the limit go through SIMD without wrapping */
     kci_key k; kci_stream s;
     kci_key_setup(&k, kat_stream_key);
     kci_stream_init(&s, &k, kat_stream_nonce, 0xfffffff8u);
     CHECK(kci_stream_xor(&s, a, in, 512) == KCI_OK, "last 8 blocks");
     ref_xor(b, in, 512, &k, kat_stream_nonce, 0xfffffff8u);
-    CHECK(memcmp(a, b, 512) == 0, "last 8 blocks via AVX2 == portable");
+    CHECK(memcmp(a, b, 512) == 0, "last 8 blocks via SIMD == portable");
     CHECK(kci_stream_xor(&s, a, in, 1) == KCI_ERR_LIMIT, "nothing left after the last block");
 }
 
