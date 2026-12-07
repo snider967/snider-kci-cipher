@@ -14,6 +14,7 @@ RUNS=${RUNS:-5}; ROUNDS=${ROUNDS:-60}; MS=${MS:-4}; CTN=${CTN:-5000000}
 OUT=bench/perf/results/$TAG; mkdir -p $OUT
 OLD=build-ab-base; rm -rf $OLD; mkdir -p $OLD
 git archive "$BASE" | tar -x -C $OLD
+CCS=$(for cc in $CCS; do command -v $cc >/dev/null 2>&1 && echo $cc; done | tr "\n" " ")
 for cc in $CCS; do
   # new: this tree (AVX2 dispatch, the default build)
   b=build-perf-$cc-new

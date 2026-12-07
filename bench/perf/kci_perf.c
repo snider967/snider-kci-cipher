@@ -22,7 +22,9 @@
 #include <string.h>
 #include <math.h>
 #include <time.h>
+#if defined(__x86_64__) || defined(__i386__)
 #include <x86intrin.h>
+#endif
 #include "kci/kci.h"
 #include "kci_internal.h"
 
@@ -31,7 +33,14 @@
 #endif
 
 /* ------------------------------------------------------------------ timing */
+#if defined(__x86_64__) || defined(__i386__)
 static inline uint64_t tsc(void) { _mm_lfence(); uint64_t t = __rdtsc(); _mm_lfence(); return t; }
+#elif defined(__aarch64__)
+/* AArch64: the generic timer (fixed frequency, often 24 MHz-1 GHz, so coarser than a TSC); isb keeps it in program order */
+static inline uint64_t tsc(void) { uint64_t t; __asm__ volatile("isb\n\tmrs %0, cntvct_el0\n\tisb" : "=r"(t) :: "memory"); return t; }
+#else
+#error "kci_perf: no cycle counter for this architecture"
+#endif
 static double now_ns(void)
 {
     struct timespec ts;
@@ -52,10 +61,16 @@ static double core_ghz(void)
     double t0 = now_ns();
     __asm__ volatile(
         "1:\n\t"
+#if defined(__x86_64__) || defined(__i386__)
         "add $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\t"
         "add $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\t"
         "dec %0\n\tjnz 1b\n\t"
-        : "+r"(n), "+r"(x));
+#else
+        "add %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\t"
+        "add %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\t"
+        "subs %0, %0, #1\n\tb.ne 1b\n\t"
+#endif
+        : "+r"(n), "+r"(x) :: "cc");
     double t1 = now_ns();
     return 20000000.0 * 10.0 / (t1 - t0);
 }

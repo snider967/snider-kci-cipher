@@ -137,8 +137,9 @@ def controls(tag, cc, stream_is_control=True):
         bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
         w(f'- {tag} {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
           + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
-w(f'## Pre-registered criteria ({EXP})')
-w()
+if EXP != 'none':
+    w(f'## Pre-registered criteria ({EXP})')
+    w()
 if EXP == 'E-001':
   for cc in CCS:
       r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', M)]
