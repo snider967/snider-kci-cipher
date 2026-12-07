@@ -5,7 +5,7 @@
 Writes summary.md in that directory. "old" and "new" are separate processes, so old/new is unpaired: ratio of medians
 with a conservative interval (lo_old / hi_new, hi_old / lo_new) from distribution-free 95 % order-statistic CIs.
 KCI vs OpenSSL inside the same process is paired by (run, round): median of per-round ratios with its order-statistic CI.
-The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305), E-002 (Q1-Q7, gcc spills) or E-003 (T1-T7, AVX2 tail path),
+The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305), E-002 (Q1-Q7, gcc spills), E-003 (T1-T7, AVX2 tail path) or E-004 (S1-S7, short messages),
 chosen by the `experiment` line of meta.csv (default E-001). Only the compilers present in the data are analysed.
 """
 import csv, glob, gzip, math, os, re, statistics, sys
@@ -203,6 +203,27 @@ elif EXP == 'E-003':
     controls('T6', cc, stream_is_control=False)
     w(f'- T6 note: corrected after the run; the first analysis also counted the KCI stream (the treatment) as a control and failed on it')
   ct_checks('T7')
+elif EXP == 'E-004':
+  # registered 2026-12-07 before the run, after a pilot cycle count of the 16/64-byte AEAD (vault: Performance-Notes, E-004)
+  def at_least(tag, cc, o, size, lo_min, pred):
+    r = R[(cc,) + o + (size,)]
+    w(f'- {tag} {cc}: {o[1]} {o[2]} {human(size)} speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs lower bound >= {lo_min} '
+      f'(predicted {pred[0]}-{pred[1]}): {verdict(r[1] >= lo_min)} (prediction {"met" if pred[0] <= r[0] <= pred[1] else "missed"})')
+  ST, AE, AD = ('kci', 'KCI-20', 'stream'), ('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-dec')
+  for cc in CCS:
+    at_least('S1', cc, AE, 16, 1.4, (1.6, 2.2))
+    at_least('S1', cc, AE, 64, 1.4, (1.6, 2.2))
+    at_least('S2', cc, AD, 16, 1.3, (1.5, 2.2))
+    at_least('S3', cc, AE, 256, 1.15, (1.3, 1.6))
+    at_least('S4', cc, ST, 16, 1.1, (1.2, 1.35))
+    at_least('S4', cc, ST, 64, 1.1, (1.2, 1.35))
+    at_least('S5', cc, AE, 1024, 1.0, (1.02, 1.10))
+    for o in [ST, AE]:
+      bad = [(s, R[(cc,) + o + (s,)][1]) for s in sizes if s >= 65536 and R[(cc,) + o + (s,)][1] < 0.97]
+      w(f'- S6 {cc}: {o[1]} {o[2]} >= 64 KiB, lower bound >= 0.97 (no regression): ' +
+        (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else 'all') + f': {verdict(not bad)}')
+    controls('S7', cc, stream_is_control=False)
+  ct_checks('S8')
 w()
 open(os.path.join(D, 'summary.md'), 'w').write('\n'.join(OUT) + '\n')
 print('\n'.join(OUT))

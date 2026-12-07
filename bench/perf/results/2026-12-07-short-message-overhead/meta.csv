@@ -1,0 +1,13 @@
+date,2026-12-07T09:26:28-04:00
+kernel,6.8.0-151-generic
+loadavg_start,1.11 0.73 0.89 1/1411 21332
+git_new,ae3cd2dca8514f6caabcc8d1f1af7a41395bf6ec + working tree
+git_old,ae3cd2dca8514f6caabcc8d1f1af7a41395bf6ec
+runs,5
+experiment,E-004
+title,per-message cost of short messages
+rounds,60
+batch_ms,4
+ct_n,5000000
+loadavg_end,1.35 1.38 1.23 1/1415 23121
+date_end,2026-12-07T09:39:38-04:00
