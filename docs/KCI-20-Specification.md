@@ -286,8 +286,12 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
 - **Deck recovery:** where 3-round output is visible, the first three picks (9 deck bits) can be recovered for most keys, after which a
   deck-specific distinguisher applies; so deck secrecy is not a security margin at reduced rounds. At 4 rounds nothing was recovered.
 - **Statistical tests:** the keystream passes a NIST SP 800-22-style battery from 3 rounds up, like ChaCha20.
-- **Not done:** outside review, PNB-style key-recovery attacks on reduced rounds, multi-bit and higher-order differentials, and related-key
-  attacks beyond deck statistics, and whether the deck adds cost to full-round key recovery. Until then, treat KCI-20 as unanalysed.
+- **Key recovery (PNB):** in a probabilistic-neutral-bit attack every inverted round needs its exact pick (a wrong pick removes the bias
+  entirely), so the deck adds 3 bits per round. With the deck known, the cheapest of 8 sampled decks costs as much as ChaCha20 at 6 rounds
+  (about 2¹⁴² operations) and most cost far more (up to 2²⁰¹); with the deck unknown every sampled key costs at least 2¹⁶⁰. Nothing was
+  measurable at 7 rounds for either cipher. These estimates come from a post-hoc optimisation of the PNB set (evaluation report, section 5.2).
+- **Not done:** outside review, multi-bit, linear and higher-order attacks, optimised multi-differential PNB attacks, and related-key
+  attacks beyond deck statistics. Until then, treat KCI-20 as unanalysed.
 
 ## 13. Version history
 

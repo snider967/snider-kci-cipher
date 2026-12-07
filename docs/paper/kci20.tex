@@ -1,0 +1,583 @@
+% KCI-20 white paper. Build: cd docs/paper && latexmk -pdf kci20.tex   (data: python3 -I tools/paper/make_figs.py)
+% Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usetikzlibrary{pgfplots.groupplots}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\pgfplotsset{compat=1.18}
+
+\definecolor{ckci}{HTML}{2A6FDB}
+\definecolor{ccha}{HTML}{D9622B}
+\definecolor{caes}{HTML}{6B6B6B}
+\definecolor{caessw}{HTML}{8E44AD}
+\pgfplotsset{every axis/.append style={font=\footnotesize, grid=major, grid style={gray!20}, tick align=outside,
+  legend style={draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\scriptsize}, legend cell align=left}}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true, frame=none, xleftmargin=1em}
+
+\newcommand{\rotl}{\lll}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\KCI}{KCI-20}
+
+\begin{document}
+\title{\KCI: A Stream Cipher Whose Key Chooses Its Round Functions}
+\subtitle{Design, and a Pre-registered Self-evaluation against ChaCha20}
+\titlerunning{\KCI: A Stream Cipher Whose Key Chooses Its Round Functions}
+\author{snider967}
+\authorrunning{snider967}
+\institute{Independent. Code and data: \url{https://github.com/snider967/snider-kci-cipher}}
+\maketitle
+
+\begin{abstract}
+\KCI{} is a 256-bit-key ARX stream cipher on a $4\times4$ matrix of 32-bit words. Its distinguishing feature is that the
+key, through a one-block key setup, deals a secret \emph{deck}: one of eight round variants (``loops''), each with its own
+rotation amounts and round constant, for each of the 20 rounds. Every key therefore runs one of $2^{60}$ round functions,
+while every round executes the same instructions, so the cipher stays constant-time and SIMD-friendly. We specify the
+cipher and its AEAD mode, explain how the rotation table was chosen so that every 3-round deck start matches ChaCha20's
+SAT-proven minimum trail weights, and evaluate it against ChaCha20 run through the same code. Every experiment was
+pre-registered with written predictions; we report all of them, including the misses.
+
+Measured with fixed seeds: decks are uniform and a one-bit key change re-deals 17.5 of 20 picks; a reduced-round
+distinguisher tuned to one deck does not carry over to other keys, unlike ChaCha20's; but wherever 3-round output is
+visible the first three picks can be recovered, so that advantage is worth about 9 bits there. Our main new result
+concerns probabilistic-neutral-bit (PNB) key recovery: a wrong pick in any inverted round destroys the backward bias,
+so an attacker pays 3 bits per round of the deck it needs. With the deck known, the weakest of eight sampled decks is
+as costly as ChaCha20 at 6 rounds ($2^{142}$) and most cost far more (up to $2^{201}$); with the deck unknown, every
+sampled key costs at least $2^{160}$. We also report how a pre-registered but crude estimate first suggested the
+opposite, and how an optimised re-analysis, labelled post hoc, overturned it.
+In speed, \KCI-Poly1305 is within 0.96--1.10$\times$ of OpenSSL's ChaCha20-Poly1305 on x86-64 and $8\times$ faster
+than AES-256-GCM without AES instructions. \KCI{} has had no outside review and should not protect real data.
+\keywords{stream cipher \and ARX \and key-dependent round function \and ChaCha \and probabilistic neutral bits \and pre-registration}
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+
+Fixed-schedule ARX ciphers such as Salsa20 and ChaCha20~\cite{salsa,chacha} run the same round function for every key.
+That uniformity is a strength for analysis and implementation, and it is also what lets an attacker search for a
+reduced-round distinguisher once, offline, and reuse it on every key. Key-dependent components, as in Blowfish's
+key-dependent S-boxes~\cite{blowfish} or Twofish's~\cite{twofish}, remove that reuse but have historically complicated
+analysis and occasionally hidden weak keys~\cite{vaudenay}.
+
+\KCI{} explores a narrow form of key dependence that keeps ARX's implementation virtues: the key chooses, per round,
+which of eight fixed rotation sets and round constants is used. The choice changes data loaded into the round, never the
+instruction stream. The name and the eight variants come from a 2023 hobby cipher modelled on the \emph{Magic: The
+Gathering} card \emph{Krark-Clan Ironworks} and its artifact ``loops''; each loop's round constant encodes that loop's
+card counts.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A complete specification of \KCI{} v0.5, its key setup, raw and AEAD modes and file format (\cref{sec:spec}), with a
+  portable C11 reference, AVX2 and NEON paths, and an independent Python model that reproduces every test vector.
+\item A rotation-table search criterion that makes every one of the $8^3=512$ possible 3-round deck starts no weaker than
+  ChaCha20 in single-bit differential bias and SAT-proven minimum trail weight (\cref{sec:rationale}).
+\item An evaluation against ChaCha20 run through the \emph{same} kernel, covering key-schedule statistics, diffusion,
+  distinguisher portability, deck recovery, PNB key recovery, statistical tests, speed and constant-time behaviour
+  (\cref{sec:method,sec:deck,sec:diffusion,sec:port,sec:deckrec,sec:pnb,sec:other,sec:speed}).
+\item A pre-registration discipline for cipher self-evaluation: predictions and interpretations were written before each
+  run, post-hoc analyses are labelled, and \cref{app:ledger} scores every prediction.
+\end{enumerate}
+
+\paragraph{What this paper does not claim.} Self-evaluation can find weaknesses but cannot establish security. We show
+where \KCI{} is level with ChaCha20, where it is ahead, and where it is behind. The comparisons are reduced-round margins:
+at 20 rounds both ciphers are far beyond every known attack.
+
+%======================================================================
+\section{Specification}\label{sec:spec}
+
+\subsection{Parameters and state}
+Key 256 bits; nonce 96 bits; 32-bit block counter; 64-byte blocks; 20 rounds. All words are little-endian. The state
+$S[0..15]$ is a $4\times 4$ matrix: row 0 holds four domain constants, rows 1--2 the eight key words, row 3 the counter
+($S_{12}$) and the nonce ($S_{13..15}$). Each use of the block function has its own constants (ASCII, four words):
+\texttt{"KCI 256-bit loop"} (AEAD), \texttt{"KCI 256-bit raw!"} (raw stream) and \texttt{"KCI shuffle deck"} (key setup).
+
+\subsection{The activation and the eight loops}
+The quarter round, called an \emph{activation}, uses the loop's rotation set $\rho=(\rho_1,\rho_2,\rho_3,\rho_4)$:
+\begin{align*}
+a &\mathrel{+}= b;\quad d \mathrel{\oplus}= a;\quad d \mathrel{\rotl}= \rho_1 \qquad (\rho_1=8)\\
+c &\mathrel{+}= d;\quad b \mathrel{\oplus}= c;\quad b \mathrel{\rotl}= \rho_2\\
+a &\mathrel{+}= b;\quad d \mathrel{\oplus}= a;\quad d \mathrel{\rotl}= \rho_3 \qquad (\rho_3=16)\\
+c &\mathrel{+}= d;\quad b \mathrel{\oplus}= c;\quad b \mathrel{\rotl}= \rho_4
+\end{align*}
+The normative rotation table and loop constants are in \cref{tab:loops}. Rules every loop meets: $\rho_1=8$, $\rho_3=16$;
+$\rho_2,\rho_4$ are not multiples of 8, differ from each other, and at least one is odd.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{The eight loops: rotation sets and packed loop vectors (normative).}\label{tab:loops}
+\begin{tabular}{@{}clccccc@{}}
+\toprule
+$s$ & Pieces (2023 combo) & $\rho_1$ & $\rho_2$ & $\rho_3$ & $\rho_4$ & $\mathit{packed}[s]$\\
+\midrule
+0 & KCI, Trawler, Myr$\times$2, Mox Opal & 8 & 13 & 16 & 14 & \texttt{02253250}\\
+1 & KCI, Trawler, Spine, Mind Stone, Chromatic Star, Mox & 8 & 11 & 16 & 25 & \texttt{046a0aa1}\\
+2 & KCI, Trawler, Myr, Chromatic Star$\times$2, Mox & 8 & 5 & 16 & 10 & \texttt{04593691}\\
+3 & KCI, Trawler, Myr, Chromatic Star, Mox & 8 & 13 & 16 & 2 & \texttt{03580771}\\
+4 & KCI, Trawler$\times$2, Myr, Mox & 8 & 10 & 16 & 1 & \texttt{044a55a0}\\
+5 & KCI, Trawler$\times$2, Spine, Ichor Wellspring, Mox$\times$2 & 8 & 3 & 16 & 30 & \texttt{058d49d2}\\
+6 & KCI, Trawler, Myr, Chromatic Sphere$\times$2, Mox & 8 & 4 & 16 & 25 & \texttt{04493690}\\
+7 & KCI, Trawler, Myr, Pyrite Spellbomb, Mox & 8 & 12 & 16 & 1 & \texttt{04490770}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rounds and output}
+Round $r\in\{0,\dots,19\}$ plays loop $s=s_r$ of the key's deck:
+\begin{gather*}
+S[r \bmod 4] \mathrel{\oplus}= \mathit{RC}(r,s),\\
+\mathit{RC}(r,s) = \mathit{packed}[s] + (r+1)\cdot\texttt{0x9E3779B9} \bmod 2^{32},
+\end{gather*}
+followed by four activations, all using $\rho[s]$, on the columns when $r$ is even and on the diagonals when $r$ is odd:
+\begin{gather*}
+\text{columns: }(0,4,8,12),\ (1,5,9,13),\ (2,6,10,14),\ (3,7,11,15);\\
+\text{diagonals: }(0,5,10,15),\ (1,6,11,12),\ (2,7,8,13),\ (3,4,9,14).
+\end{gather*} The output is the feed-forward
+$\mathrm{block} = P(S_\mathrm{in}) \boxplus S_\mathrm{in}$, where $P$ is the 20 rounds under the deck.
+
+\subsection{Key setup: dealing the deck}
+Once per key: run the block function with the key-setup constants, counter 0, nonce 0 and the fixed public schedule
+$s_r = r \bmod 8$; from the output words $W_0,W_1$ deal $s_r = (W_{\lfloor r/10\rfloor} \gg 3(r \bmod 10)) \mathbin{\&} 7$.
+The deck is expanded into a per-key round table (rotations read with a constant-time select over all eight rows, and the
+round constants), and $W$ and the deck are wiped. Key setup costs one block.
+
+\subsection{Modes}
+\emph{Raw stream mode} XORs $\mathrm{block}_\mathrm{raw}(K,1,N)\,\|\,\mathrm{block}_\mathrm{raw}(K,2,N)\,\|\cdots$ with
+the plaintext. \emph{AEAD mode} is the RFC 8439 composition~\cite{rfc8439} with \KCI{} in place of ChaCha20: the first 32
+bytes of block 0 key Poly1305, the message is encrypted from counter 1, and the tag covers
+$\mathit{AAD}\,\|\,\mathrm{pad}\,\|\,C\,\|\,\mathrm{pad}\,\|\,\mathrm{len}$. A PBKDF2-HMAC-SHA256~\cite{rfc8018} password
+front end and a file format with the header as AAD complete the design. Test vectors are in \cref{app:vectors}.
+
+%======================================================================
+\section{Design Rationale}\label{sec:rationale}
+
+\paragraph{The loop choice changes data, never code.} The deck selects shift counts, byte-shuffle indexes and a round
+constant from the key context. There is no secret branch, memory index or loop bound. Rotation by a secret amount is
+constant-time on the targets in scope (x86 \texttt{rol}/\texttt{vpsllvd}, ARM \texttt{ROR}, NEON \texttt{ushl});
+8- and 16-bit microcontrollers without a barrel shifter are out of scope.
+
+\paragraph{One deck per key, not per block.} All blocks under one key share the schedule, so an 8-lane AVX2 kernel
+processes eight blocks with one set of rotation counts. A per-block deck would defeat SIMD and is not needed: the
+attacker's per-key reuse, not per-block reuse, is what key dependence targets.
+
+\paragraph{Byte rotations on $d$.} Fixing $\rho_1=8$ and $\rho_3=16$ makes the $d$ rotations single byte shuffles
+(\texttt{vpshufb}, \texttt{tbl}); only the two $b$ rotations are key-chosen, as per-lane variable shifts.
+
+\paragraph{Choosing $\rho_2,\rho_4$.} A deterministic search over rotation sets accepted a table only if \emph{all}
+512 three-round deck starts are no weaker than ChaCha20 at 3 rounds, in two senses: the best single-bit differential bias
+(counter/nonce input bit to any output bit) and the minimum differential and linear trail weights proven by a SAT model
+(12 and 6 respectively, ChaCha20's values). Four-round and nonce-only two-round bounds were checked to be level with
+ChaCha20 in time-limited runs. This criterion is \emph{forward} and \emph{3-round}. It bounds the strongest per-deck
+3-round bias near ChaCha20's, and \cref{sec:pnb} finds that the cheapest decks to attack by PNB are exactly those with
+the strongest such bias, landing at about ChaCha20's cost.
+
+%======================================================================
+\section{Evaluation Method}\label{sec:method}
+
+\paragraph{Same kernel baseline.} ChaCha20 is run through the same C core with its own rotations $(16,12,8,7)$, no round
+constants and its own constants; the test suite checks this reproduces RFC 8439 and OpenSSL output. Every comparison
+therefore differs only in the schedule.
+
+\paragraph{Pre-registration.} Before each experiment we wrote down the attack model, the tool's method, numeric
+predictions and how each outcome would be interpreted, then wrote the code, then ran it. Analyses added after seeing
+results are labelled post hoc. Where a method changed mid-experiment the change and what had been seen are recorded
+(\cref{sec:pnb-sweep}). This borrows from the pre-registration practice of empirical science~\cite{nosek}; for cipher
+self-evaluation its value is that it makes ``we looked until we found the result we wanted'' visible.
+
+\paragraph{Statistics.} A bias is $\eps = 2\Pr[\text{event}]-1$. With $N$ samples we call $|\eps|>6/\sqrt N$ measurable
+(about $6\sigma$), a deliberately strict threshold given the many pairs tested. All seeds are fixed; analysis numbers
+reproduce exactly on the same build. Analysis ran on an Intel i7-8700T (12 threads), gcc 13.3.
+
+%======================================================================
+\section{The Deck}\label{sec:deck}
+
+Among $10^6$ random keys all decks were distinct, and the eight loops are used evenly at every round position
+($\chi^2=149.97$, 140 df, $p=0.27$). Flipping one key bit changes the loop of 17.499 of the 20 rounds on average
+(sd 1.477, 512\,000 flips); independent decks would give $20\cdot 7/8 = 17.5$, and the distribution matches the binomial
+(\cref{fig:avalanche}). Nearby keys therefore get unrelated round functions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\linewidth, height=4.2cm, ybar, bar width=6pt, xlabel={rounds whose loop changes (of 20)},
+  ylabel={share of flips}, xtick={8,...,20}, ymin=0, enlarge x limits=0.04, legend pos=north west, legend style={at={(0.03,0.96)}}]
+\addplot[fill=ckci, draw=none] table[x=k, y=measured] {data/avalanche.dat};
+\addplot[sharp plot, mark=*, mark size=1.2pt, ccha, thick] table[x=k, y=binomial] {data/avalanche.dat};
+\legend{measured, {binomial$(20, 7/8)$}}
+\end{axis}
+\end{tikzpicture}
+\caption{Rounds whose loop changes when one key bit is flipped, against independent decks.}\label{fig:avalanche}
+\end{figure}
+
+%======================================================================
+\section{Diffusion}\label{sec:diffusion}
+
+One input bit is flipped and every one of the 512 output bits is tested after $r$ rounds (no feed-forward), with a fresh
+random key per sample ($2^{20}$ samples, 16 input bits). \Cref{fig:diffusion} shows the worst bias. For counter/nonce
+flips, averaged over random keys, \KCI{} has no measurable bias from round 3 while ChaCha20 still has 739 biased pairs.
+That is the schedule averaging biases away across decks, \emph{not} randomness of a single key: with the deck fixed,
+3 rounds are biased (\cref{sec:port}). For key-bit flips the difference is structural: the flip also re-deals the deck,
+44\% of output bits flip after one round (ChaCha20: 5\%), and \KCI{} is clean from round 3, ChaCha20 from round 4.
+From round 4 both are clean.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.4cm}, width=0.5\linewidth, height=4.3cm,
+  ymode=log, ymin=8e-4, ymax=1.5, xmin=0.7, xmax=6.3, xtick={1,...,6}, xlabel={rounds}]
+\nextgroupplot[title={counter/nonce bit flipped}, ylabel={max $|\eps|$}, legend pos=south west]
+\addplot[ckci, thick, mark=*, mark size=1.3pt] table[x=r, y=kci] {data/diffusion-input.dat};
+\addplot[ccha, thick, mark=square*, mark size=1.3pt] table[x=r, y=chacha] {data/diffusion-input.dat};
+\addplot[gray, dashed, domain=0.7:6.3] {0.00586};
+\legend{\KCI, ChaCha20, noise limit}
+\nextgroupplot[title={key bit flipped}]
+\addplot[ckci, thick, mark=*, mark size=1.3pt] table[x=r, y=kci] {data/diffusion-key.dat};
+\addplot[ccha, thick, mark=square*, mark size=1.3pt] table[x=r, y=chacha] {data/diffusion-key.dat};
+\addplot[gray, dashed, domain=0.7:6.3] {0.00586};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Worst output-bit bias after $r$ rounds, random key per sample (values below $10^{-3}$ drawn at $10^{-3}$).}\label{fig:diffusion}
+\end{figure}
+
+%======================================================================
+\section{Do Distinguishers Carry Over Between Keys?}\label{sec:port}
+
+Reduced-round attacks on ChaCha start from a biased (input bit, output bit) pair found offline. We searched all
+$128\times512$ pairs at 3 rounds with $2^{22}$ samples per input bit, for ChaCha20 and for 32 random decks, then
+re-measured each best pair on fresh keys (\cref{tab:port}). ChaCha20's best pair ($|\eps|=0.198$) works on every key.
+A \KCI{} deck's best pair is weaker (mean 0.054, worst deck 0.131) and falls to the noise floor on fresh keys
+(mean 0.0005). Over random keys no pair is biased at all. At 4 rounds nothing is measurable for either cipher.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Best 3-round single-bit distinguisher, found on one schedule, re-measured on fresh keys (noise limit 0.0029).}\label{tab:port}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Measurement & $|\eps|$\\
+\midrule
+ChaCha20: best pair (8\,408 biased pairs in all) & 0.1977\\
+ChaCha20: same pair, fresh keys & 0.1975\\
+\KCI: best pair of one deck, mean / worst of 32 decks & 0.0540 / 0.1314\\
+\KCI: that pair on fresh keys, mean / max & 0.0005 / 0.0013\\
+\KCI: best pair with a random key per sample (0 biased pairs) & 0.0026\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Can the Deck Be Recovered?}\label{sec:deckrec}
+
+The non-transfer of \cref{sec:port} matters only while the deck is secret, so we attacked the deck directly
+(experiments E-009, E-010). The attacker chooses counters and nonces under one unknown key and sees the $R$-round output
+with feed-forward, using the 256 output bits it can un-mask (words 0--3 and 12--15, whose inputs are public). At $R$
+rounds only the first $R$ picks matter. Offline, without the key, it builds a template profile (bias of each of the
+$128\times256$ input/output bit pairs) for every candidate value of some picks, the others random; online it measures the
+target's profile and ranks candidates by squared distance (E-009 pre-registered a dot product, which performed worse;
+E-010 switched, before its runs).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Deck recovery by template matching (squared distance). Pairs are per input bit; online data is $128\times$ that under one key.}\label{tab:deckrec}
+\begin{tabular}{@{}cllccc@{}}
+\toprule
+$R$ & Picks attacked & Online / offline pairs & Right & Chance & Mean rank\\
+\midrule
+2 & both (64 cand.) & $2^{10}$ / $2^{12}$ & 50/50 & 1.6\% & 1.00\\
+3 & all 3 (512 cand.) & $2^{12}$ / $2^{16}$ & 40/50 & 0.2\% & 1.22\\
+3 & all 3 (512 cand.) & $2^{16}$ / $2^{16}$ & 47/50 & 0.2\% & 1.06\\
+3 & first only & $2^{14}$ / $2^{18}$ & 18/50 & 12.5\% & 3.36\\
+3 & last only & $2^{14}$ / $2^{18}$ & 18/50 & 12.5\% & 3.58\\
+4 & first only & $2^{20}$ / $2^{20}$ & 6/32 & 12.5\% & 4.69\\
+4 & last only & $2^{21}$ / $2^{22}$ & 6/32 & 12.5\% & 4.06\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:deckrec} summarises. At 2 rounds the prefix is recovered outright. At 3 rounds the nine-bit prefix is
+recovered for 94\% of keys from $2^{23}$ chosen-nonce pairs after a key-independent table of 512 profiles (about $2^{33}$
+three-round evaluations); single picks leak only weakly. At 4 rounds nothing is recovered from either end with up to
+$2^{28}$ pairs. So within the distinguishable region deck secrecy costs an attacker about 9 bits, not a security margin,
+and deck recovery stops exactly where single-bit distinguishing stops. Seven of the ten registered deck-recovery
+predictions missed, in both directions (\cref{app:ledger}).
+
+%======================================================================
+\section{Does the Deck Add Cost to Key Recovery?}\label{sec:pnb}
+
+The best published attacks on reduced-round ChaCha use \emph{probabilistic neutral bits} (PNBs)~\cite{latin}: a forward
+differential over $r$ rounds (input difference in a nonce bit, output bit $q$ of the round-$r$ state, bias $\eps_d$);
+then, for each guess of the $m$ ``significant'' key bits, the $n=256-m$ PNBs are set to arbitrary values, the last $R-r$
+rounds are inverted from the output, and the bias $\eps=\eps_a\eps_d$ of bit $q$ is tested. With
+\[
+N \approx \left(\frac{\sqrt{\alpha\ln 4} + 3\sqrt{1-\eps^2}}{\eps}\right)^{2},\qquad
+T \approx 2^{m}N + 2^{256-\alpha},
+\]
+the time is minimised over $\alpha$. For \KCI{} the inversion needs the exact loop of every inverted round, and the deck
+comes from a separate key-setup block, so guessed key bits do not reveal it. Whether that adds cost depends on one
+measurable question: \emph{does a wrong pick destroy the backward bias?}
+
+\paragraph{Method (E-011, pre-registered).} Our tool implements the forward and inverse rounds, checked against the
+library and by $\mathrm{inv}\circ\mathrm{fwd}=\mathrm{id}$. For each instance (ChaCha20; \KCI{} with a known deck, eight
+random decks; \KCI{} with a fresh random deck per sample) it searches the best (ID, OD) at $r$ rounds over $2^{18}$
+samples, estimates the neutrality $\gamma_i$ of each key bit from 4096 samples, measures $\eps$ with the PNBs randomised,
+and, for \KCI, measures $\eps$ with the \emph{correct key} but a \emph{wrong pick} at each inverted round in turn and at
+all of them.
+
+\paragraph{A wrong pick kills the bias.} In every configuration ($R=5,6$; $r=2,3$), for every deck and every inverted
+round, a single wrong pick with the correct key gave $|\eps|\le0.0021$ against a noise limit of 0.0059, where the correct
+pick gives up to 0.99. So an attacker must guess the picks of every round it inverts: 3 bits per round. It must also guess
+the forward picks, because its differential is deck-specific, unless it uses a bias common to all decks; at $r=2$ one
+exists ($\eps_d=0.987$ over random decks), at $r=3$ none was found.
+
+\subsection{Optimised comparison (E-012, post hoc)}\label{sec:pnb-sweep}
+E-011 fixed the PNB threshold at $\gamma\ge0.5$, as pre-registered. That turned out to be a poor choice: the final
+brute force over the PNBs costs $2^n$, so any estimate is at least $2^n$, and with $\gamma\ge0.5$ both ciphers have
+$n\approx 90$--235. Read naively, those floored estimates put known-deck \KCI{} \emph{below} ChaCha20, and we first reported
+that as a weakness of \KCI's core. To compare fairly we swept the size $n$ of the PNB set (the $n$ most neutral bits; the
+rest guessed), took the cheapest, and re-measured its $\eps$ with a fresh seed to avoid selecting on noise. A first version
+swept only the threshold; seeing that it could not go below ChaCha20's 156 perfectly neutral bits, we switched to the size
+sweep before any \KCI{} result and recorded the change. The time cannot go below about $2^{128}$, since
+$T\ge\max(2^m,2^n)$ with $m+n=256$.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{PNB key recovery, $\log_2$ time of the cheapest PNB set (confirmed with a fresh seed). ``n/m'': no measurable bias
+at that data size. ``Deck unknown'' adds the $3R$ pick bits a per-deck attack must guess (weakest deck / mean of the $\log_2$ values);
+``universal'' uses a bias common to all decks and adds only the $3(R-r)$ inverted picks. Eight decks per row ($R=7$: four).}\label{tab:pnb}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+& & & \multicolumn{2}{c}{\KCI, deck known} & \KCI, deck unknown & \KCI\\
+\cmidrule(lr){4-5}
+$R$ & $r$ & ChaCha20 & range & measurable & weakest / mean & universal\\
+\midrule
+\csname @@input\endcsname data/pnb-table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth, height=5.2cm, xlabel={PNB-set size $n$}, ylabel={$\log_2$ time}, xmin=60, xmax=228,
+  ymin=125, ymax=235, legend style={at={(0.5,1.02)}, anchor=south}, legend columns=2]
+\addplot[ccha, very thick, mark=square*, mark size=1.4pt] table[x=pnbs, y=log2time] {data/sweep-r6-f3-chacha.dat};
+\foreach \d in {0,...,7} {\addplot[ckci, thin, mark=*, mark size=0.9pt, opacity=0.75] table[x=pnbs, y=log2time] {data/sweep-r6-f3-kci_deck\d.dat};}
+\addplot[gray, dashed, domain=60:228] {max(x, 256-x)};
+\legend{ChaCha20, \KCI{} decks (deck known)}
+\end{axis}
+\end{tikzpicture}
+\caption{6-round PNB attack ($r=3$): estimated time against the number of PNBs, ChaCha20 and eight known \KCI{} decks.
+Points are drawn only where the bias is measurable at $2^{24}$ samples. Dashed: the floor $\max(2^n, 2^{256-n})$.}\label{fig:pnb}
+\end{figure}
+
+\Cref{tab:pnb,fig:pnb} give the results. Our ChaCha20 6-round estimate, $2^{141.5}$, is close to the $2^{139}$ published
+by Aumasson et al.~\cite{latin}, which calibrates the tool. With the deck known, \KCI{} is never cheaper than ChaCha20: at 5
+rounds both sit near the $2^{128}$ floor; at 6 rounds the eight decks cost $2^{141.9}$ to $2^{200.7}$, the weakest level with
+ChaCha20, most far above. The earlier ``weaker core'' reading was an artefact of the fixed threshold, and we withdraw it.
+Adding the deck guess, every sampled key costs at least $2^{159.9}$ at 6 rounds against ChaCha20's $2^{141.5}$.
+
+What makes a deck cheap? In this small sample (post hoc, eight decks) the 6-round cost tracks the strength of the deck's
+3-round forward bias: the two cheapest decks have the strongest $\eps_d$ (0.083, 0.097), the two dearest among the weakest
+(0.039, 0.058). The rotation search bounded every 3-round start's bias at about ChaCha20's, which is consistent with the
+weakest decks landing at about ChaCha20's cost. For those keys the deck guess is the whole margin. At 5 rounds with
+$r=2$ the deck-independent forward bias makes a no-deck attack possible ($2^{167.4}$, plus 9 bits for the inverted picks),
+but it is far costlier than ChaCha20's best 5-round attack ($2^{136.1}$).
+At 7 rounds ($r=3$, $2^{26}$ samples) no instance gave a measurable bias, neither ChaCha20 nor four \KCI{} decks nor
+the deck-independent instance, as we predicted (E12-4). This bounds nothing: it says only that our tool, at this sample
+size, cannot reach 7 rounds of either cipher. Published 7-round ChaCha attacks~\cite{maitra,coutinho} use stronger
+differentials than our single-bit ones.
+
+
+%======================================================================
+\section{Statistical Tests and Trail Bounds}\label{sec:other}
+
+A battery in the style of NIST SP 800-22~\cite{nist80022} (ten tests) on 1000 keystreams of $2^{20}$ bits per generator:
+\KCI{} and ChaCha20 both fail at 1--2 rounds and pass from 3; full \KCI, ChaCha20 and AES-128-CTR pass; a 64-bit LCG
+control fails nine of ten. These tests are a sanity check: 3 rounds pass although 3 rounds are not random for a fixed key.
+SAT models bound every 3-round deck start at minimum differential weight 12 and linear weight 6, ChaCha20's values, by
+construction of the table (\cref{sec:rationale}). In $2\,237\,143$ forgery attempts against the AEAD mode (every single-bit flip of
+ciphertext, tag, AAD and nonce, truncation and extension, and a key one bit away, over 2000 random messages) none was accepted.
+
+%======================================================================
+\section{Performance}\label{sec:speed}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth, height=5.2cm, xmode=log, ymode=log, log basis x=2,
+  xtick={16,256,4096,65536,1048576,16777216}, xticklabels={16\,B,256\,B,4\,KiB,64\,KiB,1\,MiB,16\,MiB},
+  ytick={1,2,5,10,20,50,100}, yticklabels={1,2,5,10,20,50,100}, xlabel={message size}, ylabel={cycles per byte},
+  legend pos=north east]
+\addplot[ckci, thick, mark=*, mark size=1.2pt] table[x=size, y=kci] {data/speed.dat};
+\addplot[ccha, thick, mark=square*, mark size=1.2pt] table[x=size, y=chacha] {data/speed.dat};
+\addplot[caes, thick, mark=triangle*, mark size=1.4pt] table[x=size, y=aesni] {data/speed.dat};
+\addplot[caessw, thick, dashed, mark=diamond*, mark size=1.4pt] table[x=size, y=aessw] {data/speed.dat};
+\legend{\KCI-Poly1305, ChaCha20-Poly1305 (OpenSSL), AES-256-GCM with AES-NI, AES-256-GCM without AES-NI}
+\end{axis}
+\end{tikzpicture}
+\caption{AEAD encryption cost on x86-64 (i7-8700T, AVX2), median cycles per byte. Lower is faster.}\label{fig:speed}
+\end{figure}
+
+\KCI-Poly1305 is portable C with AVX2 and NEON intrinsics (8 blocks per call, a 4-block vector Poly1305 after
+Goll and Gueron~\cite{goll}). On x86-64 (\cref{fig:speed}) it takes 0.96$\times$ the time of OpenSSL's hand-scheduled
+ChaCha20-Poly1305 at 16 bytes and 1.10$\times$ at 1\,MiB; AES-256-GCM with AES-NI is far ahead for bulk, but without AES
+hardware \KCI-Poly1305 is $8.1\times$ faster at 1\,MiB and faster at every size. On a cloud ARM64 core (gcc) the ratio
+to OpenSSL's ChaCha20-Poly1305 is 0.83$\times$ at 16 bytes and 1.47$\times$ at 1\,MiB. The cost of key-chosen rotations
+is the variable shifts on $b$.
+
+dudect-style tests~\cite{dudect} (Welch $t$, $10^6$ measurements; fixed key and input against random keys and inputs, so the
+random class spans many decks) gave
+$\max|t| = 0.98$--$1.51$ for AEAD on 64\,B, 1\,KiB and 1500\,B messages, against a leak threshold of 4.5; a deliberately
+leaky \texttt{memcmp} control gave $|t|=8092$.
+
+%======================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the deck buys.} Key-chosen rounds were meant to stop an attacker from finding one reduced-round
+distinguisher and reusing it on every key. The measurements support that, with limits. A deck-tuned distinguisher does
+not transfer (\cref{sec:port}), and PNB key recovery must guess every pick it inverts and, unless it can use a
+deck-independent bias, every pick it runs forward too. At 6 rounds that puts every sampled \KCI{} key at least 18 bits
+above ChaCha20 in our tool, and most keys much further. The limits: the first picks leak where 3-round output is
+visible (\cref{sec:deckrec}), and at $r=2$ a deck-independent bias exists, so the cost added is a few bits per round
+rather than the 60 bits of the whole deck.
+
+\paragraph{Known-deck strength.} With the deck known, \KCI's core was never cheaper than ChaCha20's in any
+configuration we could measure, and across decks its cost spread widely, from ChaCha20's level to about $2^{59}$ above
+it at 6 rounds. The spread follows the deck's 3-round forward bias, which the rotation search capped at about
+ChaCha20's (\cref{sec:rationale}). That is a design lesson rather than a defect: bounding every short deck start against
+the reference cipher sets the floor for the weakest keys, and the deck guess then supplies the margin.
+
+\paragraph{Pre-registration.} Writing predictions before each run changed what we report. Seven of ten deck-recovery
+predictions missed, as did the E-011 timing prediction and three of five E-012 predictions. Our own first reading of
+E-011, that \KCI's core is weaker, came from a fixed-threshold artefact; the ledger (\cref{app:ledger}) records both that
+reading and its correction, and marks the corrected comparison as post hoc. We think this practice, common in empirical
+science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer also chooses the tests.
+
+%======================================================================
+\section{Limitations and Future Work}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{No outside review.} All analysis here is by the designers. Ciphers that passed tests like these have later
+  been broken.
+\item \textbf{First-order, single-bit methods.} Multi-bit differentials, linear approximations of the kind used against
+  ChaCha by Coutinho and Souza Neto~\cite{coutinho}, chosen-IV refinements~\cite{maitra} and related-key attacks beyond
+  deck statistics were not attempted. Our PNB tool uses one (ID, OD) pair per instance and 4096 samples per neutrality
+  estimate; published attacks optimise both much further.
+\item \textbf{Key-dependent structure.} Weak decks may exist that random sampling misses. The worst 3-round start of all 512
+  was bounded by the table search, but no such exhaustive bound exists for the backward direction.
+\item \textbf{Platforms.} Speed was measured on one x86-64 CPU and one cloud ARM64 core.
+\end{itemize}
+
+%======================================================================
+\section{Conclusion}
+
+\KCI{} shows that a stream cipher's key can choose its round functions without giving up constant-time, SIMD-friendly
+implementation: it runs at about ChaCha20-Poly1305's speed on x86-64, within 1.5$\times$ on ARM64, and well ahead of
+AES-GCM on CPUs without AES instructions. Against the reduced-round attacks we could run, it is at least as costly as
+ChaCha20 and, once the attacker must guess the deck, costlier. These are reduced-round comparisons by the designers, using
+first-order tools; they are not a security claim for the full cipher. We publish the code, raw data and every prediction
+so that others can check, extend or break the analysis.
+
+\paragraph{Acknowledgements.} The analysis tools, measurements and much of this text were developed with the help of
+Claude (Anthropic), an AI assistant, under the author's direction; the design decisions are the author's.
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\appendix
+
+%======================================================================
+\section{Test Vectors}\label{app:vectors}
+Key \texttt{000102\dots1f}, nonce \texttt{000000090000004a00000000}:
+\begin{lstlisting}
+deck              5 6 4 3 0 5 2 1 7 5 6 7 5 4 2 7 5 7 7 0
+block, counter 1  b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c
+(AEAD domain)     4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e
+\end{lstlisting}
+Raw stream mode, same key and nonce, first 64 bytes of keystream:
+\begin{lstlisting}
+9752f724cc0dbcda8e1083edec32153fc7c38a54bf98ccffb7d73cc0f13a91b3
+189a7f75b71b121d0f2668796774c6bcf2d3e3c74a7d13ff82d388369e8be054
+\end{lstlisting}
+AEAD, same key, nonce \texttt{a0a1\dots ab}, AAD \texttt{"KCI-20 v0.5"},
+plaintext
+\texttt{"Krark-Clan Ironworks: the key chooses the loops."}:
+\begin{lstlisting}
+ciphertext  9ee4ff8a2b2f4a30f4b6e010b72c12a0f721f75e35aef807978a192e55eae54f
+            a2ea738a038be48cfb5b93b832501c6e
+tag         5f9aa2068e1fde3178524ff424cf2fee
+\end{lstlisting}
+
+%======================================================================
+\section{Prediction Ledger}\label{app:ledger}
+
+Every prediction, as written before its run, and its outcome. ``Missed'' includes misses in the cipher's favour.
+Amendments made before a run are listed; the E-012 amendment was made after seeing one result and is marked.
+
+{\footnotesize\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\begin{longtable}{@{}p{1.0cm}p{6.3cm}p{3.6cm}@{}}
+\toprule
+\# & Prediction & Outcome\\
+\midrule\endhead
+\multicolumn{3}{@{}l}{\emph{E-008: evaluation against ChaCha20}}\\
+E8-1 & no repeated deck; loops balanced; $17.5\pm0.05$ picks change per key-bit flip & met (17.499)\\
+E8-2 & both ciphers biased at $r=1$--3, clean at $r=4$ (attacker bits) & missed, in \KCI's favour (clean from 3)\\
+E8-3 & key-bit flips: \KCI{} clean at least one round before ChaCha20 & met (3 vs 4)\\
+E8-4 & ChaCha's pair transfers, \KCI's does not; universal \KCI{} pair below ChaCha's & met\\
+E8-4a & worst \KCI{} deck within $\pm10\%$ of ChaCha's best (amended before the run) & missed (0.131 vs 0.198)\\
+E8-5 & no forgery accepted & met\\
+E8-6 & statistics: fail at $r\le2$, pass at $r\ge3$; AES pass; control fail & met\\
+E8-7 & x86: faster than OpenSSL ChaCha20-Poly1305 at 16 and 64\,B & met (0.96$\times$, 0.99$\times$)\\
+E8-7 & x86: 1.5--3$\times$ its time from 1\,KiB & missed, in \KCI's favour (1.10--1.20$\times$)\\
+E8-7 & $\ge1.5\times$ faster than AES-256-GCM without AES-NI at 1\,MiB & met (8.1$\times$)\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{E-009: deck recovery (dot-product score)}}\\
+E9-1 & $R=2$, both picks: top-1 $\ge95\%$ & missed (92\%)\\
+E9-2 & $R=3$, three picks: top-1 $\ge90\%$ & missed (44\%)\\
+E9-3 & $R=3$, first pick alone: top-1 $\ge90\%$ & missed (14\%)\\
+E9-4 & $R=4$, first pick: chance level ($\le25\%$) & met (9.4\%)\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{E-010: deck recovery (squared distance, declared before the runs)}}\\
+E10-1 & $R=3$, last pick alone: top-1 $\ge50\%$ & missed (36\%)\\
+E10-2 & $R=3$, last two picks: top-1 $\ge50\%$ & missed (26\%)\\
+E10-3 & $R=4$, last pick: chance level & met (18.8\%)\\
+E10-4 & $R=3$, three picks: $\ge50\%$ at $N=2^{12}$, $\ge95\%$ at $2^{16}$ & met (80\%) / missed (94\%)\\
+E10-5 & $R=3$, first pick alone: still chance & missed (36\%)\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{E-011: PNB key recovery, $\gamma=0.5$}}\\
+E11-1 & ChaCha20 $R=5$, $r=3$: $n\ge120$ PNBs, $\eps$ measurable & met ($n=235$)\\
+E11-2 & \KCI, deck known, $R=5$, $r=3$: PNBs within $\pm25\%$ of ChaCha's; time $\ge$ ChaCha's by 0--10 bits & PNBs met; time missed (\KCI{} lower)\\
+E11-3 & wrong backward pick, correct key: $\eps\approx0$ for every round and deck & met\\
+E11-4 & $r=2$ deck-independent $\eps_d\ge0.1$ & met ($0.987$)\\
+E11-5 & $R=6$, $r=3$: ChaCha $\eps$ measurable at $2^{24}$; \KCI{} PNBs within $\pm25\%$ & missed (both parts)\\
+\multicolumn{3}{l}{\emph{E-012, post hoc (threshold replaced by a PNB-set size sweep after one ChaCha20 result)}}\\
+E12-1 & ChaCha20 $R=5$ time $\le2^{100}$; $R=6$ measurable, $2^{120}$--$2^{170}$ & $R=5$ missed (136.1; impossible below $\approx2^{128}$); $R=6$ met (141.5)\\
+E12-2 & \KCI{} known deck $R=6$: below ChaCha20 by $\ge5$ bits for most decks & missed, reversed (all 8 decks $\ge$ ChaCha20)\\
+E12-3 & \KCI{} mean $R=6$ time $+3R$ within $\pm10$ bits of ChaCha20 & missed in \KCI's favour (195.2 vs 141.5)\\
+E12-4 & $R=7$, $r=3$ at $2^{26}$: unmeasurable for all & met\\
+E12-5 & \KCI{} best PNB-set size within 32 of ChaCha20's & $R=5$ met; $R=6$ missed (5 of 8 decks)\\
+\bottomrule
+\end{longtable}}
+
+%======================================================================
+\section{Reproducing}\label{app:repro}
+\begin{lstlisting}
+make analysis
+sh tools/analysis/run_evaluation.sh docs/data/<name>
+python3 -I tools/paper/make_figs.py docs/data/<name>
+cd docs/paper && latexmk -pdf kci20.tex
+\end{lstlisting}
+Seeds are fixed in the tools; analysis results reproduce exactly on the same build, speed results vary by machine. The raw
+outputs behind this paper are in \texttt{docs/data/2026-12-07-x86\_64/}.
+
+\end{document}
