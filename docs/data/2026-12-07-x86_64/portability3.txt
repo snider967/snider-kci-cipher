@@ -1,0 +1,37 @@
+portability.rounds 3 logn 22 thresh 0.00293 decks 32
+portability chacha best_eps 0.19774 in 53 out 96 biased_pairs 8408
+portability chacha transfer_eps 0.19746
+portability kci_deck 0 best_eps 0.03428 in 87 out 122 biased_pairs 622 transfer_eps 0.00110
+portability kci_deck 1 best_eps 0.04217 in 23 out 43 biased_pairs 833 transfer_eps 0.00048
+portability kci_deck 2 best_eps 0.04638 in 87 out 47 biased_pairs 1310 transfer_eps 0.00033
+portability kci_deck 3 best_eps 0.09761 in 87 out 37 biased_pairs 655 transfer_eps 0.00025
+portability kci_deck 4 best_eps 0.05428 in 23 out 124 biased_pairs 2506 transfer_eps 0.00037
+portability kci_deck 5 best_eps 0.08209 in 23 out 32 biased_pairs 1107 transfer_eps 0.00097
+portability kci_deck 6 best_eps 0.04484 in 55 out 101 biased_pairs 1204 transfer_eps 0.00105
+portability kci_deck 7 best_eps 0.01710 in 115 out 17 biased_pairs 865 transfer_eps 0.00057
+portability kci_deck 8 best_eps 0.02214 in 107 out 32 biased_pairs 1310 transfer_eps 0.00021
+portability kci_deck 9 best_eps 0.02882 in 71 out 32 biased_pairs 2316 transfer_eps 0.00008
+portability kci_deck 10 best_eps 0.01379 in 99 out 1 biased_pairs 737 transfer_eps 0.00048
+portability kci_deck 11 best_eps 0.03683 in 114 out 0 biased_pairs 761 transfer_eps 0.00052
+portability kci_deck 12 best_eps 0.12838 in 87 out 15 biased_pairs 2262 transfer_eps 0.00014
+portability kci_deck 13 best_eps 0.08914 in 23 out 41 biased_pairs 1799 transfer_eps 0.00018
+portability kci_deck 14 best_eps 0.04377 in 119 out 10 biased_pairs 553 transfer_eps 0.00049
+portability kci_deck 15 best_eps 0.02658 in 23 out 34 biased_pairs 532 transfer_eps 0.00134
+portability kci_deck 16 best_eps 0.13136 in 87 out 109 biased_pairs 1124 transfer_eps 0.00085
+portability kci_deck 17 best_eps 0.03222 in 8 out 75 biased_pairs 457 transfer_eps 0.00073
+portability kci_deck 18 best_eps 0.09523 in 23 out 56 biased_pairs 1198 transfer_eps 0.00004
+portability kci_deck 19 best_eps 0.01993 in 96 out 66 biased_pairs 531 transfer_eps 0.00024
+portability kci_deck 20 best_eps 0.05484 in 99 out 1 biased_pairs 1343 transfer_eps 0.00058
+portability kci_deck 21 best_eps 0.05660 in 87 out 105 biased_pairs 794 transfer_eps 0.00025
+portability kci_deck 22 best_eps 0.09700 in 55 out 26 biased_pairs 1466 transfer_eps 0.00080
+portability kci_deck 23 best_eps 0.08590 in 22 out 33 biased_pairs 765 transfer_eps 0.00076
+portability kci_deck 24 best_eps 0.04518 in 18 out 64 biased_pairs 1222 transfer_eps 0.00086
+portability kci_deck 25 best_eps 0.01422 in 3 out 33 biased_pairs 753 transfer_eps 0.00022
+portability kci_deck 26 best_eps 0.04814 in 55 out 5 biased_pairs 1876 transfer_eps 0.00023
+portability kci_deck 27 best_eps 0.02242 in 95 out 97 biased_pairs 923 transfer_eps 0.00064
+portability kci_deck 28 best_eps 0.09135 in 20 out 33 biased_pairs 1593 transfer_eps 0.00070
+portability kci_deck 29 best_eps 0.05243 in 55 out 0 biased_pairs 1765 transfer_eps 0.00040
+portability kci_deck 30 best_eps 0.03191 in 119 out 59 biased_pairs 1494 transfer_eps 0.00061
+portability kci_deck 31 best_eps 0.04245 in 87 out 118 biased_pairs 1115 transfer_eps 0.00031
+portability kci_decks mean_best_eps 0.05404 max_best_eps 0.13136 mean_transfer_eps 0.00053 max_transfer_eps 0.00134 mean_biased_pairs 1181.0
+portability kci_universal best_eps 0.00262 in 57 out 127 biased_pairs 0

@@ -1,0 +1,13 @@
+portability.rounds 4 logn 20 thresh 0.00586 decks 8
+portability chacha best_eps 0.00399 in 8 out 507 biased_pairs 0
+portability chacha transfer_eps 0.00065
+portability kci_deck 0 best_eps 0.00458 in 117 out 14 biased_pairs 0 transfer_eps 0.00037
+portability kci_deck 1 best_eps 0.00402 in 32 out 456 biased_pairs 0 transfer_eps 0.00065
+portability kci_deck 2 best_eps 0.00452 in 80 out 61 biased_pairs 0 transfer_eps 0.00048
+portability kci_deck 3 best_eps 0.00458 in 110 out 396 biased_pairs 0 transfer_eps 0.00056
+portability kci_deck 4 best_eps 0.00387 in 112 out 34 biased_pairs 0 transfer_eps 0.00160
+portability kci_deck 5 best_eps 0.00419 in 87 out 369 biased_pairs 0 transfer_eps 0.00018
+portability kci_deck 6 best_eps 0.00488 in 90 out 112 biased_pairs 0 transfer_eps 0.00008
+portability kci_deck 7 best_eps 0.00414 in 41 out 146 biased_pairs 0 transfer_eps 0.00085
+portability kci_decks mean_best_eps 0.00435 max_best_eps 0.00488 mean_transfer_eps 0.00060 max_transfer_eps 0.00160 mean_biased_pairs 0.0
+portability kci_universal best_eps 0.00407 in 4 out 378 biased_pairs 0

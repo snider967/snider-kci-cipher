@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 228" width="640" height="228" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10">
+<rect width="640" height="228" fill="#fcfcfb"/>
+<text x="10" y="16" font-size="11.5" font-weight="bold" fill="#0b0b0b">Best 3-round distinguisher: found on one schedule, then tested on fresh keys</text>
+<line x1="303.5" x2="303.5" y1="44" y2="188" stroke="#e4e2dc"/>
+<text x="303.5" y="202" text-anchor="middle" fill="#52514e">0.001</text>
+<line x1="405.9" x2="405.9" y1="44" y2="188" stroke="#e4e2dc"/>
+<text x="405.9" y="202" text-anchor="middle" fill="#52514e">0.01</text>
+<line x1="508.3" x2="508.3" y1="44" y2="188" stroke="#e4e2dc"/>
+<text x="508.3" y="202" text-anchor="middle" fill="#52514e">0.1</text>
+<text x="410" y="220" text-anchor="middle" fill="#52514e">|eps| (log scale)</text>
+<path d="M250,48 H534.7 Q538.7,48 538.7,52 V60 Q538.7,64 534.7,64 H250 Z" fill="#eb6834"/>
+<text x="242" y="60.0" text-anchor="end" fill="#0b0b0b">ChaCha20: best pair</text>
+<text x="543.7" y="60.0" fill="#0b0b0b">0.1977</text>
+<path d="M250,72 H534.6 Q538.6,72 538.6,76 V84 Q538.6,88 534.6,88 H250 Z" fill="#eb6834"/>
+<text x="242" y="84.0" text-anchor="end" fill="#0b0b0b">ChaCha20: same pair, fresh keys</text>
+<text x="543.6" y="84.0" fill="#0b0b0b">0.1975</text>
+<path d="M250,96 H516.5 Q520.5,96 520.5,100 V108 Q520.5,112 516.5,112 H250 Z" fill="#2a78d6"/>
+<text x="242" y="108.0" text-anchor="end" fill="#0b0b0b">KCI-20: best pair of its deck (worst of 32)</text>
+<text x="525.5" y="108.0" fill="#0b0b0b">0.1314</text>
+<path d="M250,120 H477.0 Q481.0,120 481.0,124 V132 Q481.0,136 477.0,136 H250 Z" fill="#2a78d6"/>
+<text x="242" y="132.0" text-anchor="end" fill="#0b0b0b">KCI-20: best pair of its deck (mean of 32)</text>
+<text x="486.0" y="132.0" fill="#0b0b0b">0.0540</text>
+<path d="M250,144 H270.8 Q274.8,144 274.8,148 V156 Q274.8,160 270.8,160 H250 Z" fill="#2a78d6"/>
+<text x="242" y="156.0" text-anchor="end" fill="#0b0b0b">KCI-20: that pair, fresh keys (mean)</text>
+<text x="279.8" y="156.0" fill="#0b0b0b">0.0005</text>
+<path d="M250,168 H342.4 Q346.4,168 346.4,172 V180 Q346.4,184 342.4,184 H250 Z" fill="#2a78d6"/>
+<text x="242" y="180.0" text-anchor="end" fill="#0b0b0b">KCI-20: best pair over random keys</text>
+<text x="351.4" y="180.0" fill="#0b0b0b">0.0026</text>
+<line x1="351.4" x2="351.4" y1="40" y2="188" stroke="#52514e" stroke-dasharray="4 3"/>
+<text x="355.4" y="37" fill="#52514e" font-size="9">noise limit</text>
+<line x1="250" x2="250" y1="44" y2="188" stroke="#52514e"/>
+</svg>

@@ -1,0 +1,4 @@
+tamper.messages 2000
+tamper.roundtrip_failures 0
+tamper.forgeries_tried 2237143
+tamper.forgeries_accepted 0
