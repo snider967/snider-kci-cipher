@@ -2,22 +2,48 @@
  * Streaming API plus one-shot wrappers. The one-shot decrypt verifies before it writes anything.
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "kci_internal.h"
+#include <string.h>
 
 static const uint8_t zeros[16];
+
+/* Poly1305 keyed with block 0 (its first 32 bytes), then the padded AAD. */
+static void mac_start(kci_aead_ctx *c, const uint8_t block0[KCI_BLOCK_BYTES], const uint8_t *aad, size_t aad_len)
+{
+    kci_poly1305_init(&c->mac, block0);
+    if (aad_len) kci_poly1305_update(&c->mac, aad, aad_len);
+    kci_poly1305_update(&c->mac, zeros, (16 - (aad_len & 15)) & 15);
+    c->aad_len = aad_len;
+    c->len = 0;
+}
 
 void kci_aead_init(kci_aead_ctx *c, const kci_key *k, const uint8_t nonce[KCI_NONCE_BYTES],
                    const uint8_t *aad, size_t aad_len)
 {
     uint8_t block0[KCI_BLOCK_BYTES];
     kci_block(block0, k, 0, nonce);                 /* counter 0 -> Poly1305 one-time key */
-    kci_poly1305_init(&c->mac, block0);
+    mac_start(c, block0, aad, aad_len);
     kci_wipe(block0, sizeof block0);
-
-    if (aad_len) kci_poly1305_update(&c->mac, aad, aad_len);
-    kci_poly1305_update(&c->mac, zeros, (16 - (aad_len & 15)) & 15);
     kci_stream_init(&c->stream, k, nonce, 1);       /* message keystream starts at counter 1 */
-    c->aad_len = aad_len;
-    c->len = 0;
+}
+
+/* Short one-shot messages (1..448 bytes) on AVX2: block 0 (the Poly1305 key) and the message keystream (counters 1..7) come
+ * from one 8-block AVX2 call, which costs less than two scalar blocks. tmp = block 0 || (in XOR keystream). Same output as
+ * the streaming path (tested). */
+#define KCI_AEAD_SHORT_MAX (7 * KCI_BLOCK_BYTES)
+static int use_short(size_t len)
+{
+    return KCI_HAVE_AVX2 && len >= 1 && len <= KCI_AEAD_SHORT_MAX && kci_avx2_available();
+}
+static void short_xor(uint8_t tmp[8 * KCI_BLOCK_BYTES], const uint8_t *in, size_t len,
+                      const kci_key *k, const uint8_t nonce[KCI_NONCE_BYTES])
+{
+    uint32_t nw[3];
+    uint8_t last[KCI_BLOCK_BYTES];
+    for (int i = 0; i < 3; i++) nw[i] = kci_load32(nonce + 4 * i);
+    memset(tmp, 0, KCI_BLOCK_BYTES);
+    memcpy(tmp + KCI_BLOCK_BYTES, in, len);
+    kci_avx2_xor(tmp, tmp, KCI_BLOCK_BYTES + len, k, nw, 0, last);   /* counters 0..7: no wrap */
+    kci_wipe(last, sizeof last);
 }
 
 static int room_for(const kci_aead_ctx *c, size_t len)
@@ -81,6 +107,17 @@ int kci_aead_encrypt(uint8_t *ct, uint8_t tag[KCI_TAG_BYTES],
 {
     kci_aead_ctx c;
     if ((uint64_t)len > KCI_MAX_MSG_BYTES) return KCI_ERR_LIMIT;
+    if (use_short(len)) {
+        uint8_t tmp[8 * KCI_BLOCK_BYTES];
+        short_xor(tmp, pt, len, k, nonce);
+        mac_start(&c, tmp, aad, aad_len);
+        memcpy(ct, tmp + KCI_BLOCK_BYTES, len);
+        kci_wipe(tmp, KCI_BLOCK_BYTES + len);
+        kci_poly1305_update(&c.mac, ct, len);
+        c.len = len;
+        kci_aead_encrypt_final(&c, tag);            /* wipes c */
+        return KCI_OK;
+    }
     kci_aead_init(&c, k, nonce, aad, aad_len);
     int rc = kci_aead_encrypt_update(&c, ct, pt, len);
     if (rc != KCI_OK) { kci_wipe(&c, sizeof c); return rc; }
@@ -95,6 +132,18 @@ int kci_aead_decrypt(uint8_t *pt, const uint8_t *ct, size_t len,
 {
     kci_aead_ctx c;
     if ((uint64_t)len > KCI_MAX_MSG_BYTES) return KCI_ERR_LIMIT;
+
+    if (use_short(len)) {                           /* plaintext stays in tmp until the tag has been checked */
+        uint8_t tmp[8 * KCI_BLOCK_BYTES];
+        short_xor(tmp, ct, len, k, nonce);
+        mac_start(&c, tmp, aad, aad_len);
+        kci_poly1305_update(&c.mac, ct, len);
+        c.len = len;
+        const int ok = kci_aead_decrypt_final(&c, tag) == KCI_OK;
+        if (ok) memcpy(pt, tmp + KCI_BLOCK_BYTES, len);
+        kci_wipe(tmp, KCI_BLOCK_BYTES + len);
+        return ok ? KCI_OK : KCI_ERR_AUTH;
+    }
 
     /* pass 1: authenticate only, so nothing is released on failure */
     kci_aead_init(&c, k, nonce, aad, aad_len);
