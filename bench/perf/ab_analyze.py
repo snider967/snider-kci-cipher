@@ -5,7 +5,8 @@
 Writes summary.md in that directory. "old" and "new" are separate processes, so old/new is unpaired: ratio of medians
 with a conservative interval (lo_old / hi_new, hi_old / lo_new) from distribution-free 95 % order-statistic CIs.
 KCI vs OpenSSL inside the same process is paired by (run, round): median of per-round ratios with its order-statistic CI.
-The pre-registered criteria (lab notebook E-001, P1-P8) are checked mechanically at the end.
+The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305) or E-002 (Q1-Q7, gcc spills),
+chosen by the `experiment` line of meta.csv (default E-001). Only the compilers present in the data are analysed.
 """
 import csv, glob, gzip, math, os, re, statistics, sys
 from collections import defaultdict
@@ -34,6 +35,7 @@ for path in sorted(glob.glob(os.path.join(D, 'speed-*.csv*'))):
                 run, rnd, impl, lib, fam, op, size, iters, ns, tk, g = row[1:]
                 S[(build, lib, fam, op, int(size))].append((int(run), int(rnd), float(ns), float(g)))
 sizes = sorted({k[4] for k in S})
+CCS = [cc for cc in ['gcc', 'clang'] if any(k[0] == f'{cc}-new' for k in S)]
 
 def stat(key):
     ns = [s[2] for s in S[key]]
@@ -53,7 +55,8 @@ def paired(build, a, b, size):
 meta = {}
 if os.path.exists(os.path.join(D, 'meta.csv')):
     for row in csv.reader(open(os.path.join(D, 'meta.csv'))): meta[row[0]] = ','.join(row[1:])
-w(f'# Before/after: AVX2 Poly1305 ({os.path.basename(D.rstrip("/"))})')
+EXP = meta.get('experiment', 'E-001')
+w(f'# Before/after: {meta.get("title", "AVX2 Poly1305")} ({os.path.basename(D.rstrip("/"))})')
 w()
 for k in ['date', 'date_end', 'git_new', 'git_old', 'runs', 'rounds', 'batch_ms', 'loadavg_start', 'loadavg_end']:
     if k in meta: w(f'- {k}: `{meta[k]}`')
@@ -69,7 +72,7 @@ OPS = [('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-
        ('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc'),
        ('openssl', 'AES-256-GCM', 'aead-enc')]
 R = {}
-for cc in ['gcc', 'clang']:
+for cc in CCS:
     w(f'## {cc}: speed-up old/new (time ratio; > 1 = new is faster), 95 % conservative interval')
     w()
     w('| Op | ' + ' | '.join(human(s) for s in sizes) + ' |')
@@ -118,35 +121,62 @@ if CT:
         w(f'| {t} | {rows[0][1]:.0f} | ' + ' | '.join(f'{x[2]:.2f}' for x in rows) + f' | {max(abs(x[2]) for x in rows):.2f} |')
     w()
 
-# ---- pre-registered criteria (lab notebook E-001)
+# ---- pre-registered criteria
 M = 1 << 20
 def verdict(ok): return '**pass**' if ok else '**FAIL**'
-w('## Pre-registered criteria (E-001)')
-w()
-for cc in ['gcc', 'clang']:
-    r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', M)]
-    w(f'- P1 {cc}: enc 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs >= 1.5 and lower bound > 1.4: {verdict(r[0] >= 1.5 and r[1] > 1.4)}')
-    r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-dec', M)]
-    w(f'- P2 {cc}: dec 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict(r[0] >= 1.5 and r[1] > 1.4)}')
-    r = R[(cc, 'kci-engine', 'ChaCha20-Poly1305', 'aead-enc', M)]
-    w(f'- P3 {cc}: ChaCha20-Poly1305 on KCI engine 1 MiB speed-up {r[0]:.3f}: {verdict(r[0] >= 1.5)}')
-    r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', 1500)]
-    w(f'- P4 {cc}: enc 1500 B speed-up {r[0]:.3f}; predicted 1.2-1.7: {verdict(1.2 <= r[0] <= 1.7)}')
-    for s in [16, 64]:
-        r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', s)]
-        w(f'- P5 {cc}: enc {s} B ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict((r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03))}')
-    for o in [('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
-        bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
-        w(f'- P6 {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
-          + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
-    r = R[(cc, 'new', 'vs-openssl', M)]; r0 = R[(cc, 'old', 'vs-openssl', M)]
-    w(f'- P7 {cc}: KCI/OpenSSL time at 1 MiB {r0[0]:.3f} -> {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; predicted 1.0-1.3: {verdict(1.0 <= r[0] <= 1.3)}')
-if CT:
+def ct_checks(tag):
+    if not CT: return
     for t in ['poly1k', 'aead1k', 'aead64']:
         if t in CT:
-            m = max(abs(x[2]) for x in CT[t]); w(f'- P8 {t}: max |t| = {m:.2f}; needs < 4.5: {verdict(m < 4.5)}')
+            m = max(abs(x[2]) for x in CT[t]); w(f'- {tag} {t}: max |t| = {m:.2f}; needs < 4.5: {verdict(m < 4.5)}')
     if 'memcmp' in CT:
-        m = max(abs(x[2]) for x in CT['memcmp']); w(f'- P8 control memcmp: max |t| = {m:.1f}; must be > 10: {verdict(m > 10)}')
+        m = max(abs(x[2]) for x in CT['memcmp']); w(f'- {tag} control memcmp: max |t| = {m:.1f}; must be > 10: {verdict(m > 10)}')
+def unchanged(r): return (r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03)
+def controls(tag, cc):
+    for o in [('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
+        bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
+        w(f'- {tag} {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
+          + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
+w(f'## Pre-registered criteria ({EXP})')
+w()
+if EXP == 'E-001':
+  for cc in CCS:
+      r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', M)]
+      w(f'- P1 {cc}: enc 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs >= 1.5 and lower bound > 1.4: {verdict(r[0] >= 1.5 and r[1] > 1.4)}')
+      r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-dec', M)]
+      w(f'- P2 {cc}: dec 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict(r[0] >= 1.5 and r[1] > 1.4)}')
+      r = R[(cc, 'kci-engine', 'ChaCha20-Poly1305', 'aead-enc', M)]
+      w(f'- P3 {cc}: ChaCha20-Poly1305 on KCI engine 1 MiB speed-up {r[0]:.3f}: {verdict(r[0] >= 1.5)}')
+      r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', 1500)]
+      w(f'- P4 {cc}: enc 1500 B speed-up {r[0]:.3f}; predicted 1.2-1.7: {verdict(1.2 <= r[0] <= 1.7)}')
+      for s in [16, 64]:
+          r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', s)]
+          w(f'- P5 {cc}: enc {s} B ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict((r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03))}')
+      for o in [('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
+          bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
+          w(f'- P6 {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
+            + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
+      r = R[(cc, 'new', 'vs-openssl', M)]; r0 = R[(cc, 'old', 'vs-openssl', M)]
+      w(f'- P7 {cc}: KCI/OpenSSL time at 1 MiB {r0[0]:.3f} -> {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; predicted 1.0-1.3: {verdict(1.0 <= r[0] <= 1.3)}')
+  ct_checks('P8')
+elif EXP == 'E-002':
+  # registered 2026-12-07 before the run (vault: Performance-Notes, E-002)
+  for cc in CCS:
+    if cc == 'gcc':
+      for op, q in [('aead-enc', 'Q1'), ('aead-dec', 'Q2')]:
+        r = R[(cc, 'kci', 'KCI-20-Poly1305', op, M)]
+        w(f'- {q} gcc: {op} 1 MiB speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs lower bound > 1.00 (predicted 1.04-1.15): '
+          f'{verdict(r[1] > 1.0)} (prediction {"met" if 1.04 <= r[0] <= 1.15 else "missed"})')
+      r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', 256)]
+      w(f'- Q3 gcc: enc 256 B speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs lower bound >= 0.99: {verdict(r[1] >= 0.99)}')
+      for s in [16, 64]:
+        r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', s)]
+        w(f'- Q4 gcc: enc {s} B ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict(unchanged(r))}')
+    else:
+      r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', M)]
+      w(f'- Q7 {cc}: enc 1 MiB ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs 0.97-1.03: {verdict(0.97 <= r[0] <= 1.03)}')
+    controls('Q5', cc)
+  ct_checks('Q6')
 w()
 open(os.path.join(D, 'summary.md'), 'w').write('\n'.join(OUT) + '\n')
 print('\n'.join(OUT))
