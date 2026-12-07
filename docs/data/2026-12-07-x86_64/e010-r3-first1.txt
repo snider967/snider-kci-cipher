@@ -1,0 +1,54 @@
+deckrec.first_pick 0
+deckrec.rounds 3 prefix_picks 1 candidates 8 logn 14 logt 18 keys 50 observable_bits 256
+deckrec key 0 true_prefix 3 rank 1 score_true 0.0044 best_other 0.0037 (prefix 7) rank_l2 1
+deckrec key 1 true_prefix 0 rank 3 score_true 0.0046 best_other 0.0074 (prefix 4) rank_l2 4
+deckrec key 2 true_prefix 7 rank 2 score_true 0.0112 best_other 0.0117 (prefix 1) rank_l2 3
+deckrec key 3 true_prefix 4 rank 1 score_true 0.0052 best_other 0.0050 (prefix 2) rank_l2 2
+deckrec key 4 true_prefix 4 rank 2 score_true 0.0035 best_other 0.0116 (prefix 3) rank_l2 2
+deckrec key 5 true_prefix 3 rank 8 score_true -0.0058 best_other 0.0083 (prefix 0) rank_l2 8
+deckrec key 6 true_prefix 5 rank 4 score_true -0.0015 best_other 0.0120 (prefix 0) rank_l2 4
+deckrec key 7 true_prefix 1 rank 1 score_true 0.0106 best_other 0.0047 (prefix 0) rank_l2 1
+deckrec key 8 true_prefix 0 rank 2 score_true 0.0093 best_other 0.0123 (prefix 6) rank_l2 2
+deckrec key 9 true_prefix 4 rank 1 score_true 0.0049 best_other 0.0033 (prefix 0) rank_l2 1
+deckrec key 10 true_prefix 3 rank 7 score_true -0.0025 best_other 0.0080 (prefix 0) rank_l2 6
+deckrec key 11 true_prefix 4 rank 1 score_true 0.0125 best_other 0.0109 (prefix 7) rank_l2 1
+deckrec key 12 true_prefix 5 rank 1 score_true 0.0016 best_other 0.0009 (prefix 0) rank_l2 1
+deckrec key 13 true_prefix 3 rank 5 score_true 0.0015 best_other 0.0061 (prefix 4) rank_l2 3
+deckrec key 14 true_prefix 0 rank 1 score_true 0.0029 best_other 0.0023 (prefix 5) rank_l2 3
+deckrec key 15 true_prefix 7 rank 1 score_true 0.0060 best_other 0.0017 (prefix 2) rank_l2 1
+deckrec key 16 true_prefix 4 rank 8 score_true -0.0028 best_other 0.0046 (prefix 0) rank_l2 7
+deckrec key 17 true_prefix 7 rank 4 score_true 0.0020 best_other 0.0059 (prefix 1) rank_l2 4
+deckrec key 18 true_prefix 2 rank 1 score_true 0.0048 best_other 0.0037 (prefix 5) rank_l2 1
+deckrec key 19 true_prefix 7 rank 7 score_true -0.0075 best_other 0.0028 (prefix 0) rank_l2 8
+deckrec key 20 true_prefix 5 rank 2 score_true 0.0047 best_other 0.0053 (prefix 6) rank_l2 3
+deckrec key 21 true_prefix 4 rank 3 score_true 0.0013 best_other 0.0044 (prefix 0) rank_l2 2
+deckrec key 22 true_prefix 1 rank 7 score_true 0.0024 best_other 0.0075 (prefix 5) rank_l2 7
+deckrec key 23 true_prefix 0 rank 1 score_true 0.0204 best_other 0.0049 (prefix 7) rank_l2 1
+deckrec key 24 true_prefix 1 rank 1 score_true 0.0151 best_other 0.0076 (prefix 7) rank_l2 1
+deckrec key 25 true_prefix 5 rank 5 score_true 0.0022 best_other 0.0034 (prefix 0) rank_l2 4
+deckrec key 26 true_prefix 2 rank 2 score_true 0.0031 best_other 0.0057 (prefix 0) rank_l2 1
+deckrec key 27 true_prefix 4 rank 3 score_true 0.0042 best_other 0.0091 (prefix 0) rank_l2 3
+deckrec key 28 true_prefix 6 rank 3 score_true 0.0015 best_other 0.0034 (prefix 3) rank_l2 4
+deckrec key 29 true_prefix 6 rank 1 score_true 0.0226 best_other 0.0032 (prefix 0) rank_l2 1
+deckrec key 30 true_prefix 2 rank 1 score_true 0.0062 best_other 0.0019 (prefix 4) rank_l2 1
+deckrec key 31 true_prefix 6 rank 1 score_true 0.0139 best_other 0.0001 (prefix 2) rank_l2 1
+deckrec key 32 true_prefix 7 rank 8 score_true -0.0003 best_other 0.0057 (prefix 1) rank_l2 8
+deckrec key 33 true_prefix 6 rank 1 score_true 0.0238 best_other 0.0080 (prefix 7) rank_l2 1
+deckrec key 34 true_prefix 2 rank 1 score_true 0.0122 best_other 0.0035 (prefix 7) rank_l2 1
+deckrec key 35 true_prefix 3 rank 2 score_true 0.0080 best_other 0.0118 (prefix 1) rank_l2 2
+deckrec key 36 true_prefix 3 rank 6 score_true 0.0018 best_other 0.0143 (prefix 0) rank_l2 6
+deckrec key 37 true_prefix 4 rank 7 score_true -0.0056 best_other 0.0089 (prefix 1) rank_l2 6
+deckrec key 38 true_prefix 5 rank 7 score_true -0.0043 best_other 0.0052 (prefix 0) rank_l2 8
+deckrec key 39 true_prefix 5 rank 3 score_true 0.0029 best_other 0.0049 (prefix 3) rank_l2 3
+deckrec key 40 true_prefix 1 rank 2 score_true 0.0009 best_other 0.0031 (prefix 4) rank_l2 3
+deckrec key 41 true_prefix 0 rank 5 score_true -0.0017 best_other 0.0027 (prefix 6) rank_l2 6
+deckrec key 42 true_prefix 4 rank 1 score_true 0.0124 best_other 0.0111 (prefix 7) rank_l2 1
+deckrec key 43 true_prefix 4 rank 2 score_true 0.0091 best_other 0.0113 (prefix 7) rank_l2 1
+deckrec key 44 true_prefix 0 rank 8 score_true -0.0050 best_other 0.0065 (prefix 6) rank_l2 8
+deckrec key 45 true_prefix 3 rank 8 score_true -0.0066 best_other 0.0038 (prefix 2) rank_l2 8
+deckrec key 46 true_prefix 3 rank 3 score_true 0.0006 best_other 0.0062 (prefix 7) rank_l2 4
+deckrec key 47 true_prefix 5 rank 2 score_true 0.0026 best_other 0.0036 (prefix 7) rank_l2 2
+deckrec key 48 true_prefix 7 rank 4 score_true 0.0008 best_other 0.0059 (prefix 6) rank_l2 7
+deckrec key 49 true_prefix 5 rank 1 score_true 0.0053 best_other 0.0022 (prefix 1) rank_l2 1
+deckrec summary top1 18 of 50 (36.0 %) mean_rank 3.24 random_mean_rank 4.5 mean_margin -0.0017
+deckrec summary_l2 top1 18 of 50 (36.0 %) mean_rank 3.36   (squared distance: primary score from E-010 on; E-009 pre-registered the dot product above)

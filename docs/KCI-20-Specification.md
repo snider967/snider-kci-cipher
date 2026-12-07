@@ -283,9 +283,11 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
 - **Key diffusion:** a one-bit key change leaves no measurable single-bit bias after 3 rounds; ChaCha20 needs 4. The key changes the round function, not only the state.
 - **Distinguisher portability:** a 3-round single-bit distinguisher found for one deck falls to the noise floor on other keys, while ChaCha20's
   works on every key. With the deck unknown, no 3-round single-bit bias was found at all.
+- **Deck recovery:** where 3-round output is visible, the first three picks (9 deck bits) can be recovered for most keys, after which a
+  deck-specific distinguisher applies; so deck secrecy is not a security margin at reduced rounds. At 4 rounds nothing was recovered.
 - **Statistical tests:** the keystream passes a NIST SP 800-22-style battery from 3 rounds up, like ChaCha20.
 - **Not done:** outside review, PNB-style key-recovery attacks on reduced rounds, multi-bit and higher-order differentials, and related-key
-  attacks beyond deck statistics. Until then, treat KCI-20 as unanalysed.
+  attacks beyond deck statistics, and whether the deck adds cost to full-round key recovery. Until then, treat KCI-20 as unanalysed.
 
 ## 13. Version history
 

@@ -20,6 +20,7 @@ Every number below is computed by `tools/analysis/compare_report.py` from the ra
 | Rounds until a counter/nonce bit change is invisible, random keys | 3 | 4 | KCI-20 ahead on average over keys (section 4) |
 | Best 3-round distinguisher, attacker picks the best pair for one schedule | 0.131 (worst of 32 decks) | 0.198 (every key) | KCI-20 lower |
 | Same distinguisher used on other keys | 0.0005 (noise: 0.0029) | 0.197 | **only ChaCha's carries over** |
+| ... but can the deck be recovered from reduced-round output? | 3 rounds: yes, 9 deck bits for 94% of keys; 4 rounds: no (6 of 32 right, chance 4) | no deck | **limits the row above** (section 5.1) |
 | Rounds before the statistical battery passes | 3 | 3 | level |
 | 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level |
 | Forgeries accepted (AEAD) | 0 of 2,237,143 | — | as required |
@@ -27,7 +28,7 @@ Every number below is computed by `tools/analysis/compare_report.py` from the ra
 | AEAD speed vs AES-256-GCM without AES hardware, x86-64, 1 MiB | 8.1 × faster | — | **KCI-20 faster** |
 | AEAD time vs OpenSSL ChaCha20-Poly1305, ARM64 (gcc), 16 B / 1 MiB | 0.83 × / 1.47 × | 1 × | faster for tiny messages, 47% slower for bulk |
 
-**In one paragraph.** KCI-20's defining difference is real and measurable: each key gets its own round function, a one-bit key change re-deals most of the schedule, and a reduced-round distinguisher tuned to one key's schedule does not carry over to other keys, while ChaCha20's carries over to every key. On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL's ChaCha20-Poly1305 for very short messages and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. On a CPU without AES instructions it is several times faster than AES-256-GCM.
+**In one paragraph.** KCI-20's defining difference is real and measurable: each key gets its own round function, a one-bit key change re-deals most of the schedule, and a reduced-round distinguisher tuned to one key's schedule does not carry over to other keys, while ChaCha20's carries over to every key. That advantage is shallow, though: where 3-round output is visible, an attacker can recover the deck's first picks and then use a deck-specific distinguisher (section 5.1). On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL's ChaCha20-Poly1305 for very short messages and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. On a CPU without AES instructions it is several times faster than AES-256-GCM.
 
 ## 2. What was compared, and how
 
@@ -98,7 +99,36 @@ Reduced-round attacks on ChaCha-like ciphers start from a biased (input bit, out
 
 **Reading it.** ChaCha20's distinguisher is a property of the cipher, so it works on every key. A KCI-20 distinguisher is a property of one deck: on fresh keys it falls to the noise floor, and even on its own deck it is weaker than ChaCha20's. An attacker must first learn the deck (60 secret bits), or use only biases common to all decks, of which none were found at 3 rounds. At 4 rounds nothing is measurable for either cipher (ChaCha20 best 0.0040, KCI-20 worst deck 0.0049, noise limit 0.0059).
 
-**Limits.** This is single-bit, first-order and forward only. Multi-bit differences, linear approximations, the backward (PNB) direction and attacks that recover the deck first were not measured. Whether deck secrecy adds real security against a determined attacker is open.
+**Limits.** This is single-bit, first-order and forward only. Multi-bit differences, linear approximations and the backward (PNB) direction were not measured. Attacks that recover the deck first are measured next.
+
+### 5.1 Can the deck be recovered?
+
+Section 5's advantage holds only while the deck is unknown. So we attacked the deck directly. The attacker chooses counters and nonces under one unknown key and sees the R-round output with feed-forward, using the 256 output bits it can un-mask (words 0–3 and 12–15, whose inputs are public). At R rounds only the first R picks matter. Offline, without the key, it builds a reference profile (the bias of every input bit/output bit pair) for each candidate value of some picks, with the other picks random. Online, it measures the target's profile and takes the closest candidate. Success = the true picks rank first. Predictions were written down before each round of runs; the second round (E10) switched the primary score from a dot product to squared distance, which the first round showed works better. Both scores are reported.
+
+| Rounds | Picks attacked | Candidates | Pairs per input bit online / offline | Right (distance) | Right (dot product) | Chance | Prediction | Outcome |
+|---|---|---|---|---|---|---|---|---|
+| 2 | all 2 | 64 | 2<sup>10</sup> / 2<sup>12</sup> | 50 of 50 | **46 of 50** | 1.6 % | E9-1: ≥ 95 % | missed |
+| 3 | all 3 | 512 | 2<sup>14</sup> / 2<sup>12</sup> | 26 of 50 | **22 of 50** | 0.2 % | E9-2: ≥ 90 % | missed |
+| 3 | all 3 | 512 | 2<sup>14</sup> / 2<sup>16</sup> | 44 of 50 | 18 of 50 | 0.2 % | post hoc: — | not registered |
+| 3 | all 3 | 512 | 2<sup>12</sup> / 2<sup>16</sup> | **40 of 50** | 13 of 50 | 0.2 % | E10-4: ≥ 50 % | met |
+| 3 | all 3 | 512 | 2<sup>16</sup> / 2<sup>16</sup> | **47 of 50** | 20 of 50 | 0.2 % | E10-4: ≥ 95 % | missed |
+| 3 | first | 8 | 2<sup>12</sup> / 2<sup>16</sup> | 7 of 50 | **7 of 50** | 12.5 % | E9-3: ≥ 90 % | missed |
+| 3 | first | 8 | 2<sup>14</sup> / 2<sup>18</sup> | **18 of 50** | 18 of 50 | 12.5 % | E10-5: chance (≤ 25 %) | missed |
+| 3 | last | 8 | 2<sup>14</sup> / 2<sup>18</sup> | **18 of 50** | 15 of 50 | 12.5 % | E10-1: ≥ 50 % | missed |
+| 3 | last 2 | 64 | 2<sup>14</sup> / 2<sup>16</sup> | **13 of 50** | 10 of 50 | 1.6 % | E10-2: ≥ 50 % | missed |
+| 4 | first | 8 | 2<sup>20</sup> / 2<sup>20</sup> | 6 of 32 | **3 of 32** | 12.5 % | E9-4: chance (≤ 25 %) | met |
+| 4 | last | 8 | 2<sup>21</sup> / 2<sup>22</sup> | **6 of 32** | 7 of 32 | 12.5 % | E10-3: chance (≤ 25 %) | met |
+
+_Bold = the score the prediction was registered on. Online data is 128 × pairs per input bit, all under one key; offline data is per candidate and key-independent (computed once for every key)._
+
+**Reading it.**
+
+- **2 rounds:** the first two picks are recovered for 50 of 50 keys from 2<sup>17</sup> chosen-nonce pairs.
+- **3 rounds:** the first three picks (9 deck bits) are recovered for 47 of 50 keys (mean rank 1.06 of 512) from 2<sup>23</sup> pairs online, after an offline table of 512 profiles (about 2<sup>33</sup> three-round evaluations, once for all keys). With the deck known, section 5's deck-specific distinguisher applies. **So at 3 rounds, deck secrecy costs an attacker about 9 bits of work, not a security margin.**
+- **One pick at a time** works only weakly at 3 rounds: the first pick alone is right for 18 of 50 keys and the last pick alone for 18 of 50 (chance 6). Picks are much easier to recover together than one by one.
+- **4 rounds:** nothing is recovered, from the front or the back: the last pick is right for 6 of 32 keys (chance 4) with 2<sup>28</sup> pairs. Deck recovery stops where single-bit distinguishing stops (section 4).
+
+**What this means.** Deck secrecy does not make reduced-round KCI-20 harder to attack than ChaCha20 in the range where either can be distinguished. Beyond 4 rounds, neither the deck nor any bias is measurable by these methods for either cipher. Whether the deck adds cost to a full key-recovery attack (which would have to guess the picks of the rounds it inverts) is untested. 7 of the 10 registered deck-recovery predictions missed, in both directions: the first round underrated what a better score could do at 3 rounds, and wrongly expected single picks to be either easy (E9-3, E10-1) or impossible (E10-5) to recover.
 
 ## 6. Statistical tests on the keystream
 
@@ -133,16 +163,16 @@ SAT models of the round function (`tools/analysis/kci_trails.py`) bound the mini
 
 | Size | KCI-20-Poly1305 | ChaCha20-Poly1305 (OpenSSL) | AES-256-GCM, AES-NI (OpenSSL) | AES-256-GCM, no AES-NI (OpenSSL) |
 |---|---|---|---|---|
-| 16 B | 91.46 | 95.60 | 58.37 | 131.45 |
-| 64 B | 24.01 | 24.28 | 15.25 | 61.85 |
-| 256 B | 7.17 | 8.07 | 4.67 | 22.77 |
-| 1 KiB | 3.56 | 2.98 | 1.84 | 16.93 |
-| 1500 B | 3.18 | 2.88 | 1.60 | 16.93 |
-| 4 KiB | 2.25 | 1.98 | 1.11 | 15.59 |
-| 16 KiB | 1.95 | 1.75 | 0.95 | 15.22 |
-| 64 KiB | 1.87 | 1.69 | 0.89 | 15.13 |
-| 1 MiB | 1.86 | 1.68 | 0.88 | 15.13 |
-| 16 MiB | 2.01 | 1.83 | 0.95 | 15.19 |
+| 16 B | 91.46 | 95.60 | 58.37 | 131.45 |
+| 64 B | 24.01 | 24.28 | 15.25 | 61.85 |
+| 256 B | 7.17 | 8.07 | 4.67 | 22.77 |
+| 1 KiB | 3.56 | 2.98 | 1.84 | 16.93 |
+| 1500 B | 3.18 | 2.88 | 1.60 | 16.93 |
+| 4 KiB | 2.25 | 1.98 | 1.11 | 15.59 |
+| 16 KiB | 1.95 | 1.75 | 0.95 | 15.22 |
+| 64 KiB | 1.87 | 1.69 | 0.89 | 15.13 |
+| 1 MiB | 1.86 | 1.68 | 0.88 | 15.13 |
+| 16 MiB | 2.01 | 1.83 | 0.95 | 15.19 |
 
 _Cycles per byte, median of the samples (one process per column set; OpenSSL 3, AES masked in a second process)._
 
@@ -189,13 +219,13 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | E8-5 | no forgery accepted | met |
 | E8-6 | statistics: fail at r ≤ 2, pass at r ≥ 3 for both; AES pass; control fail | met |
 | E8-7 | x86: faster than OpenSSL ChaCha20-Poly1305 at 16 and 64 B | met (0.96 ×, 0.99 ×) |
-| E8-7 | x86: 1.5–3 × its time from 1 KiB | **missed in KCI-20's favour** (1 KiB 1.20, 1500 B 1.10, 4 KiB 1.13, 16 KiB 1.11, 64 KiB 1.11, 1 MiB 1.10, 16 MiB 1.10) |
+| E8-7 | x86: 1.5–3 × its time from 1 KiB | **missed in KCI-20's favour** (1 KiB 1.20, 1500 B 1.10, 4 KiB 1.13, 16 KiB 1.11, 64 KiB 1.11, 1 MiB 1.10, 16 MiB 1.10) |
 | E8-7 | at least 1.5 × faster than AES-256-GCM without AES-NI at 1 MiB | met (8.13 × faster) |
 
 ## 10. What this evaluation does not show
 
 - **Security.** Passing these tests is necessary, not sufficient. Ciphers that passed every test like these have later been broken.
-- **Deck secrecy as a security margin.** Section 5 shows precomputed single-bit distinguishers do not transfer, but not that an attacker cannot recover the deck, nor that deck-independent attacks do not exist. Key-dependent components (as in Blowfish or Twofish) complicate analysis; they have also hidden weaknesses before.
+- **Deck secrecy as a security margin.** Section 5.1 shows the deck can be recovered wherever 3-round output is visible, and nothing beyond. It does not show whether the deck adds cost to full-round attacks, nor that deck-independent attacks do not exist. Key-dependent components (as in Blowfish or Twofish) complicate analysis; they have also hidden weaknesses before.
 - **Reduced-round key recovery.** No PNB-style or other key-recovery attack was attempted. ChaCha20's best published attacks reach about 7 of 20 rounds; KCI-20's equivalent is unknown.
 - **Platforms.** Speed was measured on one x86-64 CPU and one cloud ARM64 core; microcontrollers were not measured.
 
