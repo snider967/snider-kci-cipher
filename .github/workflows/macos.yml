@@ -1,0 +1,35 @@
+# KCI-20 macOS check (Apple clang, arm64). HARD RULE: no cost (D-025); checked by tools/check_ci_cost.py like ci.yml.
+# Kept out of pull-request CI: GitHub's macOS arm64 runners are capacity-constrained and jobs sometimes wait 10+ minutes or
+# are never acquired ("The job was not acquired by Runner of type hosted even after multiple attempts"), which held PRs.
+# Runs on every push to main and on demand (Actions tab -> macos -> Run workflow). The test itself takes under a minute.
+# continue-on-error: a runner that never arrives is GitHub's capacity problem, not a test failure; read the job, not the badge.
+# Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
+name: macos
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-macos:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-15
+    timeout-minutes: 10
+    continue-on-error: true
+    name: test (macos-arm64-clang)
+    steps:
+      - uses: actions/checkout@v4
+      - name: make test
+        run: make CC=clang test
+      - name: make sanitize (ASan + UBSan)
+        run: make CC=clang sanitize
+      - name: portable paths (no SIMD, no __int128)
+        run: make CC=clang BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test

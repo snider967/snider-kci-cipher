@@ -1,0 +1,28 @@
+pnb.self_check ok
+pnb.params R 6 r 3 logn 24 decks 4 gamma 0.5 neutrality_samples 4096 search_samples 262144
+pnb chacha R 6 r 3 id 21 od 64 eps_d -0.20025 pnbs 147 eps_correct_key -0.19610 eps_pnb -0.001108 noise 0.001465 log2_time unmeasurable
+pnb kci_deck0 R 6 r 3 id 87 od 490 eps_d -0.03898 pnbs 87 eps_correct_key -0.03226 eps_pnb -0.001381 noise 0.001465 log2_time unmeasurable
+pnb kci_deck0 wrong_pick round 3 eps_correct_key -0.00003 noise 0.00586
+pnb kci_deck0 wrong_pick round 4 eps_correct_key 0.00002 noise 0.00586
+pnb kci_deck0 wrong_pick round 5 eps_correct_key 0.00184 noise 0.00586
+pnb kci_deck0 wrong_pick all_backward eps_correct_key -0.00030 noise 0.00586
+pnb kci_deck1 R 6 r 3 id 23 od 43 eps_d -0.04295 pnbs 87 eps_correct_key -0.04045 eps_pnb -0.006033 noise 0.001465 log2_time 191.1
+pnb kci_deck1 wrong_pick round 3 eps_correct_key -0.00056 noise 0.00586
+pnb kci_deck1 wrong_pick round 4 eps_correct_key 0.00037 noise 0.00586
+pnb kci_deck1 wrong_pick round 5 eps_correct_key -0.00156 noise 0.00586
+pnb kci_deck1 wrong_pick all_backward eps_correct_key 0.00025 noise 0.00586
+pnb kci_deck2 R 6 r 3 id 23 od 111 eps_d -0.05066 pnbs 89 eps_correct_key -0.04513 eps_pnb -0.006167 noise 0.001465 log2_time 189.1
+pnb kci_deck2 wrong_pick round 3 eps_correct_key -0.00063 noise 0.00586
+pnb kci_deck2 wrong_pick round 4 eps_correct_key 0.00028 noise 0.00586
+pnb kci_deck2 wrong_pick round 5 eps_correct_key 0.00084 noise 0.00586
+pnb kci_deck2 wrong_pick all_backward eps_correct_key -0.00195 noise 0.00586
+pnb kci_deck3 R 6 r 3 id 87 od 37 eps_d 0.09682 pnbs 109 eps_correct_key 0.09688 eps_pnb 0.012215 noise 0.001465 log2_time 167.4
+pnb kci_deck3 wrong_pick round 3 eps_correct_key -0.00153 noise 0.00586
+pnb kci_deck3 wrong_pick round 4 eps_correct_key -0.00083 noise 0.00586
+pnb kci_deck3 wrong_pick round 5 eps_correct_key 0.00048 noise 0.00586
+pnb kci_deck3 wrong_pick all_backward eps_correct_key -0.00175 noise 0.00586
+pnb kci_universal R 6 r 3 id 26 od 58 eps_d 0.00785 pnbs 72 eps_correct_key 0.00064 eps_pnb 0.000063 noise 0.001465 log2_time unmeasurable
+pnb kci_universal wrong_pick round 3 eps_correct_key 0.00055 noise 0.00586
+pnb kci_universal wrong_pick round 4 eps_correct_key -0.00137 noise 0.00586
+pnb kci_universal wrong_pick round 5 eps_correct_key -0.00019 noise 0.00586
+pnb kci_universal wrong_pick all_backward eps_correct_key 0.00126 noise 0.00586

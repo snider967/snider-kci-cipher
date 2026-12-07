@@ -9,13 +9,16 @@ Krark-Clan Ironworks loops each of its 20 rounds plays.
 - **Specification:** [docs/KCI-20-Specification.md](docs/KCI-20-Specification.md) ([PDF](docs/KCI-20-Specification.pdf))
 - **Evaluation against ChaCha20 and AES:** [docs/KCI-20-Evaluation.md](docs/KCI-20-Evaluation.md) ([PDF](docs/KCI-20-Evaluation.pdf)):
   where KCI-20 differs, where it is level, and where it is behind. Raw data in `docs/data/`.
+- **White paper (draft):** [docs/paper/kci20.pdf](docs/paper/kci20.pdf), LaTeX source `docs/paper/kci20.tex`: design,
+  rationale and the pre-registered evaluation, including probabilistic-neutral-bit key recovery against ChaCha20.
 
 Implementations: portable C11, AVX2 (x86-64, chosen at run time) and NEON (AArch64) for the keystream and Poly1305.
 
 > **Warning:** KCI-20 is original, unreviewed cryptography. It is a research and hobby project; do not use it to protect real data.
 
-**CI** (`.github/workflows/ci.yml`): gcc and clang on Linux x86-64, Linux ARM64 and macOS ARM64, plus ASan/UBSan, portable,
-32-bit and CMake builds. Hard rule: the project costs $0 — free standard runners on the public repo only, checked by
+**CI** (`.github/workflows/ci.yml`): gcc and clang on Linux x86-64 and Linux ARM64, plus ASan/UBSan, portable,
+32-bit and CMake builds. macOS ARM64 (Apple clang) runs separately on every push to main and on demand
+(`.github/workflows/macos.yml`), because GitHub's macOS runners are often slow to start. Hard rule: the project costs $0 — free standard runners on the public repo only, checked by
 `tools/check_ci_cost.py` before anything else runs.
 
 Build and test (GNU make + a C11 compiler):
@@ -25,6 +28,7 @@ make sanitize    # same tests under AddressSanitizer + UndefinedBehaviorSanitize
 make vectors     # regenerate tests/kat_vectors.h from tools/kci_ref.py
 make analysis    # security-analysis tools (tools/analysis/), incl. kci_compare (KCI-20 vs ChaCha20 / AES)
 python3 -I tools/docs/build_pdf.py   # docs/*.md -> docs/*.pdf (needs python3-markdown and Chrome/Chromium)
+python3 -I tools/paper/make_figs.py && (cd docs/paper && latexmk -pdf kci20.tex)   # white paper (needs TeX Live)
 ```
 Use (key file or password; output is written only after the integrity check passes):
 ```
@@ -35,5 +39,5 @@ build/kci enc secret.txt secret.kci          # prompts for a password (PBKDF2, 6
 build/kci selftest && build/kci bench
 ```
 Files from v0.5 start with `KCI\x03`; files made by v0.4 (`KCI\x02`) or v0.3 (`KCI\x01`) cannot be decrypted by v0.5
-(new rotation table, D-036, D-037).
+(new rotation table, specification §4.3).
 The original 2023 Python versions live in `legacy/python/`. Licensed under the Apache License 2.0 (`LICENSE`).

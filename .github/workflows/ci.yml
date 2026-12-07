@@ -5,6 +5,7 @@
 #     macOS minutes count 10x there)
 #   - every job has a short timeout; superseded runs are cancelled
 #   - no schedules, no caches, no uploaded artifacts or packages, no third-party actions, no secrets
+# macOS runs in macos.yml (main and manual runs only): GitHub's macOS arm64 runners are often not acquired for 15+ minutes.
 # Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
 name: ci
 
@@ -41,7 +42,6 @@ jobs:
           - { os: ubuntu-24.04,     cc: gcc,   name: linux-x86_64-gcc }
           - { os: ubuntu-24.04,     cc: clang, name: linux-x86_64-clang }
           - { os: ubuntu-24.04-arm, cc: gcc,   name: linux-arm64-gcc }
-          - { os: macos-15,         cc: clang, name: macos-arm64-clang }
     name: test (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     steps:
