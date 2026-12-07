@@ -1,0 +1,16 @@
+env,cpu,Intel(R) Core(TM) i7-8700T CPU @ 2.40GHz
+env,compiler,13.3.0
+env,cflags,gcc -O2 (this tree)
+env,kci_impl,avx2
+env,openssl,OpenSSL 3.0.13 30 Jan 2024
+env,libsodium,1.0.18 (aes-gcm available)
+env,tsc_ghz,2.4000
+env,core_ghz,3.9767
+columns,ct,target,impl,crop_percentile,n_fixed,n_random,mean_fixed_tsc,mean_random_tsc,t
+ct,aead1500,avx2,1.000,2500264,2499736,3520.54,3519.99,1.091
+ct,aead1500,avx2,0.999,2498175,2497691,3509.36,3509.35,0.024
+ct,aead1500,avx2,0.990,2474709,2474335,3500.38,3500.34,1.200
+ct,aead1500,avx2,0.950,2371988,2372266,3494.39,3494.39,-0.115
+ct,aead1500,avx2,0.900,2228502,2228985,3491.31,3491.32,-0.709
+ct,aead1500,avx2,0.750,1815892,1816194,3485.71,3485.72,-0.461
+ct,aead1500,avx2,0.500,1127193,1126330,3477.96,3477.95,1.165

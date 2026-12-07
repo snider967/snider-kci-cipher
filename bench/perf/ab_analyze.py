@@ -5,7 +5,7 @@
 Writes summary.md in that directory. "old" and "new" are separate processes, so old/new is unpaired: ratio of medians
 with a conservative interval (lo_old / hi_new, hi_old / lo_new) from distribution-free 95 % order-statistic CIs.
 KCI vs OpenSSL inside the same process is paired by (run, round): median of per-round ratios with its order-statistic CI.
-The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305) or E-002 (Q1-Q7, gcc spills),
+The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305), E-002 (Q1-Q7, gcc spills) or E-003 (T1-T7, AVX2 tail path),
 chosen by the `experiment` line of meta.csv (default E-001). Only the compilers present in the data are analysed.
 """
 import csv, glob, gzip, math, os, re, statistics, sys
@@ -126,14 +126,14 @@ M = 1 << 20
 def verdict(ok): return '**pass**' if ok else '**FAIL**'
 def ct_checks(tag):
     if not CT: return
-    for t in ['poly1k', 'aead1k', 'aead64']:
-        if t in CT:
+    for t in [t for t in CT if t != 'memcmp']:
+        if True:
             m = max(abs(x[2]) for x in CT[t]); w(f'- {tag} {t}: max |t| = {m:.2f}; needs < 4.5: {verdict(m < 4.5)}')
     if 'memcmp' in CT:
         m = max(abs(x[2]) for x in CT['memcmp']); w(f'- {tag} control memcmp: max |t| = {m:.1f}; must be > 10: {verdict(m > 10)}')
 def unchanged(r): return (r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03)
-def controls(tag, cc):
-    for o in [('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
+def controls(tag, cc, stream_is_control=True):
+    for o in ([('kci', 'KCI-20', 'stream')] if stream_is_control else []) + [('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
         bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
         w(f'- {tag} {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
           + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
@@ -177,6 +177,32 @@ elif EXP == 'E-002':
       w(f'- Q7 {cc}: enc 1 MiB ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs 0.97-1.03: {verdict(0.97 <= r[0] <= 1.03)}')
     controls('Q5', cc)
   ct_checks('Q6')
+elif EXP == 'E-003':
+  # registered 2026-12-07 before the run, after a pilot microbenchmark of kci_stream_xor (vault: Performance-Notes, E-003)
+  def at_least(tag, cc, o, size, lo_min, pred):
+    r = R[(cc,) + o + (size,)]
+    w(f'- {tag} {cc}: {o[1]} {o[2]} {human(size)} speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs lower bound >= {lo_min} '
+      f'(predicted {pred[0]}-{pred[1]}): {verdict(r[1] >= lo_min)} (prediction {"met" if pred[0] <= r[0] <= pred[1] else "missed"})')
+  ST, AE = ('kci', 'KCI-20', 'stream'), ('kci', 'KCI-20-Poly1305', 'aead-enc')
+  for cc in CCS:
+    at_least('T1', cc, ST, 1500, 3.0, (3.5, 5.5))
+    at_least('T2', cc, ST, 256, 2.0, (2.0, 3.0))
+    at_least('T2', cc, ST, 1024, 2.0, (2.5, 3.5))
+    at_least('T3', cc, AE, 1500, 1.5, (1.8, 3.0))
+    at_least('T3', cc, AE, 256, 1.2, (1.3, 2.0))
+    for o in [ST, AE]:
+      for s in [16, 64]:
+        r = R[(cc,) + o + (s,)]
+        w(f'- T4 {cc}: {o[1]} {o[2]} {s} B ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]: {verdict(unchanged(r))}')
+    for o in [ST, AE]:
+      bad = [(s, R[(cc,) + o + (s,)][1]) for s in sizes if s >= 65536 and R[(cc,) + o + (s,)][1] < 0.97]
+      w(f'- T5 {cc}: {o[1]} {o[2]} >= 64 KiB, lower bound >= 0.97 (no regression): ' +
+        (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else 'all') + f': {verdict(not bad)}')
+    # Corrected after the run: E-003 changes the KCI stream itself, so it is not a control here. The first analysis reused the
+    # E-002 control set and reported T6 FAIL on the stream's own speed-ups; OpenSSL and libsodium were within 0.97-1.03 either way.
+    controls('T6', cc, stream_is_control=False)
+    w(f'- T6 note: corrected after the run; the first analysis also counted the KCI stream (the treatment) as a control and failed on it')
+  ct_checks('T7')
 w()
 open(os.path.join(D, 'summary.md'), 'w').write('\n'.join(OUT) + '\n')
 print('\n'.join(OUT))
