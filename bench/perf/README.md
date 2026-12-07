@@ -14,6 +14,8 @@ Before/after comparisons of a library change use the same harness and protocol: 
 builds this tree and the BASE commit against `kci_perf.c` and interleaves them, then
 `python3 -I bench/perf/ab_analyze.py bench/perf/results/TAG` writes `summary.md`, with the predictions checked at the end
 (first use: `results/2026-12-06-poly1305-avx2/`, the AVX2 Poly1305).
+`CCS=gcc` limits the study to the compilers installed, `EXP=E-002` picks the pre-registered criteria `ab_analyze.py` checks, `TITLE`
+names the summary (second use: `results/2026-12-07-poly1305-gcc-spills/`, gcc only).
 
 ## What is measured
 | Library | Operations |

@@ -4,14 +4,16 @@
 # runs interleaved across the 4 binaries with a rotating order, randomised cell order inside each round.
 # Writes bench/perf/results/$TAG/ (speed CSVs gzipped, check and ct CSVs, meta.csv). Keep the machine idle.
 #   sh bench/perf/ab_poly1305.sh 2026-12-06-poly1305-avx2 6b9a4c6
+# Env: CCS (compilers, default "gcc clang"), EXP (pre-registered criteria for ab_analyze.py, default E-001), TITLE.
 set -e
 cd "$(dirname "$0")/../.."
 TAG=${1:?tag}; BASE=${2:-origin/main}
+CCS=${CCS:-gcc clang}; EXP=${EXP:-E-001}; TITLE=${TITLE:-AVX2 Poly1305}
 RUNS=${RUNS:-5}; ROUNDS=${ROUNDS:-60}; MS=${MS:-4}; CTN=${CTN:-5000000}
 OUT=bench/perf/results/$TAG; mkdir -p $OUT
 OLD=build-ab-base; rm -rf $OLD; mkdir -p $OLD
 git archive "$BASE" | tar -x -C $OLD
-for cc in gcc clang; do
+for cc in $CCS; do
   # new: this tree (AVX2 dispatch, the default build)
   b=build-perf-$cc-new
   make -s BUILD=$b CC=$cc CFLAGS="-O2" $b/libkci.a
@@ -24,14 +26,14 @@ for cc in gcc clang; do
   $cc -std=c11 -O2 -Wall -Wextra -I$OLD/include -I$OLD/src/core -DKCI_PERF_CFLAGS="\"$cc -O2 (base $BASE)\"" \
       bench/perf/kci_perf.c $OLD/lib-$cc/libkci.a -ldl -lpthread -lm -o $b/kci_perf
 done
-B="gcc-new gcc-old clang-new clang-old"
+B=""; for cc in $CCS; do B="$B $cc-new $cc-old"; done; NB=$(echo $B | wc -w)
 { echo "date,$(date -Is)"; echo "kernel,$(uname -r)"; echo "loadavg_start,$(cat /proc/loadavg)";
   echo "git_new,$(git rev-parse HEAD) + working tree"; echo "git_old,$(git rev-parse "$BASE")";
-  echo "runs,$RUNS"; echo "rounds,$ROUNDS"; echo "batch_ms,$MS"; echo "ct_n,$CTN"; } > $OUT/meta.csv
+  echo "runs,$RUNS"; echo "experiment,$EXP"; echo "title,$TITLE"; echo "rounds,$ROUNDS"; echo "batch_ms,$MS"; echo "ct_n,$CTN"; } > $OUT/meta.csv
 for b in $B; do build-perf-$b/kci_perf check > $OUT/check-$b.csv; done
 i=0
 for run in $(seq 1 $RUNS); do
-  set -- $B; n=$((i % 4)); while [ $n -gt 0 ]; do x=$1; shift; set -- "$@" $x; n=$((n-1)); done
+  set -- $B; n=$((i % NB)); while [ $n -gt 0 ]; do x=$1; shift; set -- "$@" $x; n=$((n-1)); done
   for b in "$@"; do
     echo "speed run $run $b $(date +%T)" >&2
     build-perf-$b/kci_perf speed $run $ROUNDS $MS > $OUT/speed-$b-run$run.csv

@@ -1,0 +1,13 @@
+date,2026-12-07T08:39:28-04:00
+kernel,6.8.0-151-generic
+loadavg_start,0.83 0.89 0.60 1/1382 10256
+git_new,a87249d0fc7ae574769146f4a4e6b7b8f218c6b3 + working tree
+git_old,a87249d0fc7ae574769146f4a4e6b7b8f218c6b3
+runs,5
+experiment,E-002
+title,gcc spills in the AVX2 Poly1305
+rounds,60
+batch_ms,4
+ct_n,5000000
+loadavg_end,1.80 1.71 1.27 1/1389 11866
+date_end,2026-12-07T08:52:47-04:00
