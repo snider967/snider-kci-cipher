@@ -70,9 +70,38 @@ int  kci_avx2_available(void);
  * last, partly used block is written to last[64]. */
 void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
                   const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES]);
-/* Shortest kci_stream_xor run that goes to AVX2: below it, scalar blocks are cheaper than one 8-block group. */
-#ifndef KCI_AVX2_MIN_BYTES
-#define KCI_AVX2_MIN_BYTES 65
+/* NEON 4-block path (src/simd/kci_neon.c): AArch64 with GCC/Clang, little-endian. Always present there (no run-time check).
+ * Same contract as kci_avx2_xor; it computes 4 blocks per 256 bytes, so never more counters than kci_avx2_xor would. */
+#if defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(__ARM_BIG_ENDIAN) && !defined(KCI_NO_SIMD)
+#define KCI_HAVE_NEON 1
+#else
+#define KCI_HAVE_NEON 0
+#endif
+void kci_neon_xor(uint8_t *out, const uint8_t *in, size_t len,
+                  const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES]);
+
+/* The keystream SIMD path of this build and CPU: AVX2 (x86, run-time check), NEON (AArch64) or none. kci_simd_xor has the
+ * kci_avx2_xor contract: the caller keeps blocks ctr .. ctr + 8 * ceil(len / 512) - 1 below the counter limit. */
+static inline int kci_simd_available(void)
+{
+#if KCI_HAVE_AVX2
+    return kci_avx2_available();
+#else
+    return KCI_HAVE_NEON;
+#endif
+}
+static inline void kci_simd_xor(uint8_t *out, const uint8_t *in, size_t len,
+                                const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
+{
+#if KCI_HAVE_AVX2
+    kci_avx2_xor(out, in, len, k, nonce, ctr, last);
+#else
+    kci_neon_xor(out, in, len, k, nonce, ctr, last);
+#endif
+}
+/* Shortest kci_stream_xor run that goes to SIMD: below it, scalar blocks are cheaper than one SIMD call. */
+#ifndef KCI_SIMD_MIN_BYTES
+#define KCI_SIMD_MIN_BYTES 65
 #endif
 /* AVX2 Poly1305 (src/simd/kci_poly1305_avx2.c): h = (...((h + m_0) r + m_1) r ...) r over full 16-byte blocks with the
  * 2^128 bit; blocks is a multiple of 4 and >= 4. h and r in 26-bit limbs (h may exceed 26 bits slightly). */

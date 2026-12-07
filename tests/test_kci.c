@@ -236,7 +236,7 @@ static void test_poly1305_simd(void) {
         }
     }
     CHECK(bad == 0, "Poly1305 long one-shot (AVX2 when available) = scalar pieces: %d of %d differ (%s)", bad, n,
-          kci_avx2_available() && KCI_HAVE_AVX2 ? "avx2" : "scalar only");
+          kci_avx2_available() && KCI_HAVE_AVX2 ? "avx2" : "scalar only");   /* Poly1305 SIMD is AVX2 only */
 }
 
 static void test_aead_rfc8439(void) {
@@ -480,21 +480,21 @@ static void test_simd_matches_portable(void) {
         kci_key k; kci_key_setup(&k, key);
 
         /* direct call of the 8-block kernel */
-        if (kci_avx2_available()) {
+        if (kci_simd_available()) {
             uint32_t nw[3]; for (int i = 0; i < 3; i++) nw[i] = kci_load32(nonce + 4 * i);
             uint32_t ctr = (t % 3 == 0) ? 0xfffffff8u - 8u * (uint32_t)(t % 2) : (uint32_t)t * 1000u;
             uint8_t last[64];
-            kci_avx2_xor(a, in, 1024, &k, nw, ctr, last);
+            kci_simd_xor(a, in, 1024, &k, nw, ctr, last);
             ref_xor(b, in, 1024, &k, nonce, ctr);
-            CHECK(memcmp(a, b, 1024) == 0, "AVX2 kernel != portable, key %d ctr 0x%08x", t, (unsigned)ctr);
+            CHECK(memcmp(a, b, 1024) == 0, "SIMD kernel != portable, key %d ctr 0x%08x", t, (unsigned)ctr);
             if (ctr <= 0xfffffff0u) {                     /* partial final group: 1000 bytes = 15 full blocks + 40 bytes */
                 static const uint8_t zero[64];
                 uint8_t ks[64];
-                kci_avx2_xor(a, in, 1000, &k, nw, ctr, last);
+                kci_simd_xor(a, in, 1000, &k, nw, ctr, last);
                 ref_xor(b, in, 1000, &k, nonce, ctr);
                 ref_xor(ks, zero, 64, &k, nonce, ctr + 15);
                 CHECK(memcmp(a, b, 1000) == 0 && memcmp(last, ks, 64) == 0,
-                      "AVX2 kernel partial group != portable, key %d ctr 0x%08x", t, (unsigned)ctr);
+                      "SIMD kernel partial group != portable, key %d ctr 0x%08x", t, (unsigned)ctr);
             }
         }
 

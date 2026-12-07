@@ -38,14 +38,14 @@ int kci_stream_xor(kci_stream *s, uint8_t *out, const uint8_t *in, size_t len)
         s->used += (uint32_t)take;
         out += take; in += take; len -= take;
     }
-    /* 8 blocks at a time with AVX2 when the CPU has it (same output as the portable path; tested in tests/).
+    /* 8 blocks at a time with AVX2 (4 per pass with NEON) when the CPU has it (same output as the portable path; tested in tests/).
      * A final partial group also goes to AVX2 when its 8 counters fit below the limit: the unused blocks are computed and
      * discarded, which is still cheaper than 2-7 scalar blocks. Near the counter limit only whole groups do. */
-    if (len >= KCI_AVX2_MIN_BYTES && kci_avx2_available()) {
+    if (len >= KCI_SIMD_MIN_BYTES && kci_simd_available()) {
         const uint64_t groups_all = (len + 8 * KCI_BLOCK_BYTES - 1) / (8 * KCI_BLOCK_BYTES);
         size_t n = (s->next_ctr + groups_all * 8 <= KCI_CTR_END) ? len : len - len % (8 * KCI_BLOCK_BYTES);
         if (n) {
-            kci_avx2_xor(out, in, n, &s->key, s->nonce, (uint32_t)s->next_ctr, s->buf);  /* limit check above: no wrap */
+            kci_simd_xor(out, in, n, &s->key, s->nonce, (uint32_t)s->next_ctr, s->buf);  /* limit check above: no wrap */
             s->next_ctr += (n + KCI_BLOCK_BYTES - 1) / KCI_BLOCK_BYTES;
             if (n % KCI_BLOCK_BYTES) s->used = (uint32_t)(n % KCI_BLOCK_BYTES);   /* s->buf holds that block's keystream */
             out += n; in += n; len -= n;
@@ -78,5 +78,5 @@ int kci_stream_xor(kci_stream *s, uint8_t *out, const uint8_t *in, size_t len)
 
 const char *kci_impl(void)
 {
-    return kci_avx2_available() ? "avx2" : "portable";
+    return KCI_HAVE_NEON ? "neon" : kci_avx2_available() ? "avx2" : "portable";
 }
