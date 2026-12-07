@@ -10,6 +10,7 @@ set -e
 cd "$(dirname "$0")/../.."
 TAG=${1:?tag}; BASE=${2:-origin/main}
 CCS=${CCS:-gcc clang}; CT=${CT:-poly1k aead1k aead64 memcmp}; EXP=${EXP:-E-001}; TITLE=${TITLE:-AVX2 Poly1305}
+export KCI_PERF_BASELINES=1   # baselines (drift controls) in every build, portable ones too
 RUNS=${RUNS:-5}; ROUNDS=${ROUNDS:-60}; MS=${MS:-4}; CTN=${CTN:-5000000}
 OUT=bench/perf/results/$TAG; mkdir -p $OUT
 OLD=build-ab-base; rm -rf $OLD; mkdir -p $OLD

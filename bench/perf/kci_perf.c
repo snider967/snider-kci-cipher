@@ -287,11 +287,13 @@ static const op_t OPS[] = {
 };
 #define NOPS (sizeof OPS / sizeof OPS[0])
 
-/* the portable build measures only the KCI library (baselines do not depend on it) */
+/* A portable build measures only the KCI library (baselines do not depend on it; run_study.sh measures them in the SIMD
+ * build), unless KCI_PERF_BASELINES is set: ab_poly1305.sh sets it, because there a portable "old" build (ARM64 before NEON)
+ * needs the baselines as drift controls. Every SIMD build (avx2, neon) measures them. */
 static int op_in_build(const op_t *o)
 {
     if (!o->avail()) return 0;
-    if (strcmp(kci_impl(), "avx2") != 0 && strcmp(o->lib, "kci") != 0 && strcmp(o->lib, "kci-engine") != 0) return 0;
+    if (!strcmp(kci_impl(), "portable") && !getenv("KCI_PERF_BASELINES") && strcmp(o->lib, "kci") != 0 && strcmp(o->lib, "kci-engine") != 0) return 0;
     return 1;
 }
 
