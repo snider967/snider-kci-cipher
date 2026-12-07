@@ -116,8 +116,8 @@
 - P6 clang: control openssl ChaCha20-Poly1305 aead-enc: ratios outside 0.97-1.03 at 0 of 10 sizes : **pass**
 - P6 clang: control libsodium ChaCha20-Poly1305 aead-enc: ratios outside 0.97-1.03 at 0 of 10 sizes : **pass**
 - P7 clang: KCI/OpenSSL time at 1 MiB 1.906 -> 1.127 [1.122, 1.133]; predicted 1.0-1.3: **pass**
-- P8 poly1k: max |t| = 0.58; needs < 4.5: **pass**
 - P8 aead1k: max |t| = 2.14; needs < 4.5: **pass**
 - P8 aead64: max |t| = 2.08; needs < 4.5: **pass**
+- P8 poly1k: max |t| = 0.58; needs < 4.5: **pass**
 - P8 control memcmp: max |t| = 15496.6; must be > 10: **pass**
 

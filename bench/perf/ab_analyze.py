@@ -72,6 +72,7 @@ OPS = [('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-
        ('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc'),
        ('openssl', 'AES-256-GCM', 'aead-enc')]
 R = {}
+OPS = [o for o in OPS if all(S.get((f'{cc}-{v}',) + o + (sz,)) for cc in CCS for v in ('old', 'new') for sz in sizes)]  # what this machine has
 for cc in CCS:
     w(f'## {cc}: speed-up old/new (time ratio; > 1 = new is faster), 95 % conservative interval')
     w()
@@ -88,13 +89,14 @@ for cc in CCS:
     w()
     w('| Op | build | 64 B | 1500 B | 16 KiB | 1 MiB | cpb at 1 MiB |')
     w('|---|---|---|---|---|---|---|')
-    for o in OPS[:4] + [('openssl', 'ChaCha20-Poly1305', 'aead-enc')]:
+    for o in [o for o in OPS[:4] + [('openssl', 'ChaCha20-Poly1305', 'aead-enc')] if o in OPS]:
         for v in ['old', 'new']:
             st = {s: stat((f'{cc}-{v}',) + o + (s,)) for s in [64, 1500, 16384, 1 << 20]}
             m = st[1 << 20]
             w(f'| {o[0]} {o[1]} {o[2]} | {v} | ' + ' | '.join(f'{s / st[s]["med"] * 1e3:.0f}' for s in st) +
               f' | {m["med"] * m["ghz"] / (1 << 20):.2f} |')
     w()
+    if ('openssl', 'ChaCha20-Poly1305', 'aead-enc') not in OPS: continue
     w(f'### {cc}: KCI AEAD / OpenSSL ChaCha20-Poly1305 time, paired per round (same process)')
     w()
     w('| build | ' + ' | '.join(human(s) for s in sizes) + ' |')
@@ -133,7 +135,7 @@ def ct_checks(tag):
         m = max(abs(x[2]) for x in CT['memcmp']); w(f'- {tag} control memcmp: max |t| = {m:.1f}; must be > 10: {verdict(m > 10)}')
 def unchanged(r): return (r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03)
 def controls(tag, cc, stream_is_control=True):
-    for o in ([('kci', 'KCI-20', 'stream')] if stream_is_control else []) + [('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
+    for o in [o for o in ([('kci', 'KCI-20', 'stream')] if stream_is_control else []) + [('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')] if o in OPS]:
         bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
         w(f'- {tag} {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
           + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
