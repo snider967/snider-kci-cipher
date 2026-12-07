@@ -1,0 +1,16 @@
+env,cpu,?
+env,compiler,13.3.0
+env,cflags,gcc -O2 (this tree)
+env,kci_impl,neon
+env,openssl,OpenSSL 3.0.13 30 Jan 2024
+env,libsodium,1.0.18 (no aes-gcm)
+env,tsc_ghz,1.0000
+env,core_ghz,3.3929
+columns,ct,target,impl,crop_percentile,n_fixed,n_random,mean_fixed_tsc,mean_random_tsc,t
+ct,poly1k,neon,1.000,500627,499373,507.70,507.46,1.394
+ct,poly1k,neon,0.999,500215,498988,506.12,506.12,0.317
+ct,poly1k,neon,0.990,497427,496252,505.98,505.98,0.593
+ct,poly1k,neon,0.950,497427,496252,505.98,505.98,0.593
+ct,poly1k,neon,0.900,497427,496252,505.98,505.98,0.593
+ct,poly1k,neon,0.750,372403,371742,503.96,503.96,0.691
+ct,poly1k,neon,0.500,372403,371742,503.96,503.96,0.691

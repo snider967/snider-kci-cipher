@@ -1,0 +1,14 @@
+date,2026-12-07T14:47:29+00:00
+kernel,7.0.0-1020-azure
+loadavg_start,0.37 0.15 0.05 1/264 2706
+git_new,4d6655c1dc66e9ee6c8ebb2937440d739d5b6953 + working tree
+git_old,39e201a3b204a54483360a76c1019fc5193c3067
+runs,4
+experiment,E-006
+title,NEON byte-table rotations, 8 blocks per pass, NEON Poly1305 (GitHub ubuntu-24.04-arm runner)
+rounds,36
+batch_ms,4
+ct_n,1000000
+newflags,
+loadavg_end,1.12 1.07 0.71 1/249 2938
+date_end,2026-12-07T15:01:16+00:00
