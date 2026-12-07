@@ -70,9 +70,63 @@ int  kci_avx2_available(void);
  * last, partly used block is written to last[64]. */
 void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
                   const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES]);
-/* Shortest kci_stream_xor run that goes to AVX2: below it, scalar blocks are cheaper than one 8-block group. */
-#ifndef KCI_AVX2_MIN_BYTES
-#define KCI_AVX2_MIN_BYTES 65
+/* NEON 4-block path (src/simd/kci_neon.c): AArch64 with GCC/Clang, little-endian. Always present there (no run-time check).
+ * Same contract as kci_avx2_xor; it computes 4 blocks per 256 bytes, so never more counters than kci_avx2_xor would. */
+#if defined(__aarch64__) && (defined(__GNUC__) || defined(__clang__)) && !defined(__ARM_BIG_ENDIAN) && !defined(KCI_NO_SIMD)
+#define KCI_HAVE_NEON 1
+#else
+#define KCI_HAVE_NEON 0
+#endif
+void kci_neon_xor(uint8_t *out, const uint8_t *in, size_t len,
+                  const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES]);
+
+/* The keystream SIMD path of this build and CPU: AVX2 (x86, run-time check), NEON (AArch64) or none. kci_simd_xor has the
+ * kci_avx2_xor contract with KCI_SIMD_GROUP_BYTES (below): the caller keeps every block it computes below the counter limit. */
+static inline int kci_simd_available(void)
+{
+#if KCI_HAVE_AVX2
+    return kci_avx2_available();
+#else
+    return KCI_HAVE_NEON;
+#endif
+}
+static inline void kci_simd_xor(uint8_t *out, const uint8_t *in, size_t len,
+                                const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
+{
+#if KCI_HAVE_AVX2
+    kci_avx2_xor(out, in, len, k, nonce, ctr, last);
+#else
+    kci_neon_xor(out, in, len, k, nonce, ctr, last);
+#endif
+}
+/* When SIMD pays, per path. One 8-block AVX2 call costs less than two scalar blocks (i7-8700T); one 4-block NEON pass costs
+ * about 2.3 scalar blocks (GitHub ubuntu-24.04-arm runner, 2026-12-07 pilot), so NEON is used only where it saves a block.
+ *   KCI_SIMD_GROUP_BYTES  bytes one SIMD pass covers; kci_simd_xor computes blocks ctr .. ctr + (GROUP/64) * ceil(len / GROUP) - 1.
+ *   KCI_SIMD_MIN_BYTES    shortest kci_stream_xor run that goes to SIMD.
+ *   KCI_SIMD_TAIL_SCALAR  a final partial pass of at most this many bytes is left to scalar blocks.
+ *   KCI_SIMD_SHORT_MIN    shortest one-shot AEAD message that gets block 0 and its keystream from one SIMD call (kci_aead.c). */
+#if KCI_HAVE_NEON
+#define KCI_SIMD_GROUP_BYTES 256
+#ifndef KCI_SIMD_MIN_BYTES
+#define KCI_SIMD_MIN_BYTES   129
+#endif
+#ifndef KCI_SIMD_TAIL_SCALAR
+#define KCI_SIMD_TAIL_SCALAR 128
+#endif
+#ifndef KCI_SIMD_SHORT_MIN
+#define KCI_SIMD_SHORT_MIN   65
+#endif
+#else
+#define KCI_SIMD_GROUP_BYTES 512
+#ifndef KCI_SIMD_MIN_BYTES
+#define KCI_SIMD_MIN_BYTES   65
+#endif
+#ifndef KCI_SIMD_TAIL_SCALAR
+#define KCI_SIMD_TAIL_SCALAR 0
+#endif
+#ifndef KCI_SIMD_SHORT_MIN
+#define KCI_SIMD_SHORT_MIN   1
+#endif
 #endif
 /* AVX2 Poly1305 (src/simd/kci_poly1305_avx2.c): h = (...((h + m_0) r + m_1) r ...) r over full 16-byte blocks with the
  * 2^128 bit; blocks is a multiple of 4 and >= 4. h and r in 26-bit limbs (h may exceed 26 bits slightly). */

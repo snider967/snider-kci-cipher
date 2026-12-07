@@ -22,7 +22,9 @@
 #include <string.h>
 #include <math.h>
 #include <time.h>
+#if defined(__x86_64__) || defined(__i386__)
 #include <x86intrin.h>
+#endif
 #include "kci/kci.h"
 #include "kci_internal.h"
 
@@ -31,7 +33,14 @@
 #endif
 
 /* ------------------------------------------------------------------ timing */
+#if defined(__x86_64__) || defined(__i386__)
 static inline uint64_t tsc(void) { _mm_lfence(); uint64_t t = __rdtsc(); _mm_lfence(); return t; }
+#elif defined(__aarch64__)
+/* AArch64: the generic timer (fixed frequency, often 24 MHz-1 GHz, so coarser than a TSC); isb keeps it in program order */
+static inline uint64_t tsc(void) { uint64_t t; __asm__ volatile("isb\n\tmrs %0, cntvct_el0\n\tisb" : "=r"(t) :: "memory"); return t; }
+#else
+#error "kci_perf: no cycle counter for this architecture"
+#endif
 static double now_ns(void)
 {
     struct timespec ts;
@@ -52,10 +61,16 @@ static double core_ghz(void)
     double t0 = now_ns();
     __asm__ volatile(
         "1:\n\t"
+#if defined(__x86_64__) || defined(__i386__)
         "add $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\t"
         "add $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\tadd $1, %1\n\t"
         "dec %0\n\tjnz 1b\n\t"
-        : "+r"(n), "+r"(x));
+#else
+        "add %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\t"
+        "add %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\tadd %1, %1, #1\n\t"
+        "subs %0, %0, #1\n\tb.ne 1b\n\t"
+#endif
+        : "+r"(n), "+r"(x) :: "cc");
     double t1 = now_ns();
     return 20000000.0 * 10.0 / (t1 - t0);
 }
@@ -272,11 +287,13 @@ static const op_t OPS[] = {
 };
 #define NOPS (sizeof OPS / sizeof OPS[0])
 
-/* the portable build measures only the KCI library (baselines do not depend on it) */
+/* A portable build measures only the KCI library (baselines do not depend on it; run_study.sh measures them in the SIMD
+ * build), unless KCI_PERF_BASELINES is set: ab_poly1305.sh sets it, because there a portable "old" build (ARM64 before NEON)
+ * needs the baselines as drift controls. Every SIMD build (avx2, neon) measures them. */
 static int op_in_build(const op_t *o)
 {
     if (!o->avail()) return 0;
-    if (strcmp(kci_impl(), "avx2") != 0 && strcmp(o->lib, "kci") != 0 && strcmp(o->lib, "kci-engine") != 0) return 0;
+    if (!strcmp(kci_impl(), "portable") && !getenv("KCI_PERF_BASELINES") && strcmp(o->lib, "kci") != 0 && strcmp(o->lib, "kci-engine") != 0) return 0;
     return 1;
 }
 

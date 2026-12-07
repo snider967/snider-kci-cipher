@@ -26,13 +26,16 @@ void kci_aead_init(kci_aead_ctx *c, const kci_key *k, const uint8_t nonce[KCI_NO
     kci_stream_init(&c->stream, k, nonce, 1);       /* message keystream starts at counter 1 */
 }
 
-/* Short one-shot messages (1..448 bytes) on AVX2: block 0 (the Poly1305 key) and the message keystream (counters 1..7) come
- * from one 8-block AVX2 call, which costs less than two scalar blocks. tmp = block 0 || (in XOR keystream). Same output as
- * the streaming path (tested). */
+/* Short one-shot messages (up to 448 bytes) with SIMD: block 0 (the Poly1305 key) and the message keystream (counters 1..7)
+ * come from one SIMD call. tmp = block 0 || (in XOR keystream). Same output as the streaming path (tested).
+ * AVX2: one 8-block call costs less than two scalar blocks, so every length 1..448 uses it. NEON (4 blocks per pass): only when
+ * block 0 rides in a pass the message needs anyway (65..192 and 257..448 bytes); otherwise block 0 is cheaper as a scalar block. */
 #define KCI_AEAD_SHORT_MAX (7 * KCI_BLOCK_BYTES)
 static int use_short(size_t len)
 {
-    return KCI_HAVE_AVX2 && len >= 1 && len <= KCI_AEAD_SHORT_MAX && kci_avx2_available();
+    const size_t g = KCI_SIMD_GROUP_BYTES;
+    return len >= KCI_SIMD_SHORT_MIN && len <= KCI_AEAD_SHORT_MAX
+        && (len + KCI_BLOCK_BYTES + g - 1) / g == (len + g - 1) / g && kci_simd_available();
 }
 static void short_xor(uint8_t tmp[8 * KCI_BLOCK_BYTES], const uint8_t *in, size_t len,
                       const kci_key *k, const uint8_t nonce[KCI_NONCE_BYTES])
@@ -42,7 +45,7 @@ static void short_xor(uint8_t tmp[8 * KCI_BLOCK_BYTES], const uint8_t *in, size_
     for (int i = 0; i < 3; i++) nw[i] = kci_load32(nonce + 4 * i);
     memset(tmp, 0, KCI_BLOCK_BYTES);
     memcpy(tmp + KCI_BLOCK_BYTES, in, len);
-    kci_avx2_xor(tmp, tmp, KCI_BLOCK_BYTES + len, k, nw, 0, last);   /* counters 0..7: no wrap */
+    kci_simd_xor(tmp, tmp, KCI_BLOCK_BYTES + len, k, nw, 0, last);   /* counters 0..7: no wrap */
     kci_wipe(last, sizeof last);
 }
 

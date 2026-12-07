@@ -5,7 +5,8 @@
 Writes summary.md in that directory. "old" and "new" are separate processes, so old/new is unpaired: ratio of medians
 with a conservative interval (lo_old / hi_new, hi_old / lo_new) from distribution-free 95 % order-statistic CIs.
 KCI vs OpenSSL inside the same process is paired by (run, round): median of per-round ratios with its order-statistic CI.
-The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305), E-002 (Q1-Q7, gcc spills), E-003 (T1-T7, AVX2 tail path) or E-004 (S1-S7, short messages),
+The pre-registered criteria are checked mechanically at the end: E-001 (P1-P8, AVX2 Poly1305), E-002 (Q1-Q7, gcc spills), E-003 (T1-T7, AVX2 tail path), E-004 (S1-S8, short messages)
+or E-005 (V1-V9, NEON keystream on ARM64),
 chosen by the `experiment` line of meta.csv (default E-001). Only the compilers present in the data are analysed.
 """
 import csv, glob, gzip, math, os, re, statistics, sys
@@ -72,6 +73,7 @@ OPS = [('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-
        ('kci', 'KCI-20', 'stream'), ('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc'),
        ('openssl', 'AES-256-GCM', 'aead-enc')]
 R = {}
+OPS = [o for o in OPS if all(S.get((f'{cc}-{v}',) + o + (sz,)) for cc in CCS for v in ('old', 'new') for sz in sizes)]  # what this machine has
 for cc in CCS:
     w(f'## {cc}: speed-up old/new (time ratio; > 1 = new is faster), 95 % conservative interval')
     w()
@@ -88,13 +90,14 @@ for cc in CCS:
     w()
     w('| Op | build | 64 B | 1500 B | 16 KiB | 1 MiB | cpb at 1 MiB |')
     w('|---|---|---|---|---|---|---|')
-    for o in OPS[:4] + [('openssl', 'ChaCha20-Poly1305', 'aead-enc')]:
+    for o in [o for o in OPS[:4] + [('openssl', 'ChaCha20-Poly1305', 'aead-enc')] if o in OPS]:
         for v in ['old', 'new']:
             st = {s: stat((f'{cc}-{v}',) + o + (s,)) for s in [64, 1500, 16384, 1 << 20]}
             m = st[1 << 20]
             w(f'| {o[0]} {o[1]} {o[2]} | {v} | ' + ' | '.join(f'{s / st[s]["med"] * 1e3:.0f}' for s in st) +
               f' | {m["med"] * m["ghz"] / (1 << 20):.2f} |')
     w()
+    if ('openssl', 'ChaCha20-Poly1305', 'aead-enc') not in OPS: continue
     w(f'### {cc}: KCI AEAD / OpenSSL ChaCha20-Poly1305 time, paired per round (same process)')
     w()
     w('| build | ' + ' | '.join(human(s) for s in sizes) + ' |')
@@ -133,12 +136,13 @@ def ct_checks(tag):
         m = max(abs(x[2]) for x in CT['memcmp']); w(f'- {tag} control memcmp: max |t| = {m:.1f}; must be > 10: {verdict(m > 10)}')
 def unchanged(r): return (r[1] <= 1 <= r[2]) or (0.97 <= r[1] and r[2] <= 1.03)
 def controls(tag, cc, stream_is_control=True):
-    for o in ([('kci', 'KCI-20', 'stream')] if stream_is_control else []) + [('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')]:
+    for o in [o for o in ([('kci', 'KCI-20', 'stream')] if stream_is_control else []) + [('openssl', 'ChaCha20-Poly1305', 'aead-enc'), ('libsodium', 'ChaCha20-Poly1305', 'aead-enc')] if o in OPS]:
         bad = [(s, R[(cc,) + o + (s,)][0]) for s in sizes if not 0.97 <= R[(cc,) + o + (s,)][0] <= 1.03]
         w(f'- {tag} {cc}: control {o[0]} {o[1]} {o[2]}: ratios outside 0.97-1.03 at {len(bad)} of {len(sizes)} sizes '
           + (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else '') + f': {verdict(not bad)}')
-w(f'## Pre-registered criteria ({EXP})')
-w()
+if EXP != 'none':
+    w(f'## Pre-registered criteria ({EXP})')
+    w()
 if EXP == 'E-001':
   for cc in CCS:
       r = R[(cc, 'kci', 'KCI-20-Poly1305', 'aead-enc', M)]
@@ -224,6 +228,34 @@ elif EXP == 'E-004':
         (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else 'all') + f': {verdict(not bad)}')
     controls('S7', cc, stream_is_control=False)
   ct_checks('S8')
+elif EXP == 'E-005':
+  # registered 2026-12-07 before the run, after the ARM64 pilot (ci-arm64-pilot) and the per-path thresholds that followed it
+  # (vault: Performance-Notes, E-005). Predictions are per compiler: (gcc, clang).
+  def at_least(tag, cc, o, size, lo_min, pred):
+    p = pred[0] if cc == 'gcc' else pred[1]
+    r = R[(cc,) + o + (size,)]
+    w(f'- {tag} {cc}: {o[1]} {o[2]} {human(size)} speed-up {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}]; needs lower bound >= {lo_min} '
+      f'(predicted {p[0]}-{p[1]}): {verdict(r[1] >= lo_min)} (prediction {"met" if p[0] <= r[0] <= p[1] else "missed"})')
+  ST, AE, AD = ('kci', 'KCI-20', 'stream'), ('kci', 'KCI-20-Poly1305', 'aead-enc'), ('kci', 'KCI-20-Poly1305', 'aead-dec')
+  NOREG = ((0.98, 1.02), (0.98, 1.02))
+  for cc in CCS:
+    at_least('V1', cc, AE, 16, 0.97, NOREG)
+    at_least('V1', cc, AE, 64, 0.97, NOREG)
+    at_least('V1', cc, AD, 16, 0.97, NOREG)
+    r = R[(cc,) + ST + (64,)]
+    w(f'- V2 {cc}: KCI-20 stream 64 B ratio {r[0]:.3f} [{r[1]:.3f}, {r[2]:.3f}] (scalar in both): {verdict(unchanged(r))}')
+    at_least('V3', cc, ST, 256, 1.25, ((1.6, 1.8), (1.3, 1.45)))
+    at_least('V4', cc, AE, 256, 1.05, ((1.25, 1.45), (1.10, 1.25)))
+    at_least('V5', cc, AE, 1024, 1.15, ((1.4, 1.55), (1.2, 1.32)))
+    at_least('V5', cc, AE, 1500, 1.15, ((1.4, 1.55), (1.2, 1.32)))
+    at_least('V6', cc, AE, M, 1.2, ((1.45, 1.6), (1.22, 1.35)))
+    at_least('V6', cc, ST, M, 1.25, ((1.65, 1.8), (1.3, 1.45)))
+    for o in [ST, AE]:
+      bad = [(s, R[(cc,) + o + (s,)][1]) for s in sizes if s >= 256 and R[(cc,) + o + (s,)][1] < 1.0]
+      w(f'- V7 {cc}: {o[1]} {o[2]} >= 256 B, lower bound >= 1.0: ' +
+        (', '.join(f'{human(s)} {x:.3f}' for s, x in bad) if bad else 'all') + f': {verdict(not bad)}')
+    controls('V8', cc, stream_is_control=False)
+  ct_checks('V9')
 w()
 open(os.path.join(D, 'summary.md'), 'w').write('\n'.join(OUT) + '\n')
 print('\n'.join(OUT))
