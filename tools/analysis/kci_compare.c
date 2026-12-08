@@ -8,6 +8,9 @@
  *   kci_compare pnb R r LOGN DECKS   PNB key recovery (Aumasson et al.): ChaCha20 vs KCI-20 with known deck, and with wrong picks
  *   kci_compare pnbsweep R r LOGN DECKS   same, PNB-set size swept and the cheapest re-measured (E-012, post hoc)
  *   kci_compare pnbtail R r LOGN D0 D1    pnbsweep on KCI decks D0..D1-1 only, with their picks (E-013, weak-deck tail)
+ *   kci_compare pnbrepeat R r LOGN LOGG SEEDX LIST   pnbsweep on listed instances (chacha / deck index), 2^LOGG neutrality samples,
+ *                                    seeds XOR (SEEDX << 40); SEEDX 0, LOGG 12 = E-012/E-013 exactly (E-021 Parts A, B)
+ *   kci_compare pnbback R r LOGN P0..P(r-1)   fixed forward prefix, every backward pick tuple swept (E-021 Part C)
  *   kci_compare pnbprefix R r LOGS LOGN TOP NBACK   all 8^r forward prefixes screened, strongest TOP x NBACK backward picks swept (E-013b)
  *   kci_compare dlbias R LOGN DECKS      differential-linear masks (single, adjacent pair, column pair, column parity) at R rounds (E-015)
  *   kci_compare relkey N                 related keys: do 1-/2-bit key flips keep deck picks more often than chance? (B5)
@@ -616,12 +619,13 @@ static double pn_log2_time(int m, double eps)
     return best;
 }
 
+static int pn_glog = 12;                                           /* log2 neutrality samples per key bit (E-012/E-013: 12) */
 static void pn_gamma(const pn_inst *I, const pn_diff *D, int R, int r, uint64_t seed, double gam[256])
 {
     #pragma omp parallel for schedule(dynamic, 4)
     for (int i = 0; i < 256; i++) {
         uint64_t rs = seed ^ 0x9e11ull ^ ((uint64_t)i << 20);
-        long same = 0; const long n = 1L << 12;
+        long same = 0; const long n = 1L << pn_glog;
         for (long k = 0; k < n; k++) {
             uint64_t r0 = rs;                                       /* same sample twice: correct key, then key bit i flipped */
             const int b0 = pn_sample(I, D, R, r, NULL, -1, 0, &rs, NULL);
@@ -681,12 +685,20 @@ static void pn_top(const int order[256], int n, uint32_t mask[8])
 
 static pn_diff (*PN_BEST)(const pn_inst *, int, int, uint64_t) = pn_best;   /* pnbmask switches to the multi-bit search */
 static const char *pn_od_name(const pn_diff *D);
+static void pn_sweep_d(const char *name, const pn_inst *I, const pn_diff *Dp, int R, int r, int logn, uint64_t seed);
 static void pn_sweep(const char *name, const pn_inst *I, int R, int r, int logn, uint64_t seed)
+{
+    const pn_diff D = PN_BEST(I, r, 18, seed);
+    pn_sweep_d(name, I, &D, R, r, logn, seed);
+}
+
+/* pn_sweep with the (ID, OD) given: pnbback reuses one forward search for every backward tuple */
+static void pn_sweep_d(const char *name, const pn_inst *I, const pn_diff *Dp, int R, int r, int logn, uint64_t seed)
 {
     static const int size[] = { 64, 80, 96, 104, 112, 116, 120, 124, 128, 132, 136, 140, 144, 148, 152, 156, 160, 168, 176, 192, 208, 224 };
     const int ns = (int)(sizeof size / sizeof size[0]);
     const double noise = 6.0 / sqrt((double)(1L << logn));
-    pn_diff D = PN_BEST(I, r, 18, seed);
+    const pn_diff D = *Dp;
     double gam[256]; pn_gamma(I, &D, R, r, seed, gam);
     int order[256]; for (int i = 0; i < 256; i++) order[i] = i;
     pn_rank_gam = gam; qsort(order, 256, sizeof order[0], pn_rank_cmp);
@@ -749,6 +761,65 @@ static void cmd_pnbtail(int R, int r, int logn, int d0, int d1)
         char nm[32]; snprintf(nm, sizeof nm, "kci_deck%d", d);
         printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
         pn_sweep(nm, &I, R, r, logn, 0x1000 + (uint64_t)d);
+    }
+}
+
+/* E-021 Part A/B: pn_sweep on a fixed list of instances ("chacha" or E-013 deck indices from key stream 0xdec4), with 2^LOGG
+   neutrality samples per key bit and every seed XORed with SEEDX << 40. Seeds as pnbsweep/pnbtail (ChaCha 0xc4a, deck d 0x1000 + d),
+   so SEEDX 0 with LOGG 12 reproduces E-012/E-013 line for line. */
+static void cmd_pnbrepeat(int R, int r, int logn, int logg, uint64_t seedx, int nlist, char **list)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    if (logg < 4 || logg > 24) { fprintf(stderr, "pnbrepeat: LOGG out of range\n"); exit(2); }
+    pn_glog = logg;
+    const uint64_t x = seedx << 40;
+    printf("pnb.self_check ok\npnbrepeat.params R %d r %d logn %d neutrality_samples %ld seedx %llu search_samples 262144 instances %d\n",
+           R, r, logn, 1L << logg, (unsigned long long)seedx, nlist);
+    for (int a = 0; a < nlist; a++) {
+        pn_inst I; memset(&I, 0, sizeof I);
+        if (!strcmp(list[a], "chacha")) {
+            I.chacha = 1; sched_chacha(&I.fixed);
+            char nm[32]; snprintf(nm, sizeof nm, "chacha_s%llu", (unsigned long long)seedx);
+            pn_sweep(nm, &I, R, r, logn, 0xc4a ^ x);
+            continue;
+        }
+        char *end; const long d = strtol(list[a], &end, 10);
+        if (*end || d < 0 || d > 65535) { fprintf(stderr, "pnbrepeat: bad instance '%s'\n", list[a]); exit(2); }
+        uint64_t rs = 0xdec4; uint8_t key[32];
+        for (long k = 0; k <= d; k++) key_from_rng(key, &rs);
+        uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+        sched_from_deck(&I.fixed, deck);
+        char nm[32]; snprintf(nm, sizeof nm, "kci_deck%ld", d);
+        printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
+        pn_sweep(nm, &I, R, r, logn, (0x1000 + (uint64_t)d) ^ x);
+    }
+}
+
+/* E-021 Part C: forward prefix P0..P(r-1) fixed, so one (ID, OD) search (the r-round bias depends on picks 0..r-1 only); then every
+   backward tuple (picks r..R-1, 8^(R-r) of them) gets the pn_sweep PNB procedure. Picks from round R on do not enter and are 0. */
+static void cmd_pnbback(int R, int r, int logn, const int *pfx)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    if (R - r < 1 || R - r > 4 || R > KCI_ROUNDS) { fprintf(stderr, "pnbback: need 1 <= R - r <= 4\n"); exit(2); }
+    int nt = 1; for (int i = r; i < R; i++) nt *= 8;
+    uint64_t pid = 0;
+    for (int i = 0; i < r; i++) { if (pfx[i] < 0 || pfx[i] > 7) { fprintf(stderr, "pnbback: picks are 0..7\n"); exit(2); } pid = pid * 8 + (uint64_t)pfx[i]; }
+    printf("pnb.self_check ok\npnbback.params R %d r %d logn %d neutrality_samples %ld search_samples 262144 prefix", R, r, logn, 1L << pn_glog);
+    for (int i = 0; i < r; i++) printf(" %d", pfx[i]);
+    printf(" tuples %d\n", nt);
+    pn_inst I; memset(&I, 0, sizeof I);
+    uint8_t deck[KCI_ROUNDS]; memset(deck, 0, sizeof deck);
+    for (int i = 0; i < r; i++) deck[i] = (uint8_t)pfx[i];
+    sched_from_deck(&I.fixed, deck);
+    const pn_diff D = pn_best(&I, r, 18, 0x8800 + pid);
+    printf("prefix id %d od %d eps_d %.5f\n", D.id, D.od, D.eps);
+    fflush(stdout);
+    for (int t = 0; t < nt; t++) {
+        for (int i = R - 1, v = t; i >= r; i--, v /= 8) deck[i] = (uint8_t)(v % 8);   /* t = picks r..R-1 in base 8, round r first */
+        sched_from_deck(&I.fixed, deck);
+        char nm[32]; snprintf(nm, sizeof nm, "back%d", t);
+        printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
+        pn_sweep_d(nm, &I, &D, R, r, logn, 0x90000 + pid * 4096 + (uint64_t)t);
     }
 }
 
@@ -1157,10 +1228,15 @@ int main(int argc, char **argv)
     else if (argc >= 3 && !strcmp(argv[1], "relkey")) cmd_relkey(atol(argv[2]));
     else if (argc >= 5 && !strcmp(argv[1], "dlbias")) cmd_dlbias(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     else if (argc >= 8 && !strcmp(argv[1], "pnbprefix")) cmd_pnbprefix(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), atoi(argv[7]));
+    else if (argc >= 8 && !strcmp(argv[1], "pnbrepeat")) cmd_pnbrepeat(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), strtoull(argv[6], NULL, 10), argc - 7, argv + 7);
+    else if (argc >= 5 && !strcmp(argv[1], "pnbback") && argc - 5 == atoi(argv[3])) {
+        int pfx[KCI_ROUNDS]; for (int i = 0; i < argc - 5; i++) pfx[i] = atoi(argv[5 + i]);
+        cmd_pnbback(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), pfx);
+    }
     else if (argc >= 7 && !strcmp(argv[1], "pnbtail")) cmd_pnbtail(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]));
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
