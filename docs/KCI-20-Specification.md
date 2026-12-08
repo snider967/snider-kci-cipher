@@ -277,20 +277,28 @@ tag         5f9aa2068e1fde3178524ff424cf2fee
 All results come from the tools in `tools/analysis/`. Details, data and comparisons are in the [evaluation report](KCI-20-Evaluation.md).
 
 - **Rounds to randomness:** the same as ChaCha20. Single-bit differential bias is gone after 4 of 20 rounds for every deck tested, as it is for ChaCha.
+  Differential-linear biases with multi-bit output masks (single bits, adjacent pairs, column pairs, column parities; 2²⁴ samples) are
+  also gone after 4 rounds for ChaCha20, 8 known decks and unknown decks.
 - **Trail bounds (SAT):** at 3 rounds, every deck start has minimum trail weight 12 (differential) and 6 (linear), equal to ChaCha20.
   4-round and 2-round nonce-only lower bounds are level with ChaCha (time-limited runs).
 - **Deck quality:** decks are uniform, and keys that differ in one bit get unrelated decks (17.5 of 20 rounds change on average, as for independent decks).
 - **Key diffusion:** a one-bit key change leaves no measurable single-bit bias after 3 rounds; ChaCha20 needs 4. The key changes the round function, not only the state.
 - **Distinguisher portability:** a 3-round single-bit distinguisher found for one deck falls to the noise floor on other keys, while ChaCha20's
-  works on every key. With the deck unknown, no 3-round single-bit bias was found at all.
+  works on every key. With the deck unknown, no 3-round single-bit bias was found, but a column-pair output mask keeps a small
+  deck-independent bias at 3 rounds (0.050, against 0.508 for ChaCha20); it is gone at 4 rounds.
 - **Deck recovery:** where 3-round output is visible, the first three picks (9 deck bits) can be recovered for most keys, after which a
   deck-specific distinguisher applies; so deck secrecy is not a security margin at reduced rounds. At 4 rounds nothing was recovered.
-- **Statistical tests:** the keystream passes a NIST SP 800-22-style battery from 3 rounds up, like ChaCha20.
+- **Statistical tests:** the keystream passes a NIST SP 800-22-style battery and TestU01 SmallCrush from 3 rounds up, and PractRand to
+  16 GB from 4 rounds up, like ChaCha20.
+- **Related keys:** keys differing in 1 or 2 bits share their first 3 picks no more often than independent keys (2⁻⁹).
 - **Key recovery (PNB):** in a probabilistic-neutral-bit attack every inverted round needs its exact pick (a wrong pick removes the bias
-  entirely), so the deck adds 3 bits per round. With the deck known, the cheapest of 8 sampled decks costs as much as ChaCha20 at 6 rounds
-  (about 2¹⁴² operations) and most cost far more (up to 2²⁰¹); with the deck unknown every sampled key costs at least 2¹⁶⁰. Nothing was
-  measurable at 7 rounds for either cipher. These estimates come from a post-hoc optimisation of the PNB set (evaluation report, section 5.2).
-- **Not done:** outside review, multi-bit, linear and higher-order attacks, optimised multi-differential PNB attacks, and related-key
+  entirely), so the deck adds 3 bits per round. With the deck known, 41 of 256 sampled decks estimate a few bits cheaper than ChaCha20
+  at 6 rounds (cheapest about 2¹³⁶ against 2¹⁴¹·⁵; not yet re-measured, so part of the gap may be noise), the median deck costs about
+  2¹⁷⁷; with the deck unknown the cheapest sampled key costs about 2¹⁵⁴. A column-pair output mask chosen by forward bias made the attack
+  more expensive for ChaCha20 and did not lower the cheapest deck. Nothing was measurable at 7 rounds for either cipher. These estimates
+  come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3).
+- **Not done:** outside review, linear and higher-order attacks, multi-bit output masks beyond the four families above, PNB attacks
+  that choose the output mask for neutrality as well as bias, optimised multi-differential PNB attacks, and related-key differential
   attacks beyond deck statistics. Until then, treat KCI-20 as unanalysed.
 
 ## 13. Version history
