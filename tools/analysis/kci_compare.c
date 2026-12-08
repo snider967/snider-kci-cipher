@@ -10,6 +10,7 @@
  *   kci_compare pnbtail R r LOGN D0 D1    pnbsweep on KCI decks D0..D1-1 only, with their picks (E-013, weak-deck tail)
  *   kci_compare pnbprefix R r LOGS LOGN TOP NBACK   all 8^r forward prefixes screened, strongest TOP x NBACK backward picks swept (E-013b)
  *   kci_compare dlbias R LOGN DECKS      differential-linear masks (single, adjacent pair, column pair, column parity) at R rounds (E-015)
+ *   kci_compare relkey N                 related keys: do 1-/2-bit key flips keep deck picks more often than chance? (B5)
  *   kci_compare stats S BITS         statistical battery on S keystreams of BITS bits each, reduced and full rounds
  *   kci_compare tamper N             AEAD: flip every bit of ciphertext / tag / AAD / nonce, truncate, extend: none may verify
  *
@@ -895,6 +896,42 @@ static void cmd_dlbias(int R, int logn, int ndecks)
     dl_run("kci_universal", &I, R, logn, 0xd1ff);
 }
 
+/* B5 (related keys, deck side): for every key bit i (and for 2-bit flips i, i+1), over N random keys, how often the flipped key
+   keeps pick j (expected 1/8), the 3-pick prefix (2^-9) and the 6-pick prefix (2^-18). A related-key attack needs the two keys
+   to share the picks it relies on. Deterministic seed. */
+static void cmd_relkey(long n)
+{
+    printf("relkey.params keys %ld flips 1bit+2bit per key bit expected_pick 0.125 prefix3 %.6f prefix6 %.3g\n", n, 1.0 / 512, 1.0 / 262144);
+    for (int two = 0; two < 2; two++) {
+        double worst_pick = 0.125, worst_p3 = 0; int wp_i = -1, wp_j = -1, w3_i = -1; long p6_total = 0, p3_total = 0;
+        #pragma omp parallel for schedule(dynamic, 4) reduction(+:p6_total, p3_total)
+        for (int i = 0; i < 256; i++) {
+            long same[KCI_ROUNDS] = {0}, p3 = 0, p6 = 0;
+            uint64_t rs = 0x4e1c0000ull + (uint64_t)i * 7919 + (uint64_t)two * 0x100000;
+            for (long t = 0; t < n; t++) {
+                uint8_t key[32], key2[32], d1[KCI_ROUNDS], d2[KCI_ROUNDS];
+                key_from_rng(key, &rs); memcpy(key2, key, 32);
+                key2[i / 8] ^= (uint8_t)(1u << (i % 8));
+                if (two) key2[((i + 1) % 256) / 8] ^= (uint8_t)(1u << (((i + 1) % 256) % 8));
+                kci_shuffle_deck(d1, key); kci_shuffle_deck(d2, key2);
+                int pre = 0; while (pre < KCI_ROUNDS && d1[pre] == d2[pre]) pre++;
+                for (int j = 0; j < KCI_ROUNDS; j++) same[j] += d1[j] == d2[j];
+                p3 += pre >= 3; p6 += pre >= 6;
+            }
+            p3_total += p3; p6_total += p6;
+            #pragma omp critical
+            {
+                for (int j = 0; j < KCI_ROUNDS; j++) { const double f = (double)same[j] / (double)n; if (fabs(f - 0.125) > fabs(worst_pick - 0.125)) { worst_pick = f; wp_i = i; wp_j = j; } }
+                const double f3 = (double)p3 / (double)n; if (f3 > worst_p3) { worst_p3 = f3; w3_i = i; }
+            }
+        }
+        const double sd = sqrt(0.125 * 0.875 / (double)n);
+        printf("relkey %s worst_pick_same %.5f (key bit %d, pick %d; expected 0.125, sd %.5f, z %.1f) worst_prefix3 %.5f (key bit %d) mean_prefix3 %.6f prefix6_hits %ld of %ld\n",
+               two ? "2bit" : "1bit", worst_pick, wp_i, wp_j, sd, (worst_pick - 0.125) / sd, worst_p3, w3_i, (double)p3_total / (256.0 * (double)n), p6_total, 256 * n);
+        fflush(stdout);
+    }
+}
+
 /* ---------------------------------------------------------------- 4. statistical battery */
 /* NIST SP 800-22 style tests on one bit sequence; returns p-values */
 enum { T_FREQ, T_BLOCKFREQ, T_RUNS, T_LONGRUN, T_BYTES, T_SERIAL, T_APEN, T_CUSUM, T_AUTO1, T_AUTO8, NT };
@@ -1059,12 +1096,13 @@ int main(int argc, char **argv)
     else if (argc >= 4 && !strcmp(argv[1], "portability")) cmd_portability(atoi(argv[2]), atoi(argv[3]), argc >= 5 ? atoi(argv[4]) : 16);
     else if (argc >= 7 && !strcmp(argv[1], "deckrec")) cmd_deckrec(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), argc >= 8 ? atoi(argv[7]) : 0);
     else if (argc >= 6 && !strcmp(argv[1], "pnb")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 0);
+    else if (argc >= 3 && !strcmp(argv[1], "relkey")) cmd_relkey(atol(argv[2]));
     else if (argc >= 5 && !strcmp(argv[1], "dlbias")) cmd_dlbias(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     else if (argc >= 8 && !strcmp(argv[1], "pnbprefix")) cmd_pnbprefix(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), atoi(argv[7]));
     else if (argc >= 7 && !strcmp(argv[1], "pnbtail")) cmd_pnbtail(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]));
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
