@@ -1,0 +1,21 @@
+# Why loop 0 in the middle round gives weight 10: the rho1 switch. kci_trails.py run_cases, 3 rounds, input full, 2026-12-05. Measurement only.
+
+## 1. The (1, 0, 1) trail on the real rounds: best 3 1,0,1 --check
+  output    : 80040000 00000000 00000000 00000000 08010901 00000000 00000000 00000000 00808084 00000000 00000000 00000000 00808004 00000000 00000000 00000000
+    model weight 10: sampled 0.000965 over 262144 (model 2^-10 = 0.000977)  ok
+
+## 2. Start (loop 1 (8, 11, 16, 25), MIDDLE, loop 1) with synthetic middle sets
+  loop0 rho4=25 (16,3,24,25)               weight 10 per round [4, 0, 6]
+  loop0 (16,3,24,27)                       weight 10 per round [4, 0, 6]
+  loop0 rho2/rho4 swapped (16,27,24,3)     weight 10 per round [4, 0, 6]
+  loop0 rho2=11 (16,11,24,27)              weight 10 per round [4, 0, 6]
+  rho1=16,rho3=8 (16,3,8,27)               weight 10 per round [4, 0, 6]
+  chacha (16,12,8,7)                       weight 10 per round [4, 0, 6]
+  rho1=8,rho3=24 (8,3,24,27)               weight 12 per round [6, 0, 6]
+  rho1=24,rho3=16 (24,3,16,27)             weight 12 per round [6, 0, 6]
+  chacha first and last, loop0 middle      weight 12 per round [6, 0, 6]
+  => weight 10 exactly when round 0 has rho1 = 8 and round 1 has rho1 = 16 (rho2..rho4 do not matter).
+
+## 3. Retuned table (D-034), starts (0, m, y): loop 0 (rho1 = 16) first, a rho1 = 8 loop in the middle
+  all 14 starts (m = 1..7, y = 0, 1): weight 11 per round [5, 0, 6]
+  => the reverse switch (16 then 8) costs 11.

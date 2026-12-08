@@ -1,0 +1,13 @@
+# kci_trails.py (pysat 1.9.dev25, cadical195), D-035 candidate table, WSL Ubuntu, 8 threads shared by 3 runs; started Sun Dec  6 01:06:23 AST 2026
+# command: table 4 --kind lin --jobs 2 --timeout 5400
+4 round(s), input full, time limit 5400.0 s per case, 9 cases
+  ChaCha                     (16, 12, 8, 7)    16..None (time limit; best trail per round -)   5400.3 s
+  d035 deck 0,0,0,0          (8, 13, 16, 14)   15..None (time limit; best trail per round -)   5400.3 s
+  d035 deck 1,1,1,1          (8, 11, 16, 25)   15..None (time limit; best trail per round -)   5400.4 s
+  d035 deck 2,2,2,2          (8, 5, 16, 10)    15..None (time limit; best trail per round -)   5400.4 s
+  d035 deck 3,3,3,3          (8, 13, 16, 2)    16..None (time limit; best trail per round -)   5400.5 s
+  d035 deck 4,4,4,4          (8, 10, 16, 1)    16..None (time limit; best trail per round -)   5400.4 s
+  d035 deck 5,5,5,5          (8, 3, 16, 30)    16..None (time limit; best trail per round -)   5400.0 s
+  d035 deck 6,6,6,6          (8, 4, 16, 25)    15..None (time limit; best trail per round -)   5400.0 s
+  d035 deck 7,7,7,7          (8, 12, 16, 1)    16..None (time limit; best trail per round -)   5400.5 s
+# finished Sun Dec  6 08:36:25 AST 2026

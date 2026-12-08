@@ -133,7 +133,8 @@ Rules every loop meets: ρ1 = 8 and ρ3 = 16; ρ2 and ρ4 are not multiples of 8
 
 The table comes from a deterministic search (`tools/analysis/kci_rotsearch.c`). A candidate set was accepted only if every possible
 3-round deck start (all 8³ = 512) is no weaker than ChaCha20 at 3 rounds: in single-bit differential bias, and in SAT-proven minimum
-trail weight (12 differential, 6 linear). **The table itself is normative; the search documents where it came from.**
+trail weight (12 differential, 6 linear). **The table itself is normative; the search documents where it came from.** Raw output of
+the search and trail runs: `docs/data/2026-12-05-design/`.
 
 **The loop vectors behind `packed[s]`.** `packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24`, built from the 2023 cipher's per-iteration loop vector
 (cd, mpil, msil, nmp, gat, tos, sos), each entry ≤ 13:
