@@ -449,6 +449,25 @@ static void test_pbkdf2(void) {
     }
 }
 
+/* C3a: the SHA instruction path (if this CPU has one) must match the portable compress, block by block and in multi-block calls. */
+static void test_sha256_hw(void) {
+    printf("SHA-256 compression: %s\n", kci_sha256_hw_available() ? "CPU instructions" : "portable");
+    if (!kci_sha256_hw_available()) return;
+    static uint8_t m[64 * 64];
+    uint64_t x = 0x5ead5eedu;
+    int bad = 0;
+    for (int round = 0; round < 64; round++) {
+        for (size_t i = 0; i < sizeof m; i++) { x ^= x << 13; x ^= x >> 7; x ^= x << 17; m[i] = (uint8_t)x; }
+        uint32_t a[8], b[8];
+        for (int j = 0; j < 8; j++) a[j] = b[j] = (uint32_t)(x >> (4 * j)) * 0x9e3779b9u;
+        const size_t n = 1 + (size_t)round;                  /* 1 .. 64 blocks per call */
+        kci_sha256_hw_compress(a, m, n);
+        for (size_t k = 0; k < n; k++) kci_sha256_compress_portable(b, m + 64 * k);
+        bad |= memcmp(a, b, sizeof a) != 0;
+    }
+    CHECK(!bad, "SHA-256 instruction path = portable compress (64 calls, 1..64 blocks, 2080 blocks)");
+}
+
 static void test_kdf_password(void) {
     uint8_t key[32] = {0};
     CHECK(kci_kdf_password(key, kat_kdf_pw, sizeof kat_kdf_pw, kat_kdf_salt, 16, KCI_KDF_DEFAULT_ITERATIONS) == KCI_OK &&
@@ -597,6 +616,7 @@ int main(void) {
     test_sha256();
     test_hmac_sha256();
     test_pbkdf2();
+    test_sha256_hw();
     test_kdf_password();
     test_simd_matches_portable();
     test_wipe();
