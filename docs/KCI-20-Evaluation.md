@@ -158,20 +158,22 @@ _log2 of the estimated time; — = no measurable bias at that sample size (bias 
 
 ### 5.3 Multi-bit output masks (differential-linear)
 
-Section 5 used one output bit. `kci_compare dlbias` (E-015, pre-registered) flips one nonce bit (all 128 are tried) and measures the bias of 1904 output masks after R rounds: every single bit (512), adjacent bit pairs in a word (496), the same bit in two words of one column (768), and the parity of one bit across a whole column (128). The strongest (input bit, mask) per cipher instance is re-measured with 4 × the samples and a fresh seed. 2<sup>20</sup> pairs per input bit; noise limit 0.0059 (0.0029 for the confirmation).
+Section 5 used one output bit. `kci_compare dlbias` (E-015, pre-registered) flips one nonce bit (all 128 are tried) and measures the bias of 1904 output masks after R rounds: every single bit (512), adjacent bit pairs in a word (496), the same bit in two words of one column (768), and the parity of one bit across a whole column (128). The strongest (input bit, mask) per cipher instance is re-measured with 4 × the samples and a fresh seed. 3 rounds: 2<sup>20</sup> pairs per input bit, noise limit 0.0059 (0.0029 for the confirmation). 4 rounds: 2<sup>22</sup>, noise limit 0.0029 (0.0015).
 
 | Rounds | Instance | Best mask | Bias (confirmed) | Best single bit | Ratio |
 |---|---|---|---|---|---|
 | 3 | ChaCha20 | word 8 ⊕ word 12, bit 0 | 0.508 | 0.199 | 2.6 |
 | 3 | KCI-20, 8 known decks | a column pair w<sub>c</sub> ⊕ w<sub>c+4</sub> (c = 8…11), bit 0, for every deck | 0.135 – 0.415 (median 0.31) | 0.017 – 0.097 | 1.4 – 24 |
 | 3 | KCI-20, deck unknown | word 8 ⊕ word 12, bit 0 | 0.050 | 0.004 | 12 |
+| 4 | ChaCha20, 8 known decks, deck unknown | none: every instance's best is below the noise limit | unmeasurable (all \|bias\| ≤ 0.0003 at 2<sup>24</sup>, noise 0.0015) | – | – |
 
 **Reading it.**
 
 - Column-pair masks on bit 0 (the one bit no carry reaches) are 1.4 – 24 × stronger than the best single bit, for both ciphers. Single-bit studies (sections 4, 5, 5.1, 5.2) therefore under-measured both ciphers at 3 rounds, by the same mechanism.
 - Every known deck stays below ChaCha20 (worst 0.415 against 0.508), as in the single-bit case.
 - **New:** with the deck unknown, a small bias common to all decks remains at 3 rounds (0.050, confirmed). Section 5 found none with single bits. It is 10 × weaker than ChaCha20's, but it is a deck-independent 3-round distinguisher, and it is the starting point a deck-independent key-recovery attack would use.
-- 4 rounds (E-015 part 2) and a PNB attack that uses these masks (E-019) are pre-registered and not yet run.
+- At 4 rounds nothing is measurable for either cipher (E-015 part 2: 2<sup>22</sup> pairs per input bit in the search, 2<sup>24</sup> in the confirmation). The strongest search values (0.0021 – 0.0026) are what noise alone gives over 2.4 × 10<sup>5</sup> (input bit, mask) tests, and none confirmed. The deck-independent 3-round bias does not survive a fourth round at this sample size; larger samples were not run.
+- A PNB attack that uses these masks (E-019) is pre-registered and not yet run.
 
 ### 5.4 Related keys: does a small key change keep the deck?
 
@@ -338,6 +340,9 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | E12-4 (post hoc) | R = 7, r = 3 at 2^26: nothing measurable | met |
 | E12-5 (post hoc) | KCI-20 best PNB-set size within 32 of ChaCha20's | R = 5 met; R = 6 missed (5 of 8 decks) |
 | E15-1 | R = 3: best mask multi-bit and ≥ 1.5 × the best single bit, for ChaCha20 and ≥ 6 of 8 decks | met (ChaCha20 2.6 ×; 7 of 8 decks, the eighth 1.4 ×) |
+| E15-2 | R = 4: ChaCha20 has a confirmed measurable bias at 2<sup>24</sup> in these families | **missed** (unmeasurable) |
+| E15-3 | R = 4: ≥ 6 of 8 known decks no stronger than ChaCha20 (unmeasurable if ChaCha20 is) | met (all 8 unmeasurable) |
+| E15-4 | R = 4, deck unknown: unmeasurable | met |
 | E15-5 | R = 3, deck unknown: best bias ≤ 0.05 | **missed narrowly** (0.050, confirmed 0.050) |
 | E17-1 | related keys: worst \|z\| of pick equality ≤ 5.0 | met (4.1, 4.2) |
 | E17-2 | related keys: 3-pick prefix rate within ±5 % of 2<sup>−9</sup>; worst key bit ≤ 1.3 × | met (+0.1 %, +0.4 %; 1.14 ×) |
