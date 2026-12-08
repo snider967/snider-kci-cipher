@@ -175,7 +175,7 @@ Section 5 used one output bit. `kci_compare dlbias` (E-015, pre-registered) flip
 - Every known deck stays below ChaCha20 (worst 0.415 against 0.508), as in the single-bit case.
 - **New:** with the deck unknown, a small bias common to all decks remains at 3 rounds (0.050, confirmed). Section 5 found none with single bits. It is 10 × weaker than ChaCha20's, but it is a deck-independent 3-round distinguisher, and it is the starting point a deck-independent key-recovery attack would use.
 - At 4 rounds nothing is measurable for either cipher (E-015 part 2: 2<sup>22</sup> pairs per input bit in the search, 2<sup>24</sup> in the confirmation). The strongest search values (0.0021 – 0.0026) are what noise alone gives over 2.4 × 10<sup>5</sup> (input bit, mask) tests, and none confirmed. The deck-independent 3-round bias does not survive a fourth round at this sample size; larger samples were not run.
-- A PNB attack that uses these masks (E-019) is pre-registered and not yet run.
+- **PNB with a column-pair output mask (E-019, pre-registered).** We reran the 6-round PNB attack of section 5.2 with the strongest 3-round mask from this section as the output mask, for ChaCha20 and the same 8 decks. Every instance picked a bit-0 column pair. It made ChaCha20's attack *more* expensive, 2^186.0 against 2^141.5 with one output bit: the mask depends on more key bits when the last rounds are undone, so far fewer bits are neutral (the best set fell from 140 to 96 bits), which outweighs the stronger bias. For the decks it was mixed: four got cheaper by up to 16.4 bits, three dearer, cheapest 2^169.3; with the deck unknown nothing was measurable. Taking each deck's cheaper attack of the two leaves the 8-deck minimum at 2^141.9. Three of five predictions missed (we expected 2 – 10 bits cheaper for ChaCha20, decks changing similarly, and no deck more than 5 bits below ChaCha20's new cost). This chose the mask by forward bias alone; published multi-bit attacks choose it for bias and neutrality together, and that was not tested.
 
 ### 5.4 Related keys: does a small key change keep the deck?
 
@@ -349,6 +349,11 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | E12-4 (post hoc) | R = 7, r = 3 at 2^26: nothing measurable | met |
 | E12-5 (post hoc) | KCI-20 best PNB-set size within 32 of ChaCha20's | R = 5 met; R = 6 missed (5 of 8 decks) |
 | E15-1 | R = 3: best mask multi-bit and ≥ 1.5 × the best single bit, for ChaCha20 and ≥ 6 of 8 decks | met (ChaCha20 2.6 ×; 7 of 8 decks, the eighth 1.4 ×) |
+| E19-1 | PNB, multi-bit output mask: a multi-bit mask wins for ChaCha20 and ≥ 6 of 8 decks | met (all) |
+| E19-2 | ChaCha20 R = 6 cost improves by 2 – 10 bits | **missed** (44.5 bits worse: 186.0) |
+| E19-3 | Deck median change within ±5 bits of ChaCha20's | **missed** (−0.45 vs +44.5) |
+| E19-4 | No deck more than 5 bits below ChaCha20's new cost | **missed as written** (169.3 vs 186.0; every deck still ≥ 27.8 bits above ChaCha20's best, 141.5) |
+| E19-5 | Deck unknown: unmeasurable at 2<sup>24</sup> | met |
 | E15-2 | R = 4: ChaCha20 has a confirmed measurable bias at 2<sup>24</sup> in these families | **missed** (unmeasurable) |
 | E15-3 | R = 4: ≥ 6 of 8 known decks no stronger than ChaCha20 (unmeasurable if ChaCha20 is) | met (all 8 unmeasurable) |
 | E15-4 | R = 4, deck unknown: unmeasurable | met |
@@ -368,7 +373,7 @@ Written before the runs (the statistics battery had one exploratory run first; t
 
 - **Security.** Passing these tests is necessary, not sufficient. Ciphers that passed every test like these have later been broken.
 - **Deck secrecy as a security margin.** Section 5.1 shows the deck can be recovered wherever 3-round output is visible, and nothing beyond; section 5.2 shows it adds 3 bits per round to a PNB attack. It does not show that deck-independent attacks do not exist. Key-dependent components (as in Blowfish or Twofish) complicate analysis; they have also hidden weaknesses before.
-- **Reduced-round key recovery.** Only a single-differential, single-output-bit PNB attack was measured (section 5.2); section 5.3 shows multi-bit masks are much stronger at 3 rounds for both ciphers, and the PNB attack with them is not yet run, with 4096-sample neutrality estimates; published ChaCha attacks optimise much further (multiple differentials, linear approximations, better PNB selection) and reach 7 rounds. KCI-20 was not tested against those, and nothing was measurable at 7 rounds for either cipher.
+- **Reduced-round key recovery.** Only a single-differential, single-output-bit PNB attack was measured (section 5.2); section 5.3 shows multi-bit masks are much stronger at 3 rounds for both ciphers, but a PNB attack that picks them by forward bias alone gets more expensive, not cheaper (E-019); all with 4096-sample neutrality estimates; published ChaCha attacks optimise much further (multiple differentials, linear approximations, better PNB selection) and reach 7 rounds. KCI-20 was not tested against those, and nothing was measurable at 7 rounds for either cipher.
 - **Platforms.** Speed was measured on one x86-64 CPU and cloud ARM64 cores; microcontrollers were tested for correctness and size under QEMU only (no speed, no constant-time measurement).
 
 ## Appendix: reproducing
