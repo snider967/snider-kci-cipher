@@ -384,7 +384,7 @@ Points are drawn only where the bias is measurable at $2^{24}$ samples. Dashed: 
 by Aumasson et al.~\cite{latin}, which calibrates the tool. With the deck known, at 5
 rounds both ciphers sit near the $2^{128}$ floor; at 6 rounds the eight decks cost $2^{141.9}$ to $2^{200.7}$, the weakest level with
 ChaCha20, most far above (\cref{sec:tail} extends this to 256 decks and finds cheaper ones). The earlier ``weaker core'' reading was an artefact of the fixed threshold, and we withdraw it.
-Adding the deck guess, every sampled key costs at least $2^{159.9}$ at 6 rounds against ChaCha20's $2^{141.5}$.
+Adding the deck guess, each of the eight costs at least $2^{159.9}$ at 6 rounds against ChaCha20's $2^{141.5}$ (over 256 decks the cheapest is $2^{154.4}$, \cref{sec:tail}).
 
 What makes a deck cheap? In this small sample (post hoc, eight decks) the 6-round cost seemed to track the strength of the
 deck's 3-round forward bias: the two cheapest decks have the strongest $\eps_d$ (0.083, 0.097), the two dearest among the
