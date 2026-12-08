@@ -21,7 +21,7 @@ Every number below is computed by `tools/analysis/compare_report.py` from the ra
 | Best 3-round distinguisher, attacker picks the best pair for one schedule | 0.131 (worst of 32 decks) | 0.198 (every key) | KCI-20 lower |
 | Same distinguisher used on other keys | 0.0005 (noise: 0.0029) | 0.197 | **only ChaCha's carries over** |
 | ... but can the deck be recovered from reduced-round output? | 3 rounds: yes, 9 deck bits for 94% of keys; 4 rounds: no (6 of 32 right, chance 4) | no deck | **limits the row above** (section 5.1) |
-| PNB key recovery, 6 rounds (log2 time; post-hoc optimised) | deck known: 141.9–200.7; deck unknown: ≥ 159.9 | 141.5 | **level for the weakest deck, ahead for most; the deck adds 3 bits per round** (section 5.2) |
+| PNB key recovery, 6 rounds (log2 time; post-hoc optimised) | deck known: 136.4–200.8 over 256 decks (median 176.8); deck unknown: ≥ 154.4 | 141.5 | **16 % of known decks a few bits cheaper, most far ahead; the deck adds 3 bits per round** (section 5.2) |
 | Rounds before the statistical battery passes | 3 | 3 | level |
 | 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level |
 | Forgeries accepted (AEAD) | 0 of 2,237,143 | — | as required |
@@ -29,7 +29,7 @@ Every number below is computed by `tools/analysis/compare_report.py` from the ra
 | AEAD speed vs AES-256-GCM without AES hardware, x86-64, 1 MiB | 8.1 × faster | — | **KCI-20 faster** |
 | AEAD time vs OpenSSL ChaCha20-Poly1305, ARM64 (gcc), 16 B / 1 MiB | 0.83 × / 1.47 × | 1 × | faster for tiny messages, 47% slower for bulk |
 
-**In one paragraph.** KCI-20's defining difference is real and measurable: each key gets its own round function, a one-bit key change re-deals most of the schedule, and a reduced-round distinguisher tuned to one key's schedule does not carry over to other keys, while ChaCha20's carries over to every key. That advantage is shallow, though: where 3-round output is visible, an attacker can recover the deck's first picks and then use a deck-specific distinguisher (section 5.1). Against key recovery with probabilistic neutral bits the deck does add cost: every inverted round needs its exact pick (3 bits each), and with the deck known the weakest sampled deck costs as much as ChaCha20 at 6 rounds, most decks far more (section 5.2). On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL's ChaCha20-Poly1305 for very short messages and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. On a CPU without AES instructions it is several times faster than AES-256-GCM.
+**In one paragraph.** KCI-20's defining difference is real and measurable: each key gets its own round function, a one-bit key change re-deals most of the schedule, and a reduced-round distinguisher tuned to one key's schedule does not carry over to other keys, while ChaCha20's carries over to every key. That advantage is shallow, though: where 3-round output is visible, an attacker can recover the deck's first picks and then use a deck-specific distinguisher (section 5.1). Against key recovery with probabilistic neutral bits the deck does add cost: every inverted round needs its exact pick (3 bits each), and with the deck known, 16 % of 256 sampled decks estimate a few bits cheaper than ChaCha20 at 6 rounds (cheapest 2^136.4 against 2^141.5), while the median deck costs far more (2^176.8); with the deck unknown the cheapest is 2^154.4 (section 5.2). On the standard measures of an ARX core (rounds to randomness, trail weights, statistical tests) KCI-20 is level with ChaCha20, as designed, not better. In speed it matches or beats OpenSSL's ChaCha20-Poly1305 for very short messages and is behind for bulk data (about 10 % on x86-64 with AVX2, about 45 % on ARM64), where OpenSSL uses hand-written assembly. On a CPU without AES instructions it is several times faster than AES-256-GCM.
 
 ## 2. What was compared, and how
 
@@ -144,6 +144,7 @@ The best published reduced-round attacks on ChaCha use probabilistic neutral bit
 | 5 | 2 | 2<sup>22</sup> | 174.8 | 136.7–175.2 | 8 of 8 | 151.7 / 179.2 | 176.4 |
 | 5 | 3 | 2<sup>22</sup> | 136.1 | 136.5–140.1 | 8 of 8 | 151.5 / 152.7 | — |
 | 6 | 3 | 2<sup>24</sup> | 141.5 | 141.9–200.7 | 8 of 8 | 159.9 / 195.2 | — |
+| 6 | 3 | 2<sup>24</sup> | 141.5 | 256 decks (E-013): 136.4–200.8, median 176.8 | 235 of 256 | 154.4 / — | — |
 | 7 | 3 | 2<sup>26</sup> | — | — | 0 of 4 | — | — |
 
 _log2 of the estimated time; — = no measurable bias at that sample size (bias ≤ 6/√N). Mean = mean of log2 times. Post hoc: the PNB set was tuned after the pre-registered run; a first threshold-only version was replaced after seeing one ChaCha20 result, before any KCI-20 result._
@@ -151,8 +152,9 @@ _log2 of the estimated time; — = no measurable bias at that sample size (bias 
 **Reading it.**
 
 - The ChaCha20 6-round estimate, 2^141.5, is close to the published 2^139 (Aumasson et al.), which calibrates the tool.
-- With the deck known, KCI-20 is never cheaper than ChaCha20: at 6 rounds the 8 decks cost 2^141.9 to 2^200.7, the weakest level with ChaCha20, most far above. In this sample the cost tracks how strong the deck's 3-round forward bias is (section 5); the rotation table caps that bias near ChaCha20's, consistent with the weakest decks landing at ChaCha20's cost.
-- With the deck unknown, every sampled key costs at least 2^159.9 at 6 rounds, against 2^141.5 for ChaCha20. For the weakest decks that margin is just the deck guess.
+- With the deck known, the first 8 decks cost 2^141.9 to 2^200.7 at 6 rounds, the weakest level with ChaCha20.
+- **The 256-deck run (E-013, pre-registered) corrects that.** 41 of 256 decks (16 %) estimate below ChaCha20's 2^141.5, the cheapest at 2^136.4 (6 below 2^138.5); 63 (25 %) are within 5 bits; the median is 2^176.8 and 21 decks (8 %) had no measurable bias. So with the deck known, some decks are a few bits cheaper than ChaCha20 at 6 rounds. Two predictions missed: we expected no deck below 2^138.5, and we expected the cost to track the 3-round forward bias (rank correlation −0.21, not ≤ −0.6). Caution: each figure is one sweep with 4096-sample neutrality estimates; the cheapest of 256 noisy estimates is biased low against ChaCha20's single one, and the gaps are 1 – 5 bits. A re-measurement of the cheap decks is the next step and is not run.
+- With the deck unknown, the attacker also guesses the 6 picks (18 bits): the cheapest of the 256 decks then costs 2^154.4 at 6 rounds, against 2^141.5 for ChaCha20 (the first 8 decks: ≥ 2^159.9). For the weakest decks that margin is just the deck guess.
 - At 7 rounds nothing is measurable at 2<sup>26</sup> samples for either cipher, so this tool says nothing about 7 rounds.
 - 20-round KCI-20 and ChaCha20 are both far beyond any known attack; this compares reduced-round margins, it does not prove security.
 
@@ -336,6 +338,13 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | E11-5 | R = 6, r = 3: ChaCha20 measurable at 2^24; KCI-20 PNBs within ±25 % | missed (both parts) |
 | E12-1 (post hoc) | ChaCha20 R = 5 time ≤ 2^100; R = 6 measurable, 2^120–2^170 | R = 5 missed (136.1; this attack cannot go below ≈ 2^128); R = 6 met (141.5) |
 | E12-2 (post hoc) | KCI-20 known deck R = 6: below ChaCha20 by ≥ 5 bits for most decks | **missed, reversed**: all 8 decks at or above ChaCha20 |
+| E13-0 | 256 decks: decks 0–7 reproduce E-012 | met |
+| E13-1 | Rank correlation of forward bias and cost ≤ −0.6 | **missed** (−0.21) |
+| E13-2 | No deck below 2^138.5 | **missed** (min 136.4; 6 decks below 138.5, 41 below ChaCha20's 141.5) |
+| E13-3 | 5 – 25 % of decks within 5 bits of ChaCha20 | met (24.6 %) |
+| E13-4 | Deck unknown (+18 bits): every deck ≥ 2^155 | **missed narrowly** (154.4) |
+| E13-5 | Median cost 165 – 195 | met (176.8) |
+| E13-6 | ≤ 15 % of decks unmeasurable | met (8.2 %) |
 | E12-3 (post hoc) | KCI-20 mean R = 6 time + 3R within ±10 bits of ChaCha20 | **missed in KCI-20's favour** (195.2 vs 141.5) |
 | E12-4 (post hoc) | R = 7, r = 3 at 2^26: nothing measurable | met |
 | E12-5 (post hoc) | KCI-20 best PNB-set size within 32 of ChaCha20's | R = 5 met; R = 6 missed (5 of 8 decks) |
