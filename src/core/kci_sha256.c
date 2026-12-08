@@ -22,7 +22,7 @@ static inline void store_be32(uint8_t *p, uint32_t v) {
     p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v;
 }
 
-static void compress(uint32_t h[8], const uint8_t block[64])
+void kci_sha256_compress_portable(uint32_t h[8], const uint8_t block[64])
 {
     uint32_t w[64];
     for (int i = 0; i < 16; i++) w[i] = load_be32(block + 4 * i);
@@ -39,6 +39,15 @@ static void compress(uint32_t h[8], const uint8_t block[64])
     }
     h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
     kci_wipe(w, sizeof w);
+}
+
+/* blocks x 64 bytes: SHA instructions when the CPU has them (C3a), portable otherwise */
+static void compress_n(uint32_t h[8], const uint8_t *p, size_t blocks)
+{
+#if KCI_HAVE_SHA_HW
+    if (kci_sha256_hw_available()) { kci_sha256_hw_compress(h, p, blocks); return; }
+#endif
+    for (; blocks; blocks--, p += 64) kci_sha256_compress_portable(h, p);
 }
 
 void kci_sha256_init(kci_sha256_state *st)
@@ -59,10 +68,10 @@ void kci_sha256_update(kci_sha256_state *st, const uint8_t *m, size_t n)
         for (size_t i = 0; i < want; i++) st->buf[st->left + i] = m[i];
         st->left += want; m += want; n -= want;
         if (st->left < 64) return;
-        compress(st->h, st->buf);
+        compress_n(st->h, st->buf, 1);
         st->left = 0;
     }
-    while (n >= 64) { compress(st->h, m); m += 64; n -= 64; }
+    if (n >= 64) { compress_n(st->h, m, n / 64); m += n & ~(size_t)63; n &= 63; }
     for (size_t i = 0; i < n; i++) st->buf[i] = m[i];
     st->left = n;
 }
@@ -74,12 +83,12 @@ void kci_sha256_final(kci_sha256_state *st, uint8_t out[KCI_SHA256_BYTES])
     st->buf[i++] = 0x80;
     if (i > 56) {
         while (i < 64) st->buf[i++] = 0;
-        compress(st->h, st->buf);
+        compress_n(st->h, st->buf, 1);
         i = 0;
     }
     while (i < 56) st->buf[i++] = 0;
     for (int j = 0; j < 8; j++) st->buf[56 + j] = (uint8_t)(bits >> (56 - 8 * j));
-    compress(st->h, st->buf);
+    compress_n(st->h, st->buf, 1);
     for (int j = 0; j < 8; j++) store_be32(out + 4 * j, st->h[j]);
     kci_wipe(st, sizeof *st);
 }
@@ -143,7 +152,7 @@ void kci_pbkdf2_hmac_sha256(uint8_t *out, size_t out_len,
     kci_hmac_sha256_state base, st;
     uint8_t u[KCI_SHA256_BYTES], t[KCI_SHA256_BYTES], ctr[4];
 
-    /* Key the HMAC once; each iteration then copies the keyed state (2 compressions instead of 4). */
+    /* Key the HMAC once; every iteration then costs 2 compressions (instead of 4) and no state copies. */
     kci_hmac_sha256_init(&base, pw, pw_len);
     for (uint32_t block = 1; out_len > 0; block++) {
         store_be32(ctr, block);
@@ -152,12 +161,23 @@ void kci_pbkdf2_hmac_sha256(uint8_t *out, size_t out_len,
         kci_hmac_sha256_update(&st, ctr, 4);
         kci_hmac_sha256_final(&st, u);
         for (int i = 0; i < KCI_SHA256_BYTES; i++) t[i] = u[i];
+        /* Iterations 2..c: U_i = HMAC(pw, U_{i-1}) on the keyed states directly. Inner and outer messages are each one 32-byte
+         * value after the 64-byte key block, so each is one compression of [value | 0x80 | zeros | bit length 768]. */
+        uint32_t hs[8];
+        uint8_t blk[64] = {0};
+        blk[32] = 0x80; blk[62] = 0x03;                       /* (64 + 32) * 8 = 768 bits, big-endian in bytes 56..63 */
+        for (int i = 0; i < KCI_SHA256_BYTES; i++) blk[i] = u[i];
         for (uint32_t it = 1; it < iterations; it++) {
-            st = base;
-            kci_hmac_sha256_update(&st, u, sizeof u);
-            kci_hmac_sha256_final(&st, u);
-            for (int i = 0; i < KCI_SHA256_BYTES; i++) t[i] ^= u[i];
+            for (int j = 0; j < 8; j++) hs[j] = base.inner.h[j];
+            compress_n(hs, blk, 1);
+            for (int j = 0; j < 8; j++) store_be32(blk + 4 * j, hs[j]);
+            for (int j = 0; j < 8; j++) hs[j] = base.outer.h[j];
+            compress_n(hs, blk, 1);
+            for (int j = 0; j < 8; j++) store_be32(blk + 4 * j, hs[j]);
+            for (int i = 0; i < KCI_SHA256_BYTES; i++) t[i] ^= blk[i];
         }
+        kci_wipe(hs, sizeof hs);
+        kci_wipe(blk, sizeof blk);
         size_t take = out_len < KCI_SHA256_BYTES ? out_len : KCI_SHA256_BYTES;
         for (size_t i = 0; i < take; i++) out[i] = t[i];
         out += take; out_len -= take;

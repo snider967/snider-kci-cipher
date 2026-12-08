@@ -12,12 +12,14 @@ Krark-Clan Ironworks loops each of its 20 rounds plays.
 - **White paper (draft):** [docs/paper/kci20.pdf](docs/paper/kci20.pdf), LaTeX source `docs/paper/kci20.tex`: design,
   rationale and the pre-registered evaluation, including probabilistic-neutral-bit key recovery against ChaCha20.
 
-Implementations: portable C11, AVX2 (x86-64, chosen at run time) and NEON (AArch64) for the keystream and Poly1305.
+Implementations: portable C11, AVX2 (x86-64, chosen at run time) and NEON (AArch64) for the keystream and Poly1305;
+SHA-256 (for the password KDF) uses x86 SHA-NI or ARMv8 SHA-2 instructions when the CPU has them. The portable build and
+tests also cross-compile for Cortex-M3/M4 and run under QEMU (`tools/mcu/build_qemu.sh`).
 
 > **Warning:** KCI-20 is original, unreviewed cryptography. It is a research and hobby project; do not use it to protect real data.
 
 **CI** (`.github/workflows/ci.yml`): gcc and clang on Linux x86-64 and Linux ARM64, plus ASan/UBSan, portable,
-32-bit and CMake builds. macOS ARM64 (Apple clang) runs separately on every push to main and on demand
+32-bit and CMake builds. `.github/workflows/study.yml` runs one-off ARM64 measurements on `study/**` branches (free ARM runner). macOS ARM64 (Apple clang) runs separately on every push to main and on demand
 (`.github/workflows/macos.yml`), because GitHub's macOS runners are often slow to start. Hard rule: the project costs $0 — free standard runners on the public repo only, checked by
 `tools/check_ci_cost.py` before anything else runs.
 

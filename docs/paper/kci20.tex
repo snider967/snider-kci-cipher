@@ -53,9 +53,9 @@ Measured with fixed seeds: decks are uniform and a one-bit key change re-deals 1
 distinguisher tuned to one deck does not carry over to other keys, unlike ChaCha20's; but wherever 3-round output is
 visible the first three picks can be recovered, so that advantage is worth about 9 bits there. Our main new result
 concerns probabilistic-neutral-bit (PNB) key recovery: a wrong pick in any inverted round destroys the backward bias,
-so an attacker pays 3 bits per round of the deck it needs. With the deck known, the weakest of eight sampled decks is
-as costly as ChaCha20 at 6 rounds ($2^{142}$) and most cost far more (up to $2^{201}$); with the deck unknown, every
-sampled key costs at least $2^{160}$. We also report how a pre-registered but crude estimate first suggested the
+so an attacker pays 3 bits per round of the deck it needs. With the deck known, 41 of 256 sampled decks estimate a few
+bits cheaper than ChaCha20 at 6 rounds (cheapest $2^{136.4}$ against $2^{141.5}$) while the median deck costs $2^{176.8}$;
+with the deck unknown, the cheapest sampled key costs $2^{154.4}$. We also report how a pre-registered but crude estimate first suggested the
 opposite, and how an optimised re-analysis, labelled post hoc, overturned it.
 In speed, \KCI-Poly1305 is within 0.96--1.10$\times$ of OpenSSL's ChaCha20-Poly1305 on x86-64 and $8\times$ faster
 than AES-256-GCM without AES instructions. \KCI{} has had no outside review and should not protect real data.
@@ -179,8 +179,8 @@ attacker's per-key reuse, not per-block reuse, is what key dependence targets.
 (counter/nonce input bit to any output bit) and the minimum differential and linear trail weights proven by a SAT model
 (12 and 6 respectively, ChaCha20's values). Four-round and nonce-only two-round bounds were checked to be level with
 ChaCha20 in time-limited runs. This criterion is \emph{forward} and \emph{3-round}. It bounds the strongest per-deck
-3-round bias near ChaCha20's, and \cref{sec:pnb} finds that the cheapest decks to attack by PNB are exactly those with
-the strongest such bias, landing at about ChaCha20's cost.
+3-round bias near ChaCha20's. It says nothing about the backward direction, and \cref{sec:tail} finds that over 256 decks
+the PNB cost depends only weakly on the forward bias, and that some decks fall a few bits below ChaCha20.
 
 %======================================================================
 \section{Evaluation Method}\label{sec:method}
@@ -381,15 +381,14 @@ Points are drawn only where the bias is measurable at $2^{24}$ samples. Dashed: 
 \end{figure}
 
 \Cref{tab:pnb,fig:pnb} give the results. Our ChaCha20 6-round estimate, $2^{141.5}$, is close to the $2^{139}$ published
-by Aumasson et al.~\cite{latin}, which calibrates the tool. With the deck known, \KCI{} is never cheaper than ChaCha20: at 5
-rounds both sit near the $2^{128}$ floor; at 6 rounds the eight decks cost $2^{141.9}$ to $2^{200.7}$, the weakest level with
-ChaCha20, most far above. The earlier ``weaker core'' reading was an artefact of the fixed threshold, and we withdraw it.
+by Aumasson et al.~\cite{latin}, which calibrates the tool. With the deck known, at 5
+rounds both ciphers sit near the $2^{128}$ floor; at 6 rounds the eight decks cost $2^{141.9}$ to $2^{200.7}$, the weakest level with
+ChaCha20, most far above (\cref{sec:tail} extends this to 256 decks and finds cheaper ones). The earlier ``weaker core'' reading was an artefact of the fixed threshold, and we withdraw it.
 Adding the deck guess, every sampled key costs at least $2^{159.9}$ at 6 rounds against ChaCha20's $2^{141.5}$.
 
-What makes a deck cheap? In this small sample (post hoc, eight decks) the 6-round cost tracks the strength of the deck's
-3-round forward bias: the two cheapest decks have the strongest $\eps_d$ (0.083, 0.097), the two dearest among the weakest
-(0.039, 0.058). The rotation search bounded every 3-round start's bias at about ChaCha20's, which is consistent with the
-weakest decks landing at about ChaCha20's cost. For those keys the deck guess is the whole margin. At 5 rounds with
+What makes a deck cheap? In this small sample (post hoc, eight decks) the 6-round cost seemed to track the strength of the
+deck's 3-round forward bias: the two cheapest decks have the strongest $\eps_d$ (0.083, 0.097), the two dearest among the
+weakest (0.039, 0.058). The 256-deck run below does not confirm this. At 5 rounds with
 $r=2$ the deck-independent forward bias makes a no-deck attack possible ($2^{167.4}$, plus 9 bits for the inverted picks),
 but it is far costlier than ChaCha20's best 5-round attack ($2^{136.1}$).
 At 7 rounds ($r=3$, $2^{26}$ samples) no instance gave a measurable bias, neither ChaCha20 nor four \KCI{} decks nor
@@ -397,13 +396,45 @@ the deck-independent instance, as we predicted (E12-4). This bounds nothing: it 
 size, cannot reach 7 rounds of either cipher. Published 7-round ChaCha attacks~\cite{maitra,coutinho} use stronger
 differentials than our single-bit ones.
 
+\subsection{The weak-deck tail (E-013, pre-registered)}\label{sec:tail}
+Eight decks cannot show how cheap the cheapest decks are, so we repeated the optimised 6-round sweep ($r=3$, $2^{24}$
+samples, same method and seeds; decks 0--7 reproduced E-012 exactly) on 256 random decks. 235 gave a measurable bias,
+21 (8\%) did not. The estimated cost has median $2^{176.8}$ (quartiles $2^{149.3}$, $2^{196.1}$), but 41 decks (16\%) fall
+below ChaCha20's $2^{141.5}$, the cheapest at $2^{136.4}$, six below $2^{138.5}$; 63 (25\%) are within 5 bits. Two
+predictions missed: we expected no deck below $2^{138.5}$, because the table search caps the forward bias, and we expected
+the cost to follow the forward bias (Spearman $\rho\le-0.6$; measured $-0.21$). The backward picks and the neutrality
+they allow matter more than the forward start. With the deck unknown the cheapest deck costs $2^{136.4+18}=2^{154.4}$,
+12.9 bits above ChaCha20. Each figure is a single sweep with 4096-sample neutrality estimates, and the minimum of 256
+noisy estimates is biased low against ChaCha20's one estimate; the 1--5 bit gaps have not been re-measured.
+
+\subsection{A column-pair output mask (E-019, pre-registered)}\label{sec:pnbmask}
+\Cref{sec:other} shows that at 3 rounds a parity of bit 0 in two words of one column carries 2.5--24 times the bias of
+the best single bit, for both ciphers. We reran the 6-round sweep with the forward search choosing, per input bit, the
+strongest of 1904 such masks. Every instance chose a bit-0 column pair, but the attack got \emph{more} expensive for
+ChaCha20 ($2^{186.0}$ against $2^{141.5}$): the mask depends on more key bits when the last rounds are inverted, so far
+fewer bits are neutral (the best set fell from 140 to 96). For the eight decks the effect was mixed ($-16.4$ to $+34.0$
+bits; cheapest $2^{169.3}$), and the deck-independent instance stayed unmeasurable. Three of five predictions missed.
+Published multi-bit attacks choose the output mask for bias and neutrality together; we did not test that.
+
 
 %======================================================================
 \section{Statistical Tests and Trail Bounds}\label{sec:other}
 
 A battery in the style of NIST SP 800-22~\cite{nist80022} (ten tests) on 1000 keystreams of $2^{20}$ bits per generator:
 \KCI{} and ChaCha20 both fail at 1--2 rounds and pass from 3; full \KCI, ChaCha20 and AES-128-CTR pass; a 64-bit LCG
-control fails nine of ten. These tests are a sanity check: 3 rounds pass although 3 rounds are not random for a fixed key.
+control fails nine of ten. TestU01 SmallCrush~\cite{testu01} passes from 3 rounds for both ciphers (three \KCI{} keys);
+PractRand to 16\,GB fails the binary-rank test at 3 rounds for both, \KCI{} no earlier than ChaCha20 for each key, and
+passes from 4. These tests are a sanity check: 3 rounds pass although 3 rounds are not random for a fixed key.
+
+\paragraph{Multi-bit output masks.} A differential-linear scan (E-015, pre-registered) flips each of the 128 nonce bits
+and measures 1904 output masks (single bits, adjacent pairs, same bit in two words of a column, column parities). At 3
+rounds the best is a bit-0 column pair for ChaCha20 (0.508) and for all eight known decks (0.135--0.415). With the deck
+unknown a small common bias remains (0.050), the only deck-independent 3-round bias we found. At 4 rounds nothing is
+measurable at $2^{24}$ samples for ChaCha20, the eight decks or unknown decks.
+
+\paragraph{Related keys.} Over $2^{18}$ random keys and all 256 single-bit (and adjacent two-bit) key flips, the first
+three picks stay the same with probability $2^{-9}$, as for independent keys (worst key bit $1.14\times$), and 6-pick
+prefixes match at the independent rate (E-017).
 SAT models bound every 3-round deck start at minimum differential weight 12 and linear weight 6, ChaCha20's values, by
 construction of the table (\cref{sec:rationale}). In $2\,237\,143$ forgery attempts against the AEAD mode (every single-bit flip of
 ciphertext, tag, AAD and nonce, truncation and extension, and a key one bit away, over 2000 random messages) none was accepted.
@@ -432,13 +463,16 @@ ciphertext, tag, AAD and nonce, truncation and extension, and a key one bit away
 Goll and Gueron~\cite{goll}). On x86-64 (\cref{fig:speed}) it takes 0.96$\times$ the time of OpenSSL's hand-scheduled
 ChaCha20-Poly1305 at 16 bytes and 1.10$\times$ at 1\,MiB; AES-256-GCM with AES-NI is far ahead for bulk, but without AES
 hardware \KCI-Poly1305 is $8.1\times$ faster at 1\,MiB and faster at every size. On a cloud ARM64 core (gcc) the ratio
-to OpenSSL's ChaCha20-Poly1305 is 0.83$\times$ at 16 bytes and 1.47$\times$ at 1\,MiB. The cost of key-chosen rotations
-is the variable shifts on $b$.
+to OpenSSL's ChaCha20-Poly1305 is 0.83$\times$ at 16 bytes and 1.47$\times$ at 1\,MiB. On a Neoverse-V3 runner the ChaCha20
+mode of our code runs at exactly \KCI's speed (3.83 cycles/byte), so the ARM64 gap is our NEON kernel (it spills
+registers), not the key-chosen rotations. Using the CPU's SHA-256 instructions cut the 600\,000-iteration PBKDF2 of the
+password mode from 0.532\,s to 0.074\,s there (OpenSSL: 0.138\,s).
 
 dudect-style tests~\cite{dudect} (Welch $t$, $10^6$ measurements; fixed key and input against random keys and inputs, so the
 random class spans many decks) gave
 $\max|t| = 0.98$--$1.51$ for AEAD on 64\,B, 1\,KiB and 1500\,B messages, against a leak threshold of 4.5; a deliberately
-leaky \texttt{memcmp} control gave $|t|=8092$.
+leaky \texttt{memcmp} control gave $|t|=8092$. On ARM64 (NEON paths: key setup, block, stream, Poly1305, AEAD) every
+target gave $\max|t|\le2.35$, the control $22\,019$.
 
 %======================================================================
 \section{Discussion}\label{sec:discussion}
@@ -446,19 +480,20 @@ leaky \texttt{memcmp} control gave $|t|=8092$.
 \paragraph{What the deck buys.} Key-chosen rounds were meant to stop an attacker from finding one reduced-round
 distinguisher and reusing it on every key. The measurements support that, with limits. A deck-tuned distinguisher does
 not transfer (\cref{sec:port}), and PNB key recovery must guess every pick it inverts and, unless it can use a
-deck-independent bias, every pick it runs forward too. At 6 rounds that puts every sampled \KCI{} key at least 18 bits
+deck-independent bias, every pick it runs forward too. At 6 rounds that puts every sampled \KCI{} key at least 12.9 bits
 above ChaCha20 in our tool, and most keys much further. The limits: the first picks leak where 3-round output is
-visible (\cref{sec:deckrec}), and at $r=2$ a deck-independent bias exists, so the cost added is a few bits per round
-rather than the 60 bits of the whole deck.
+visible (\cref{sec:deckrec}), at $r=2$ a deck-independent bias exists and at $r=3$ a small multi-bit one, so the cost
+added is a few bits per round rather than the 60 bits of the whole deck.
 
-\paragraph{Known-deck strength.} With the deck known, \KCI's core was never cheaper than ChaCha20's in any
-configuration we could measure, and across decks its cost spread widely, from ChaCha20's level to about $2^{59}$ above
-it at 6 rounds. The spread follows the deck's 3-round forward bias, which the rotation search capped at about
-ChaCha20's (\cref{sec:rationale}). That is a design lesson rather than a defect: bounding every short deck start against
-the reference cipher sets the floor for the weakest keys, and the deck guess then supplies the margin.
+\paragraph{Known-deck strength.} With the deck known, \KCI's cost spreads widely across decks at 6 rounds, from about
+5 bits below ChaCha20 to about 59 bits above, median 35 above (\cref{sec:tail}). Eight decks had suggested that the
+forward-bias cap of the rotation search (\cref{sec:rationale}) sets the floor for the weakest keys; 256 decks show it
+does not, because the backward picks matter more. A table search that also bounds the backward, key-recovery direction
+is the obvious design follow-up; until then the deck guess is the margin for the weakest decks.
 
 \paragraph{Pre-registration.} Writing predictions before each run changed what we report. Seven of ten deck-recovery
-predictions missed, as did the E-011 timing prediction and three of five E-012 predictions. Our own first reading of
+predictions missed, as did the E-011 timing prediction, three of five E-012 predictions, three of seven E-013
+predictions (the weak-deck tail) and three of five E-019 predictions. Our own first reading of
 E-011, that \KCI's core is weaker, came from a fixed-threshold artefact; the ledger (\cref{app:ledger}) records both that
 reading and its correction, and marks the corrected comparison as post hoc. We think this practice, common in empirical
 science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer also chooses the tests.
@@ -469,13 +504,18 @@ science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer 
 \begin{itemize}
 \item \textbf{No outside review.} All analysis here is by the designers. Ciphers that passed tests like these have later
   been broken.
-\item \textbf{First-order, single-bit methods.} Multi-bit differentials, linear approximations of the kind used against
-  ChaCha by Coutinho and Souza Neto~\cite{coutinho}, chosen-IV refinements~\cite{maitra} and related-key attacks beyond
-  deck statistics were not attempted. Our PNB tool uses one (ID, OD) pair per instance and 4096 samples per neutrality
-  estimate; published attacks optimise both much further.
-\item \textbf{Key-dependent structure.} Weak decks may exist that random sampling misses. The worst 3-round start of all 512
-  was bounded by the table search, but no such exhaustive bound exists for the backward direction.
-\item \textbf{Platforms.} Speed was measured on one x86-64 CPU and one cloud ARM64 core.
+\item \textbf{First-order methods.} Multi-bit output masks were tested in four families only, and in PNB only as chosen
+  by forward bias; linear approximations of the kind used against ChaCha by Coutinho and Souza Neto~\cite{coutinho},
+  chosen-IV refinements~\cite{maitra} and related-key differential attacks were not attempted. Our PNB tool uses one
+  (ID, OD) pair per instance and 4096 samples per neutrality estimate; published attacks optimise both much further.
+\item \textbf{Key-dependent structure.} At 6 rounds 41 of 256 sampled decks estimate below ChaCha20 (\cref{sec:tail}).
+  They have not been re-measured, and cheaper decks may exist that random sampling misses. The worst 3-round start of
+  all 512 was bounded by the table search, but no such bound exists for the backward direction.
+\item \textbf{AEAD properties.} Like every Poly1305 AEAD, \KCI-Poly1305 is not key-committing, which matters for
+  partitioning-oracle attacks~\cite{partitioning} where an application decrypts password-encrypted data online; a key commitment
+  in the file header is a candidate for a later version.
+\item \textbf{Platforms.} Speed was measured on one x86-64 CPU and cloud ARM64 cores; builds for Cortex-M3 and Cortex-M4 pass the
+  test suite under QEMU, which measures neither speed nor constant time.
 \end{itemize}
 
 %======================================================================
@@ -566,6 +606,33 @@ E12-2 & \KCI{} known deck $R=6$: below ChaCha20 by $\ge5$ bits for most decks & 
 E12-3 & \KCI{} mean $R=6$ time $+3R$ within $\pm10$ bits of ChaCha20 & missed in \KCI's favour (195.2 vs 141.5)\\
 E12-4 & $R=7$, $r=3$ at $2^{26}$: unmeasurable for all & met\\
 E12-5 & \KCI{} best PNB-set size within 32 of ChaCha20's & $R=5$ met; $R=6$ missed (5 of 8 decks)\\
+\multicolumn{3}{@{}l}{\emph{E-013: 6-round PNB over 256 decks}}\\
+E13-0 & decks 0--7 reproduce E-012 & met\\
+E13-1 & Spearman $\rho(|\eps_d|,\text{cost})\le-0.6$ & missed ($-0.21$)\\
+E13-2 & no deck below $2^{138.5}$ & missed (min 136.4; 41 decks below 141.5)\\
+E13-3 & 5--25\% of decks within 5 bits of ChaCha20 & met (24.6\%)\\
+E13-4 & deck unknown ($+18$ bits): every deck $\ge2^{155}$ & missed narrowly (154.4)\\
+E13-5 & median cost $2^{165}$--$2^{195}$ & met (176.8)\\
+E13-6 & $\le15\%$ of decks unmeasurable & met (8.2\%)\\
+\multicolumn{3}{@{}l}{\emph{E-015: differential-linear output masks}}\\
+E15-1 & $R=3$: best mask multi-bit, $\ge1.5\times$ best single bit, ChaCha20 and $\ge6$ of 8 decks & met (7 of 8; eighth $1.4\times$)\\
+E15-2 & $R=4$: ChaCha20 measurable at $2^{24}$ & missed (unmeasurable)\\
+E15-3 & $R=4$: $\ge6$ of 8 decks no stronger than ChaCha20 & met (all unmeasurable)\\
+E15-4 & $R=4$, deck unknown: unmeasurable & met\\
+E15-5 & $R=3$, deck unknown: best bias $\le0.05$ & missed narrowly (0.050)\\
+\multicolumn{3}{@{}l}{\emph{E-017: related keys; E-018: TestU01 and PractRand}}\\
+E17-1 & worst $|z|$ of pick equality under key flips $\le5.0$ & met (4.1, 4.2)\\
+E17-2 & 3-pick prefix rate within $\pm5\%$ of $2^{-9}$; worst key bit $\le1.3\times$ & met ($1.14\times$)\\
+E17-3 & 6-pick prefix hits 192--320 (256 expected) & met (242, 258)\\
+E18-1 & PractRand: smallest round count reaching 16\,GB equal for both (or one lower for \KCI) & met (4 for both)\\
+E18-2 & SmallCrush: smallest passing round count equal for both (or one lower for \KCI) & met (3 for both)\\
+E18-5 & PractRand $R=3$: \KCI{} fails no earlier than ChaCha20 for $\ge2$ of 3 keys & met (3 of 3)\\
+\multicolumn{3}{@{}l}{\emph{E-019: PNB with a multi-bit output mask}}\\
+E19-1 & multi-bit mask wins for ChaCha20 and $\ge6$ of 8 decks & met (all)\\
+E19-2 & ChaCha20 $R=6$ cost improves by 2--10 bits & missed (44.5 bits worse)\\
+E19-3 & deck median change within $\pm5$ bits of ChaCha20's & missed ($-0.45$ vs $+44.5$)\\
+E19-4 & no deck more than 5 bits below ChaCha20's new cost & missed as written (169.3 vs 186.0)\\
+E19-5 & deck unknown: unmeasurable & met\\
 \bottomrule
 \end{longtable}}
 
@@ -578,6 +645,7 @@ python3 -I tools/paper/make_figs.py docs/data/<name>
 cd docs/paper && latexmk -pdf kci20.tex
 \end{lstlisting}
 Seeds are fixed in the tools; analysis results reproduce exactly on the same build, speed results vary by machine. The raw
-outputs behind this paper are in \texttt{docs/data/2026-12-07-x86\_64/}.
+outputs behind this paper are in \texttt{docs/data/2026-12-07-x86\_64/} and, for the 2026-12-08 runs (E-013, E-015,
+E-017--E-019), \texttt{docs/data/2026-12-08-x86\_64/}.
 
 \end{document}

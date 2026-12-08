@@ -1,0 +1,26 @@
+# kci_trails.py (pysat 1.9.dev25, cadical195), 2026-12-05, WSL Ubuntu: 3 rounds, full input, every start with loop 4 at least twice (4 jobs)
+3 round(s), input full, time limit 600.0 s per case, 22 cases
+  deck 3,4,4                 mixed             11       per round [6, 0, 5]   42.4 s
+  deck 0,4,4                 mixed             10       per round [5, 0, 5]   31.4 s
+  deck 2,4,4                 mixed             11       per round [6, 0, 5]   37.8 s
+  deck 1,4,4                 mixed             11       per round [6, 0, 5]   49.0 s
+  deck 4,1,4                 mixed             10       per round [5, 0, 5]   21.1 s
+  deck 4,0,4                 mixed             11       per round [6, 0, 5]   36.0 s
+  deck 4,3,4                 mixed             10       per round [5, 0, 5]   25.7 s
+  deck 4,2,4                 mixed             10       per round [5, 0, 5]   22.2 s
+  deck 4,4,1                 mixed             11       per round [5, 0, 6]   41.2 s
+  deck 4,4,3                 mixed             11       per round [5, 0, 6]   38.1 s
+  deck 4,4,2                 mixed             11       per round [5, 0, 6]   39.0 s
+  deck 4,4,0                 mixed             11       per round [5, 0, 6]   40.3 s
+  deck 4,4,7                 mixed             11       per round [5, 0, 6]   41.4 s
+  deck 4,4,5                 mixed             11       per round [5, 0, 6]   36.6 s
+  deck 4,4,6                 mixed             11       per round [5, 0, 6]   41.5 s
+  deck 4,4,4                 (8, 14, 24, 17)   10       per round [5, 0, 5]   24.5 s
+  deck 4,6,4                 mixed             10       per round [5, 0, 5]   22.9 s
+  deck 5,4,4                 mixed             11       per round [6, 0, 5]   39.7 s
+  deck 4,5,4                 mixed             10       per round [5, 0, 5]   24.6 s
+  deck 4,7,4                 mixed             10       per round [5, 0, 5]   23.5 s
+  deck 6,4,4                 mixed             11       per round [6, 0, 5]   32.9 s
+  deck 7,4,4                 mixed             11       per round [6, 0, 5]   38.4 s
+
+[exited with code 0]

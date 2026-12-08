@@ -1,0 +1,443 @@
+arm64	Set up job	﻿2026-12-08T13:02:25.5127454Z Current runner version: '2.338.2'
+arm64	Set up job	2026-12-08T13:02:25.5142684Z ##[group]Runner Image Provisioner
+arm64	Set up job	2026-12-08T13:02:25.5143414Z Hosted Compute Agent
+arm64	Set up job	2026-12-08T13:02:25.5143853Z Version: 20261111.635
+arm64	Set up job	2026-12-08T13:02:25.5144295Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+arm64	Set up job	2026-12-08T13:02:25.5144841Z Build Date: 2026-11-11T01:49:01Z
+arm64	Set up job	2026-12-08T13:02:25.5145320Z Worker ID: {9c6d70ff-4fcd-4086-b27c-11f9d2ac113c}
+arm64	Set up job	2026-12-08T13:02:25.5145976Z Region: westus2
+arm64	Set up job	2026-12-08T13:02:25.5146393Z Cloud: Azure
+arm64	Set up job	2026-12-08T13:02:25.5146770Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:02:25.5147585Z ##[group]Operating System
+arm64	Set up job	2026-12-08T13:02:25.5148000Z Ubuntu
+arm64	Set up job	2026-12-08T13:02:25.5148397Z 24.04.5
+arm64	Set up job	2026-12-08T13:02:25.5148783Z LTS
+arm64	Set up job	2026-12-08T13:02:25.5149147Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:02:25.5149564Z ##[group]Runner Image
+arm64	Set up job	2026-12-08T13:02:25.5149982Z Image: ubuntu-24.04-arm
+arm64	Set up job	2026-12-08T13:02:25.5150389Z Version: 20261129.199.1
+arm64	Set up job	2026-12-08T13:02:25.5151217Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261129.199/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+arm64	Set up job	2026-12-08T13:02:25.5152488Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261129.199
+arm64	Set up job	2026-12-08T13:02:25.5153161Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:02:25.5153944Z ##[group]GITHUB_TOKEN Permissions
+arm64	Set up job	2026-12-08T13:02:25.5155156Z Contents: read
+arm64	Set up job	2026-12-08T13:02:25.5155537Z Metadata: read
+arm64	Set up job	2026-12-08T13:02:25.5155951Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:02:25.5157189Z Secret source: Actions
+arm64	Set up job	2026-12-08T13:02:25.5157847Z Cache mode: write
+arm64	Set up job	2026-12-08T13:02:25.5158371Z Prepare workflow directory
+arm64	Set up job	2026-12-08T13:02:25.5357796Z Prepare all required actions
+arm64	Set up job	2026-12-08T13:02:25.5389581Z Getting action download info
+arm64	Set up job	2026-12-08T13:02:25.8632974Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+arm64	Set up job	2026-12-08T13:02:26.0308723Z Complete job name: arm64
+arm64	Run actions/checkout@v4	﻿2026-12-08T13:02:26.0801925Z ##[group]Run actions/checkout@v4
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0802546Z with:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0802937Z   repository: snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0805986Z   token: ***
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0806389Z   ssh-strict: true
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0806781Z   ssh-user: git
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0807168Z   persist-credentials: true
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0807570Z   clean: true
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0807981Z   sparse-checkout-cone-mode: true
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0808433Z   fetch-depth: 1
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0808802Z   fetch-tags: false
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0809210Z   show-progress: true
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0809586Z   lfs: false
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0809958Z   submodules: false
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0810387Z   set-safe-directory: true
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0810802Z   allow-unsafe-pr-checkout: false
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.0811360Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1444438Z Syncing repository: snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1445795Z ##[group]Getting Git version info
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1446414Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1447352Z [command]/usr/bin/git version
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1453696Z git version 2.56.1
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1463860Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1470890Z Temporarily overriding HOME='/home/runner/work/_temp/0d73e269-e320-4469-b3ef-9c27342763e3' before making global git config changes
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1472012Z Adding repository directory to the temporary git global config as a safe directory
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1474012Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1498832Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1500486Z ##[group]Initializing the repository
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1502961Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1562619Z hint: Using 'master' as the name for the initial branch. This default branch name
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1563656Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1564541Z hint: to use in all of your new repositories, which will suppress this warning,
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1565505Z hint: call:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1566000Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1566563Z hint: 	git config --global init.defaultBranch <name>
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1567139Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1567681Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1568747Z hint: 'development'. The just-created branch can be renamed via this command:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1569431Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1569885Z hint: 	git branch -m <name>
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1570377Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1570977Z hint: Disable this message with "git config set advice.defaultBranchName false"
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1572182Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1573858Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1605731Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1606425Z ##[group]Disabling automatic garbage collection
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1607084Z [command]/usr/bin/git config --local gc.auto 0
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1633753Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1634489Z ##[group]Setting up auth
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1637104Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1656060Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1938819Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.1962122Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.2096387Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.2116889Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.2248623Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.2274806Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.2275550Z ##[group]Fetching the repository
+arm64	Run actions/checkout@v4	2026-12-08T13:02:26.2279262Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f8ef187c2b6510c82b59274161ecaa836d114537:refs/remotes/origin/study/a6-arm64
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7720748Z From https://github.com/snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7722985Z  * [new ref]         f8ef187c2b6510c82b59274161ecaa836d114537 -> origin/study/a6-arm64
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7726763Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7728224Z ##[group]Determining the checkout info
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7729870Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7730863Z [command]/usr/bin/git sparse-checkout disable
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7759424Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7780347Z ##[group]Checking out the ref
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.7782328Z [command]/usr/bin/git checkout --progress --force -B study/a6-arm64 refs/remotes/origin/study/a6-arm64
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.8017395Z Switched to a new branch 'study/a6-arm64'
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.8019050Z branch 'study/a6-arm64' set up to track 'origin/study/a6-arm64'.
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.8023494Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.8053367Z [command]/usr/bin/git log -1 --format=%H
+arm64	Run actions/checkout@v4	2026-12-08T13:02:27.8069589Z f8ef187c2b6510c82b59274161ecaa836d114537
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	﻿2026-12-08T13:02:27.8252888Z ##[group]Run sudo apt-get update -q && sudo apt-get install -y -q libsodium23
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:27.8254594Z [36;1msudo apt-get update -q && sudo apt-get install -y -q libsodium23[0m
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:27.8275090Z shell: /usr/bin/bash -e {0}
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:27.8275858Z ##[endgroup]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:27.9071676Z Get:1 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:27.9446523Z Get:2 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [833 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:27.9542097Z Get:3 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [911 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:28.3021149Z Hit:4 http://ports.ubuntu.com/ubuntu-ports noble InRelease
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:28.3707447Z Get:5 http://ports.ubuntu.com/ubuntu-ports noble-updates InRelease [126 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:28.6664884Z Get:6 http://ports.ubuntu.com/ubuntu-ports noble-backports InRelease [126 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:28.7844679Z Get:7 http://ports.ubuntu.com/ubuntu-ports noble-security InRelease [126 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:28.8939649Z Get:8 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 Packages [1620 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.2051984Z Get:9 http://ports.ubuntu.com/ubuntu-ports noble-updates/main Translation-en [329 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.2831878Z Get:10 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe arm64 Packages [1823 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.4067904Z Get:11 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe Translation-en [363 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.4831641Z Get:12 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted arm64 Packages [3111 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.6249788Z Get:13 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted Translation-en [471 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.6974375Z Get:14 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse arm64 Packages [95.0 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.7663830Z Get:15 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse Translation-en [14.9 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.8348731Z Get:16 http://ports.ubuntu.com/ubuntu-ports noble-security/main arm64 Packages [1386 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:29.9145302Z Get:17 http://ports.ubuntu.com/ubuntu-ports noble-security/main Translation-en [257 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:30.0936278Z Get:18 http://ports.ubuntu.com/ubuntu-ports noble-security/universe arm64 Packages [1383 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:30.1734000Z Get:19 http://ports.ubuntu.com/ubuntu-ports noble-security/universe Translation-en [272 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:30.2436894Z Get:20 http://ports.ubuntu.com/ubuntu-ports noble-security/restricted arm64 Packages [3001 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:30.3369940Z Get:21 http://ports.ubuntu.com/ubuntu-ports noble-security/restricted Translation-en [451 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:30.4092469Z Get:22 http://ports.ubuntu.com/ubuntu-ports noble-security/multiverse arm64 Packages [99.6 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:30.4785137Z Get:23 http://ports.ubuntu.com/ubuntu-ports noble-security/multiverse Translation-en [13.5 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:33.4981078Z Fetched 16.8 MB in 3s (6316 kB/s)
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.4853013Z Reading package lists...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.5109048Z Reading package lists...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.7690046Z Building dependency tree...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.7693820Z Reading state information...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.9505865Z libsodium23 is already the newest version (1.0.18-1ubuntu0.24.04.1).
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.9506428Z libsodium23 set to manually installed.
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:02:34.9506906Z 0 upgraded, 0 newly installed, 0 to remove and 73 not upgraded.
+arm64	machine	﻿2026-12-08T13:02:34.9552473Z ##[group]Run uname -a; nproc; lscpu | head -20; gcc --version | head -1; (clang --version | head -1) || true
+arm64	machine	2026-12-08T13:02:34.9553066Z [36;1muname -a; nproc; lscpu | head -20; gcc --version | head -1; (clang --version | head -1) || true[0m
+arm64	machine	2026-12-08T13:02:34.9569294Z shell: /usr/bin/bash -e {0}
+arm64	machine	2026-12-08T13:02:34.9569519Z ##[endgroup]
+arm64	machine	2026-12-08T13:02:34.9603207Z Linux runnervm8zzg9 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+arm64	machine	2026-12-08T13:02:34.9614084Z 4
+arm64	machine	2026-12-08T13:02:34.9635301Z Architecture:                            aarch64
+arm64	machine	2026-12-08T13:02:34.9635640Z CPU op-mode(s):                          64-bit
+arm64	machine	2026-12-08T13:02:34.9637163Z Byte Order:                              Little Endian
+arm64	machine	2026-12-08T13:02:34.9637508Z CPU(s):                                  4
+arm64	machine	2026-12-08T13:02:34.9637785Z On-line CPU(s) list:                     0-3
+arm64	machine	2026-12-08T13:02:34.9638307Z Vendor ID:                               ARM
+arm64	machine	2026-12-08T13:02:34.9638596Z Model name:                              Neoverse-V3
+arm64	machine	2026-12-08T13:02:34.9638925Z Model:                                   1
+arm64	machine	2026-12-08T13:02:34.9639166Z Thread(s) per core:                      1
+arm64	machine	2026-12-08T13:02:34.9639399Z Core(s) per socket:                      4
+arm64	machine	2026-12-08T13:02:34.9639797Z Socket(s):                               1
+arm64	machine	2026-12-08T13:02:34.9640048Z Stepping:                                r0p1
+arm64	machine	2026-12-08T13:02:34.9640398Z BogoMIPS:                                2000.00
+arm64	machine	2026-12-08T13:02:34.9641371Z Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 rng ecv afp
+arm64	machine	2026-12-08T13:02:34.9642376Z L1d cache:                               256 KiB (4 instances)
+arm64	machine	2026-12-08T13:02:34.9642817Z L1i cache:                               256 KiB (4 instances)
+arm64	machine	2026-12-08T13:02:34.9643179Z L2 cache:                                12 MiB (4 instances)
+arm64	machine	2026-12-08T13:02:34.9643589Z L3 cache:                                96 MiB (1 instance)
+arm64	machine	2026-12-08T13:02:34.9643917Z NUMA node(s):                            1
+arm64	machine	2026-12-08T13:02:34.9644217Z NUMA node0 CPU(s):                       0-3
+arm64	machine	2026-12-08T13:02:34.9673505Z gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+arm64	machine	2026-12-08T13:02:35.6131185Z Ubuntu clang version 18.1.3 (1ubuntu1)
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	﻿2026-12-08T13:02:35.6339179Z ##[group]Run for v in gcc:neon clang:neon gcc:portable; do
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6339562Z [36;1mfor v in gcc:neon clang:neon gcc:portable; do[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6340005Z [36;1m  cc=${v%%:*}; k=${v##*:}; b=build-study-$cc-$k; extra=""; [ $k = portable ] && extra="-DKCI_NO_SIMD"[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6340419Z [36;1m  make -s BUILD=$b CC=$cc CFLAGS="-O2 $extra" $b/libkci.a[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6340796Z [36;1m  $cc -std=c11 -O2 $extra -Wall -Wextra -Iinclude -Isrc/core \[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6341208Z [36;1m      -DKCI_PERF_CFLAGS="\"$cc -O2 $extra (library: make CFLAGS='-O2 $extra')\"" \[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6341681Z [36;1m      bench/perf/kci_perf.c $b/libkci.a -ldl -lpthread -lm -o $b/kci_perf[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6342039Z [36;1m  $b/kci_perf check | tail -1[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6342310Z [36;1mdone[0m
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6357075Z shell: /usr/bin/bash -e {0}
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:35.6357292Z ##[endgroup]
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:38.1619640Z check,total_failures,0
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:41.6518843Z check,total_failures,0
+arm64	build kci_perf (gcc NEON, clang NEON, gcc portable)	2026-12-08T13:02:43.1053861Z check,total_failures,0
+arm64	env	﻿2026-12-08T13:02:43.1082663Z ##[group]Run build-study-gcc-neon/kci_perf env
+arm64	env	2026-12-08T13:02:43.1082979Z [36;1mbuild-study-gcc-neon/kci_perf env[0m
+arm64	env	2026-12-08T13:02:43.1098098Z shell: /usr/bin/bash -e {0}
+arm64	env	2026-12-08T13:02:43.1098323Z ##[endgroup]
+arm64	env	2026-12-08T13:02:43.4199149Z cpu,?
+arm64	env	2026-12-08T13:02:43.4199605Z compiler,13.3.0
+arm64	env	2026-12-08T13:02:43.4199899Z cflags,gcc -O2  (library: make CFLAGS='-O2 ')
+arm64	env	2026-12-08T13:02:43.4200239Z kci_impl,neon
+arm64	env	2026-12-08T13:02:43.4200838Z openssl,OpenSSL 3.0.13 30 Jan 2024
+arm64	env	2026-12-08T13:02:43.4201243Z libsodium,1.0.18 (no aes-gcm)
+arm64	env	2026-12-08T13:02:43.4201604Z tsc_ghz,1.0000
+arm64	env	2026-12-08T13:02:43.4201883Z core_ghz,3.1907
+arm64	breakdown (A6)	﻿2026-12-08T13:02:43.4232929Z ##[group]Run for i in 1 2 3; do echo "RUN gcc-neon $i"; build-study-gcc-neon/kci_perf breakdown 20000 | grep -v '^env'; done
+arm64	breakdown (A6)	2026-12-08T13:02:43.4233616Z [36;1mfor i in 1 2 3; do echo "RUN gcc-neon $i"; build-study-gcc-neon/kci_perf breakdown 20000 | grep -v '^env'; done[0m
+arm64	breakdown (A6)	2026-12-08T13:02:43.4234160Z [36;1mecho "RUN clang-neon 1"; build-study-clang-neon/kci_perf breakdown 20000 | grep -v '^env'[0m
+arm64	breakdown (A6)	2026-12-08T13:02:43.4234722Z [36;1mecho "RUN gcc-portable 1"; build-study-gcc-portable/kci_perf breakdown 20000 | grep -v '^env'[0m
+arm64	breakdown (A6)	2026-12-08T13:02:43.4250222Z shell: /usr/bin/bash -e {0}
+arm64	breakdown (A6)	2026-12-08T13:02:43.4250475Z ##[endgroup]
+arm64	breakdown (A6)	2026-12-08T13:02:43.4277347Z RUN gcc-neon 1
+arm64	breakdown (A6)	2026-12-08T13:02:48.7393018Z columns,bd,impl,component,size,median_cycles,cycles_per_byte
+arm64	breakdown (A6)	2026-12-08T13:02:48.7393547Z bd,neon,key_setup,0,1060,0.000
+arm64	breakdown (A6)	2026-12-08T13:02:48.7393946Z bd,neon,block_scalar,64,460,7.184
+arm64	breakdown (A6)	2026-12-08T13:02:48.7394175Z bd,neon,aead_init,0,485,0.000
+arm64	breakdown (A6)	2026-12-08T13:02:48.7394493Z bd,neon,ct_memcmp,16,140,8.781
+arm64	breakdown (A6)	2026-12-08T13:02:48.7394862Z bd,neon,sha256,64,2823,44.103
+arm64	breakdown (A6)	2026-12-08T13:02:48.7395083Z bd,neon,stream,64,549,8.581
+arm64	breakdown (A6)	2026-12-08T13:02:48.7395295Z bd,neon,stream,256,1086,4.241
+arm64	breakdown (A6)	2026-12-08T13:02:48.7395575Z bd,neon,stream,448,2069,4.618
+arm64	breakdown (A6)	2026-12-08T13:02:48.7395782Z bd,neon,stream,512,1929,3.767
+arm64	breakdown (A6)	2026-12-08T13:02:48.7396006Z bd,neon,stream,1024,3717,3.630
+arm64	breakdown (A6)	2026-12-08T13:02:48.7396234Z bd,neon,stream,1536,5505,3.584
+arm64	breakdown (A6)	2026-12-08T13:02:48.7396442Z bd,neon,stream,2048,7280,3.555
+arm64	breakdown (A6)	2026-12-08T13:02:48.7396693Z bd,neon,stream,2560,9055,3.537
+arm64	breakdown (A6)	2026-12-08T13:02:48.7396915Z bd,neon,stream,3072,10843,3.530
+arm64	breakdown (A6)	2026-12-08T13:02:48.7397131Z bd,neon,stream,4096,14407,3.517
+arm64	breakdown (A6)	2026-12-08T13:02:48.7397385Z bd,neon,stream,8192,28660,3.499
+arm64	breakdown (A6)	2026-12-08T13:02:48.7397596Z bd,neon,stream,1500,5645,3.763
+arm64	breakdown (A6)	2026-12-08T13:02:48.7397876Z bd,neon,stream,65536,228210,3.482
+arm64	breakdown (A6)	2026-12-08T13:02:48.7398100Z bd,neon,poly1305,16,230,14.368
+arm64	breakdown (A6)	2026-12-08T13:02:48.7398305Z bd,neon,poly1305,64,332,5.189
+arm64	breakdown (A6)	2026-12-08T13:02:48.7398546Z bd,neon,poly1305,256,728,2.844
+arm64	breakdown (A6)	2026-12-08T13:02:48.7398770Z bd,neon,poly1305,1024,1711,1.671
+arm64	breakdown (A6)	2026-12-08T13:02:48.7399033Z bd,neon,poly1305,1500,2376,1.584
+arm64	breakdown (A6)	2026-12-08T13:02:48.7399265Z bd,neon,poly1305,65536,85189,1.300
+arm64	breakdown (A6)	2026-12-08T13:02:48.7399487Z bd,neon,aead_enc,16,1060,66.255
+arm64	breakdown (A6)	2026-12-08T13:02:48.7399713Z bd,neon,aead_enc,64,1175,18.360
+arm64	breakdown (A6)	2026-12-08T13:02:48.7399922Z bd,neon,aead_enc,256,2146,8.382
+arm64	breakdown (A6)	2026-12-08T13:02:48.7400193Z bd,neon,aead_enc,1024,5747,5.613
+arm64	breakdown (A6)	2026-12-08T13:02:48.7400413Z bd,neon,aead_enc,1500,8340,5.560
+arm64	breakdown (A6)	2026-12-08T13:02:48.7400628Z bd,neon,aead_enc,65536,313655,4.786
+arm64	breakdown (A6)	2026-12-08T13:02:48.7400927Z bdfit,neon,stream_512_8192,intercept_cycles,152,slope_cpb,3.480
+arm64	breakdown (A6)	2026-12-08T13:02:48.7401229Z RUN gcc-neon 2
+arm64	breakdown (A6)	2026-12-08T13:02:54.0520433Z columns,bd,impl,component,size,median_cycles,cycles_per_byte
+arm64	breakdown (A6)	2026-12-08T13:02:54.0521016Z bd,neon,key_setup,0,1048,0.000
+arm64	breakdown (A6)	2026-12-08T13:02:54.0521259Z bd,neon,block_scalar,64,460,7.188
+arm64	breakdown (A6)	2026-12-08T13:02:54.0521547Z bd,neon,aead_init,0,486,0.000
+arm64	breakdown (A6)	2026-12-08T13:02:54.0521801Z bd,neon,ct_memcmp,16,141,8.785
+arm64	breakdown (A6)	2026-12-08T13:02:54.0522053Z bd,neon,sha256,64,2824,44.123
+arm64	breakdown (A6)	2026-12-08T13:02:54.0522317Z bd,neon,stream,64,549,8.585
+arm64	breakdown (A6)	2026-12-08T13:02:54.0522545Z bd,neon,stream,256,1086,4.243
+arm64	breakdown (A6)	2026-12-08T13:02:54.0522776Z bd,neon,stream,448,2070,4.621
+arm64	breakdown (A6)	2026-12-08T13:02:54.0523016Z bd,neon,stream,512,1929,3.768
+arm64	breakdown (A6)	2026-12-08T13:02:54.0523235Z bd,neon,stream,1024,3718,3.631
+arm64	breakdown (A6)	2026-12-08T13:02:54.0523472Z bd,neon,stream,1536,5507,3.585
+arm64	breakdown (A6)	2026-12-08T13:02:54.0523716Z bd,neon,stream,2048,7283,3.556
+arm64	breakdown (A6)	2026-12-08T13:02:54.0523944Z bd,neon,stream,2560,9059,3.539
+arm64	breakdown (A6)	2026-12-08T13:02:54.0524177Z bd,neon,stream,3072,10848,3.531
+arm64	breakdown (A6)	2026-12-08T13:02:54.0524403Z bd,neon,stream,4096,14413,3.519
+arm64	breakdown (A6)	2026-12-08T13:02:54.0524652Z bd,neon,stream,8192,28673,3.500
+arm64	breakdown (A6)	2026-12-08T13:02:54.0524891Z bd,neon,stream,1500,5648,3.765
+arm64	breakdown (A6)	2026-12-08T13:02:54.0525107Z bd,neon,stream,65536,228340,3.484
+arm64	breakdown (A6)	2026-12-08T13:02:54.0525352Z bd,neon,poly1305,16,230,14.375
+arm64	breakdown (A6)	2026-12-08T13:02:54.0525568Z bd,neon,poly1305,64,319,4.991
+arm64	breakdown (A6)	2026-12-08T13:02:54.0525799Z bd,neon,poly1305,256,741,2.895
+arm64	breakdown (A6)	2026-12-08T13:02:54.0526464Z bd,neon,poly1305,1024,1725,1.685
+arm64	breakdown (A6)	2026-12-08T13:02:54.0526681Z bd,neon,poly1305,1500,2364,1.576
+arm64	breakdown (A6)	2026-12-08T13:02:54.0526943Z bd,neon,poly1305,65536,85228,1.300
+arm64	breakdown (A6)	2026-12-08T13:02:54.0527197Z bd,neon,aead_enc,16,1035,64.688
+arm64	breakdown (A6)	2026-12-08T13:02:54.0527404Z bd,neon,aead_enc,64,1176,18.368
+arm64	breakdown (A6)	2026-12-08T13:02:54.0527637Z bd,neon,aead_enc,256,2147,8.385
+arm64	breakdown (A6)	2026-12-08T13:02:54.0527841Z bd,neon,aead_enc,1024,5763,5.628
+arm64	breakdown (A6)	2026-12-08T13:02:54.0528344Z bd,neon,aead_enc,1500,8331,5.554
+arm64	breakdown (A6)	2026-12-08T13:02:54.0528609Z bd,neon,aead_enc,65536,313798,4.788
+arm64	breakdown (A6)	2026-12-08T13:02:54.0528903Z bdfit,neon,stream_512_8192,intercept_cycles,152,slope_cpb,3.482
+arm64	breakdown (A6)	2026-12-08T13:02:54.0529449Z RUN gcc-neon 3
+arm64	breakdown (A6)	2026-12-08T13:02:59.3646590Z columns,bd,impl,component,size,median_cycles,cycles_per_byte
+arm64	breakdown (A6)	2026-12-08T13:02:59.3647172Z bd,neon,key_setup,0,1047,0.000
+arm64	breakdown (A6)	2026-12-08T13:02:59.3647405Z bd,neon,block_scalar,64,460,7.186
+arm64	breakdown (A6)	2026-12-08T13:02:59.3647659Z bd,neon,aead_init,0,485,0.000
+arm64	breakdown (A6)	2026-12-08T13:02:59.3647883Z bd,neon,ct_memcmp,16,141,8.782
+arm64	breakdown (A6)	2026-12-08T13:02:59.3648155Z bd,neon,sha256,64,2823,44.111
+arm64	breakdown (A6)	2026-12-08T13:02:59.3648403Z bd,neon,stream,64,549,8.583
+arm64	breakdown (A6)	2026-12-08T13:02:59.3648615Z bd,neon,stream,256,1086,4.241
+arm64	breakdown (A6)	2026-12-08T13:02:59.3648843Z bd,neon,stream,448,2069,4.619
+arm64	breakdown (A6)	2026-12-08T13:02:59.3649064Z bd,neon,stream,512,1929,3.767
+arm64	breakdown (A6)	2026-12-08T13:02:59.3649297Z bd,neon,stream,1024,3717,3.630
+arm64	breakdown (A6)	2026-12-08T13:02:59.3649535Z bd,neon,stream,1536,5506,3.584
+arm64	breakdown (A6)	2026-12-08T13:02:59.3649742Z bd,neon,stream,2048,7281,3.555
+arm64	breakdown (A6)	2026-12-08T13:02:59.3649942Z bd,neon,stream,2560,9057,3.538
+arm64	breakdown (A6)	2026-12-08T13:02:59.3650183Z bd,neon,stream,3072,10845,3.530
+arm64	breakdown (A6)	2026-12-08T13:02:59.3650440Z bd,neon,stream,4096,14409,3.518
+arm64	breakdown (A6)	2026-12-08T13:02:59.3650686Z bd,neon,stream,8192,28665,3.499
+arm64	breakdown (A6)	2026-12-08T13:02:59.3650898Z bd,neon,stream,1500,5646,3.764
+arm64	breakdown (A6)	2026-12-08T13:02:59.3651105Z bd,neon,stream,65536,228263,3.483
+arm64	breakdown (A6)	2026-12-08T13:02:59.3651359Z bd,neon,poly1305,16,230,14.371
+arm64	breakdown (A6)	2026-12-08T13:02:59.3651662Z bd,neon,poly1305,64,319,4.990
+arm64	breakdown (A6)	2026-12-08T13:02:59.3651881Z bd,neon,poly1305,256,728,2.844
+arm64	breakdown (A6)	2026-12-08T13:02:59.3652104Z bd,neon,poly1305,1024,1712,1.672
+arm64	breakdown (A6)	2026-12-08T13:02:59.3652327Z bd,neon,poly1305,1500,2363,1.575
+arm64	breakdown (A6)	2026-12-08T13:02:59.3652574Z bd,neon,poly1305,65536,85064,1.298
+arm64	breakdown (A6)	2026-12-08T13:02:59.3652840Z bd,neon,aead_enc,16,1035,64.670
+arm64	breakdown (A6)	2026-12-08T13:02:59.3653067Z bd,neon,aead_enc,64,1175,18.363
+arm64	breakdown (A6)	2026-12-08T13:02:59.3653285Z bd,neon,aead_enc,256,2133,8.333
+arm64	breakdown (A6)	2026-12-08T13:02:59.3653499Z bd,neon,aead_enc,1024,5748,5.614
+arm64	breakdown (A6)	2026-12-08T13:02:59.3653740Z bd,neon,aead_enc,1500,8329,5.553
+arm64	breakdown (A6)	2026-12-08T13:02:59.3653980Z bd,neon,aead_enc,65536,313735,4.787
+arm64	breakdown (A6)	2026-12-08T13:02:59.3654257Z bdfit,neon,stream_512_8192,intercept_cycles,152,slope_cpb,3.481
+arm64	breakdown (A6)	2026-12-08T13:02:59.3654585Z RUN clang-neon 1
+arm64	breakdown (A6)	2026-12-08T13:03:04.6766785Z columns,bd,impl,component,size,median_cycles,cycles_per_byte
+arm64	breakdown (A6)	2026-12-08T13:03:04.6767230Z bd,neon,key_setup,0,843,0.000
+arm64	breakdown (A6)	2026-12-08T13:03:04.6767573Z bd,neon,block_scalar,64,434,6.788
+arm64	breakdown (A6)	2026-12-08T13:03:04.6767850Z bd,neon,aead_init,0,447,0.000
+arm64	breakdown (A6)	2026-12-08T13:03:04.6768092Z bd,neon,ct_memcmp,16,141,8.784
+arm64	breakdown (A6)	2026-12-08T13:03:04.6768345Z bd,neon,sha256,64,1776,27.750
+arm64	breakdown (A6)	2026-12-08T13:03:04.6768558Z bd,neon,stream,64,460,7.187
+arm64	breakdown (A6)	2026-12-08T13:03:04.6768809Z bd,neon,stream,256,997,3.893
+arm64	breakdown (A6)	2026-12-08T13:03:04.6769039Z bd,neon,stream,448,1878,4.192
+arm64	breakdown (A6)	2026-12-08T13:03:04.6769242Z bd,neon,stream,512,1929,3.768
+arm64	breakdown (A6)	2026-12-08T13:03:04.6769481Z bd,neon,stream,1024,3705,3.618
+arm64	breakdown (A6)	2026-12-08T13:03:04.6769690Z bd,neon,stream,1536,5494,3.577
+arm64	breakdown (A6)	2026-12-08T13:03:04.6769908Z bd,neon,stream,2048,7283,3.556
+arm64	breakdown (A6)	2026-12-08T13:03:04.6770162Z bd,neon,stream,2560,9059,3.539
+arm64	breakdown (A6)	2026-12-08T13:03:04.6770367Z bd,neon,stream,3072,10835,3.527
+arm64	breakdown (A6)	2026-12-08T13:03:04.6770609Z bd,neon,stream,4096,14412,3.519
+arm64	breakdown (A6)	2026-12-08T13:03:04.6770832Z bd,neon,stream,8192,28684,3.501
+arm64	breakdown (A6)	2026-12-08T13:03:04.6771054Z bd,neon,stream,1500,5468,3.646
+arm64	breakdown (A6)	2026-12-08T13:03:04.6771303Z bd,neon,stream,65536,228475,3.486
+arm64	breakdown (A6)	2026-12-08T13:03:04.6771591Z bd,neon,poly1305,16,192,11.978
+arm64	breakdown (A6)	2026-12-08T13:03:04.6771818Z bd,neon,poly1305,64,281,4.392
+arm64	breakdown (A6)	2026-12-08T13:03:04.6772034Z bd,neon,poly1305,256,613,2.396
+arm64	breakdown (A6)	2026-12-08T13:03:04.6772557Z bd,neon,poly1305,1024,1648,1.610
+arm64	breakdown (A6)	2026-12-08T13:03:04.6772857Z bd,neon,poly1305,1500,2338,1.559
+arm64	breakdown (A6)	2026-12-08T13:03:04.6773080Z bd,neon,poly1305,65536,88364,1.348
+arm64	breakdown (A6)	2026-12-08T13:03:04.6773322Z bd,neon,aead_enc,16,971,60.690
+arm64	breakdown (A6)	2026-12-08T13:03:04.6773529Z bd,neon,aead_enc,64,1022,15.971
+arm64	breakdown (A6)	2026-12-08T13:03:04.6773732Z bd,neon,aead_enc,256,1891,7.387
+arm64	breakdown (A6)	2026-12-08T13:03:04.6773995Z bd,neon,aead_enc,1024,5635,5.503
+arm64	breakdown (A6)	2026-12-08T13:03:04.6774208Z bd,neon,aead_enc,1500,8088,5.392
+arm64	breakdown (A6)	2026-12-08T13:03:04.6774432Z bd,neon,aead_enc,65536,317197,4.840
+arm64	breakdown (A6)	2026-12-08T13:03:04.6774725Z bdfit,neon,stream_512_8192,intercept_cycles,141,slope_cpb,3.484
+arm64	breakdown (A6)	2026-12-08T13:03:04.6775173Z RUN gcc-portable 1
+arm64	breakdown (A6)	2026-12-08T13:03:13.1913592Z columns,bd,impl,component,size,median_cycles,cycles_per_byte
+arm64	breakdown (A6)	2026-12-08T13:03:13.1914161Z bd,portable,key_setup,0,1047,0.000
+arm64	breakdown (A6)	2026-12-08T13:03:13.1914448Z bd,portable,block_scalar,64,460,7.182
+arm64	breakdown (A6)	2026-12-08T13:03:13.1914688Z bd,portable,aead_init,0,472,0.000
+arm64	breakdown (A6)	2026-12-08T13:03:13.1914966Z bd,portable,ct_memcmp,16,140,8.778
+arm64	breakdown (A6)	2026-12-08T13:03:13.1915237Z bd,portable,sha256,64,2834,44.288
+arm64	breakdown (A6)	2026-12-08T13:03:13.1915496Z bd,portable,stream,64,549,8.578
+arm64	breakdown (A6)	2026-12-08T13:03:13.1915914Z bd,portable,stream,256,1736,6.783
+arm64	breakdown (A6)	2026-12-08T13:03:13.1916226Z bd,portable,stream,448,2924,6.526
+arm64	breakdown (A6)	2026-12-08T13:03:13.1916450Z bd,portable,stream,512,3320,6.484
+arm64	breakdown (A6)	2026-12-08T13:03:13.1916670Z bd,portable,stream,1024,6499,6.346
+arm64	breakdown (A6)	2026-12-08T13:03:13.1916918Z bd,portable,stream,1536,9665,6.292
+arm64	breakdown (A6)	2026-12-08T13:03:13.1917164Z bd,portable,stream,2048,12831,6.265
+arm64	breakdown (A6)	2026-12-08T13:03:13.1917432Z bd,portable,stream,2560,15998,6.249
+arm64	breakdown (A6)	2026-12-08T13:03:13.1917662Z bd,portable,stream,3072,19164,6.238
+arm64	breakdown (A6)	2026-12-08T13:03:13.1917897Z bd,portable,stream,4096,25510,6.228
+arm64	breakdown (A6)	2026-12-08T13:03:13.1918173Z bd,portable,stream,8192,50853,6.208
+arm64	breakdown (A6)	2026-12-08T13:03:13.1918402Z bd,portable,stream,1500,9652,6.435
+arm64	breakdown (A6)	2026-12-08T13:03:13.1918639Z bd,portable,stream,65536,405883,6.193
+arm64	breakdown (A6)	2026-12-08T13:03:13.1918886Z bd,portable,poly1305,16,243,15.162
+arm64	breakdown (A6)	2026-12-08T13:03:13.1919113Z bd,portable,poly1305,64,332,5.187
+arm64	breakdown (A6)	2026-12-08T13:03:13.1919355Z bd,portable,poly1305,256,689,2.693
+arm64	breakdown (A6)	2026-12-08T13:03:13.1919598Z bd,portable,poly1305,1024,2119,2.070
+arm64	breakdown (A6)	2026-12-08T13:03:13.1919861Z bd,portable,poly1305,1500,3039,2.026
+arm64	breakdown (A6)	2026-12-08T13:03:13.1920106Z bd,portable,poly1305,65536,122773,1.873
+arm64	breakdown (A6)	2026-12-08T13:03:13.1920343Z bd,portable,aead_enc,16,1047,65.434
+arm64	breakdown (A6)	2026-12-08T13:03:13.1920608Z bd,portable,aead_enc,64,1175,18.353
+arm64	breakdown (A6)	2026-12-08T13:03:13.1920827Z bd,portable,aead_enc,256,2732,10.673
+arm64	breakdown (A6)	2026-12-08T13:03:13.1921042Z bd,portable,aead_enc,1024,8912,8.703
+arm64	breakdown (A6)	2026-12-08T13:03:13.1921286Z bd,portable,aead_enc,1500,12972,8.648
+arm64	breakdown (A6)	2026-12-08T13:03:13.1921578Z bd,portable,aead_enc,65536,528720,8.068
+arm64	breakdown (A6)	2026-12-08T13:03:13.1921893Z bdfit,portable,stream_512_8192,intercept_cycles,157,slope_cpb,6.189
+arm64	constant time (dudect, gcc NEON)	﻿2026-12-08T13:03:13.1948563Z ##[group]Run for t in keysetup block stream512 aead64 aead1k poly1k ctmemcmp memcmp; do
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.1949060Z [36;1mfor t in keysetup block stream512 aead64 aead1k poly1k ctmemcmp memcmp; do[0m
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.1949484Z [36;1m  build-study-gcc-neon/kci_perf ct $t 1000000 | grep '^ct,'[0m
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.1949797Z [36;1mdone[0m
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.1965061Z shell: /usr/bin/bash -e {0}
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.1965277Z ##[endgroup]
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9691557Z ct,keysetup,neon,1.000,500627,499373,322.63,322.58,0.687
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9692175Z ct,keysetup,neon,0.999,500404,499161,321.91,321.90,0.854
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9692561Z ct,keysetup,neon,0.990,498394,497211,321.80,321.80,0.149
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9692879Z ct,keysetup,neon,0.950,495369,494107,321.74,321.74,0.453
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9693182Z ct,keysetup,neon,0.900,466535,465488,321.35,321.35,0.158
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9693513Z ct,keysetup,neon,0.750,466535,465488,321.35,321.35,0.158
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:13.9693906Z ct,keysetup,neon,0.500,262321,261895,319.29,319.29,-0.320
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8528820Z ct,block,neon,1.000,500627,499373,142.40,142.44,-0.602
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8529240Z ct,block,neon,0.999,500531,499251,142.04,142.03,2.349
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8529573Z ct,block,neon,0.990,499806,498612,142.02,142.01,1.628
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8529907Z ct,block,neon,0.950,497232,496011,141.99,141.98,1.744
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8530188Z ct,block,neon,0.900,497232,496011,141.99,141.98,1.744
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8530546Z ct,block,neon,0.750,497232,496011,141.99,141.98,1.744
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:14.8530827Z ct,block,neon,0.500,497232,496011,141.99,141.98,1.744
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2534797Z ct,stream512,neon,1.000,500627,499373,610.98,610.79,1.220
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2535227Z ct,stream512,neon,0.999,500135,498894,609.40,609.40,0.032
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2535544Z ct,stream512,neon,0.990,497869,496589,608.89,608.88,1.693
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2536254Z ct,stream512,neon,0.950,489074,488074,608.67,608.67,0.767
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2536593Z ct,stream512,neon,0.900,472186,471055,608.41,608.41,1.396
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2536897Z ct,stream512,neon,0.750,472186,471055,608.41,608.41,1.396
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:16.2537256Z ct,stream512,neon,0.500,352220,352221,607.19,607.19,-0.489
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3865118Z ct,aead64,neon,1.000,500627,499373,367.77,367.95,-1.753
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3865685Z ct,aead64,neon,0.999,500406,499105,367.02,367.03,-0.254
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3865969Z ct,aead64,neon,0.990,498709,497396,366.96,366.96,-0.280
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3866299Z ct,aead64,neon,0.950,481187,479997,366.61,366.61,-0.577
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3866578Z ct,aead64,neon,0.900,481187,479997,366.61,366.61,-0.577
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3866880Z ct,aead64,neon,0.750,400193,398576,365.52,365.51,0.910
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:17.3867204Z ct,aead64,neon,0.500,400193,398576,365.52,365.51,0.910
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0996483Z ct,aead1k,neon,1.000,500627,499373,1802.91,1803.27,-1.636
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0996981Z ct,aead1k,neon,0.999,500331,499042,1801.34,1801.51,-1.397
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0997463Z ct,aead1k,neon,0.990,497116,495878,1799.01,1799.02,-1.053
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0997786Z ct,aead1k,neon,0.950,481834,480470,1798.56,1798.57,-0.661
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0998127Z ct,aead1k,neon,0.900,452934,451547,1797.96,1797.96,-0.499
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0998479Z ct,aead1k,neon,0.750,374261,373156,1796.69,1796.70,-0.800
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:20.0998774Z ct,aead1k,neon,0.500,374261,373156,1796.69,1796.70,-0.800
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0997658Z ct,poly1k,neon,1.000,500627,499373,533.85,533.97,-0.716
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0998190Z ct,poly1k,neon,0.999,500271,499037,532.65,532.66,-1.450
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0998657Z ct,poly1k,neon,0.990,497411,496058,532.50,532.51,-0.527
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0998944Z ct,poly1k,neon,0.950,490884,489481,532.37,532.37,-0.107
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0999221Z ct,poly1k,neon,0.900,435011,433658,531.91,531.91,0.530
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0999555Z ct,poly1k,neon,0.750,435011,433658,531.91,531.91,0.530
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:21.0999902Z ct,poly1k,neon,0.500,435011,433658,531.91,531.91,0.530
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4990918Z ct,ctmemcmp,neon,1.000,500353,499647,1718.25,1718.18,0.309
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4991886Z ct,ctmemcmp,neon,0.999,500145,499403,1716.88,1716.83,0.442
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4992376Z ct,ctmemcmp,neon,0.990,498814,498075,1714.71,1714.70,0.050
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4992698Z ct,ctmemcmp,neon,0.950,481638,480964,1713.26,1713.26,-0.055
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4993171Z ct,ctmemcmp,neon,0.900,451270,450767,1711.64,1711.65,-0.275
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4993496Z ct,ctmemcmp,neon,0.750,374453,374305,1707.99,1708.02,-0.626
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:23.4993809Z ct,ctmemcmp,neon,0.500,259860,259279,1701.77,1701.77,-0.113
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1096108Z ct,memcmp,neon,1.000,500353,499647,151.34,39.10,2595.672
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1096615Z ct,memcmp,neon,0.999,498741,499631,150.94,39.04,19656.396
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1097103Z ct,memcmp,neon,0.990,498741,499631,150.94,39.04,19656.396
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1097417Z ct,memcmp,neon,0.950,498741,499631,150.94,39.04,19656.396
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1097808Z ct,memcmp,neon,0.900,416173,499631,149.93,39.04,22018.930
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1098133Z ct,memcmp,neon,0.750,416173,499631,149.93,39.04,22018.930
+arm64	constant time (dudect, gcc NEON)	2026-12-08T13:03:24.1098594Z ct,memcmp,neon,0.500,4136,499631,143.92,39.04,8989.916
+arm64	Post Run actions/checkout@v4	﻿2026-12-08T13:03:24.1294758Z Post job cleanup.
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1831986Z [command]/usr/bin/git version
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1860225Z git version 2.56.1
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1883866Z Temporarily overriding HOME='/home/runner/work/_temp/1bf8e462-146c-421c-b8b4-f5f2b4b3a68a' before making global git config changes
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1884484Z Adding repository directory to the temporary git global config as a safe directory
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1887575Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1914195Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.1941327Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.2087957Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.2101291Z http.https://github.com/.extraheader
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.2102378Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.2155795Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.2291735Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+arm64	Post Run actions/checkout@v4	2026-12-08T13:03:24.2312339Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+arm64	Complete job	﻿2026-12-08T13:03:24.2551182Z Cleaning up orphan processes
+arm64	Complete job	2026-12-08T13:03:24.2784438Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

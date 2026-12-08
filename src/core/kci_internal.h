@@ -58,6 +58,18 @@ void kci_hmac_sha256(uint8_t out[KCI_SHA256_BYTES], const uint8_t *key, size_t k
 void kci_pbkdf2_hmac_sha256(uint8_t *out, size_t out_len, const uint8_t *pw, size_t pw_len,
                             const uint8_t *salt, size_t salt_len, uint32_t iterations);
 
+/* SHA-256 compression with CPU instructions (src/simd/kci_sha256_hw.c): ARMv8 SHA-2 or x86-64 SHA-NI, checked at run time.
+ * kci_sha256_hw_compress processes blocks x 64 bytes into h; only call it when kci_sha256_hw_available() returns 1. */
+#if (defined(__x86_64__) || (defined(__aarch64__) && !defined(__ARM_BIG_ENDIAN))) && (defined(__GNUC__) || defined(__clang__)) && !defined(KCI_NO_SIMD)
+#define KCI_HAVE_SHA_HW 1
+#else
+#define KCI_HAVE_SHA_HW 0
+#endif
+int  kci_sha256_hw_available(void);
+void kci_sha256_hw_compress(uint32_t h[8], const uint8_t *p, size_t blocks);
+/* The portable compress (kci_sha256.c), exposed so tests can compare it with the instruction path. */
+void kci_sha256_compress_portable(uint32_t h[8], const uint8_t block[64]);
+
 /* AVX2 8-block path (src/simd/kci_avx2.c). Built on x86-64 with GCC/Clang; chosen at run time. */
 #if (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__)) && !defined(KCI_NO_SIMD)
 #define KCI_HAVE_AVX2 1

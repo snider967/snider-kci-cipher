@@ -1,6 +1,11 @@
-"""Generate docs/KCI-20-Evaluation.md and its charts (docs/img/*.svg) from the evaluation data (standard library only).
+"""Baseline report and charts from one evaluation run (standard library only).
 
-    python3 -I tools/analysis/compare_report.py docs/data/<x86 run> [ARM64 E-006 summary.md]
+    python3 -I tools/analysis/compare_report.py docs/data/<x86 run> [ARM64 E-006 summary.md] [--out FILE] [--check REPORT]
+
+Since 2026-12-08 docs/KCI-20-Evaluation.md is maintained by hand (later results were added to it from their own raw files), so this
+script never writes it. It writes the charts (docs/img/*.svg) and a baseline report generated from the run to --out (default
+build/compare_report-<run>.md). --check REPORT lists every table row and bullet of the baseline that does not appear verbatim in
+REPORT, to review after re-running the evaluation; rows changed on purpose by later results show up there too.
 
 Inputs: the outputs of tools/analysis/run_evaluation.sh (schedule, tamper, diffusion, portability, stats, speed CSVs, ct CSVs) and,
 optionally, the ARM64 before/after summary of bench/perf/results/. Every number in the report comes from those files.
@@ -12,8 +17,21 @@ import csv, math, os, re, statistics, sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-D = os.path.abspath(sys.argv[1])
-ARM = sys.argv[2] if len(sys.argv) > 2 else None
+args, OUT, CHECK = [], None, None
+_a = sys.argv[1:]
+while _a:
+    x = _a.pop(0)
+    if x == '--out': OUT = _a.pop(0)
+    elif x == '--check': CHECK = _a.pop(0)
+    else: args.append(x)
+if not args:
+    sys.exit(__doc__)
+D = os.path.abspath(args[0])
+ARM = args[1] if len(args) > 1 else None
+REPORT = os.path.join(ROOT, 'docs', 'KCI-20-Evaluation.md')
+OUT = os.path.abspath(OUT or os.path.join(ROOT, 'build', f'compare_report-{os.path.basename(D)}.md'))
+if os.path.realpath(OUT) == os.path.realpath(REPORT):
+    sys.exit('compare_report: refusing to overwrite docs/KCI-20-Evaluation.md (maintained by hand since 2026-12-08); use --out')
 IMG = os.path.join(ROOT, 'docs', 'img')
 os.makedirs(IMG, exist_ok=True)
 
@@ -671,5 +689,11 @@ w('```\nmake analysis\nsh tools/analysis/run_evaluation.sh docs/data/<name>\npyt
   'python3 -I tools/docs/build_pdf.py\n```\n')
 w('All seeds are fixed in the tools, so the analysis numbers reproduce exactly on the same build; speed numbers vary by machine.\n')
 
-open(os.path.join(ROOT, 'docs', 'KCI-20-Evaluation.md'), 'w').write('\n'.join(o) + '\n')
-print('wrote docs/KCI-20-Evaluation.md and', ', '.join(sorted(os.listdir(IMG))))
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+open(OUT, 'w').write('\n'.join(o) + '\n')
+print('wrote', os.path.relpath(OUT, ROOT), 'and', ', '.join(sorted(os.listdir(IMG))))
+if CHECK:
+    have = set(l.strip() for l in open(CHECK))
+    miss = [l for l in '\n'.join(o).split('\n') if l.startswith(('|', '- ')) and not set(l) <= set('|-: ') and l.strip() not in have]
+    print(f'check: {len(miss)} baseline row(s)/bullet(s) not in {CHECK}')
+    for l in miss: print('  ' + l[:200])

@@ -1,0 +1,3 @@
+relkey.params keys 262144 flips 1bit+2bit per key bit expected_pick 0.125 prefix3 0.001953 prefix6 3.81e-06
+relkey 1bit worst_pick_same 0.12238 (key bit 2, pick 19; expected 0.125, sd 0.00065, z -4.1) worst_prefix3 0.00222 (key bit 120) mean_prefix3 0.001955 prefix6_hits 242 of 67108864
+relkey 2bit worst_pick_same 0.12769 (key bit 148, pick 15; expected 0.125, sd 0.00065, z 4.2) worst_prefix3 0.00220 (key bit 122) mean_prefix3 0.001961 prefix6_hits 258 of 67108864

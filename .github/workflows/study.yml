@@ -25,32 +25,36 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)
         run: sudo apt-get update -q && sudo apt-get install -y -q libsodium23
       - name: machine
         run: |
           uname -a; nproc; lscpu | head -20; gcc --version | head -1; (clang --version | head -1) || true
-      - name: build kci_perf (gcc NEON 8-way, gcc NEON 4-way)
+      - name: tests with gcc and clang (C3a hardware SHA-256 path)
         run: |
-          for v in gcc:neon:8 gcc:neon4:4; do
-            cc=${v%%:*}; r=${v#*:}; k=${r%%:*}; w=${r##*:}; b=build-study-$cc-$k; extra="-DKCI_NEON_WAYS=$w"
-            make -s BUILD=$b CC=$cc CFLAGS="-O2 $extra" $b/libkci.a
-            $cc -std=c11 -O2 $extra -Wall -Wextra -Iinclude -Isrc/core \
-                -DKCI_PERF_CFLAGS="\"$cc -O2 $extra (library: make CFLAGS='-O2 $extra')\"" \
-                bench/perf/kci_perf.c $b/libkci.a -ldl -lpthread -lm -o $b/kci_perf
-            $b/kci_perf check | tail -1
-          done
-      - name: register spills in kci_neon_xor (E-020)
+          make -s test 2>&1 | tail -4
+          make -s BUILD=build-clang CC=clang test 2>&1 | tail -4
+      - name: build kci_perf before (BEFORE_REF) and after (this commit)
+        env:
+          BEFORE_REF: 0f8bedb
         run: |
-          for cc in gcc clang; do
-            $cc -std=c11 -O2 -Iinclude -Isrc/core -S src/simd/kci_neon.c -o neon-$cc.s
-            awk '/^kci_neon_xor:/{f=1} f&&/^\t\.size\tkci_neon_xor/{f=0} f' neon-$cc.s > fn-$cc.s
-            echo "spill,$cc,instructions,$(grep -c '^\s' fn-$cc.s),q_stack_access,$(grep -cE '(ldr|str|ldp|stp|ldur|stur)\s+q[0-9]+.*\[(sp|x29)' fn-$cc.s)"
+          git worktree add -q ../before "$BEFORE_REF"
+          for side in before after; do
+            src=.; [ $side = before ] && src=../before
+            b=$PWD/build-study-$side
+            make -s -C $src BUILD=$b CC=gcc CFLAGS="-O2" $b/libkci.a
+            gcc -std=c11 -O2 -Wall -Wextra -I$src/include -I$src/src/core -DKCI_PERF_CFLAGS="\"gcc -O2 ($side)\"" \
+                $src/bench/perf/kci_perf.c $b/libkci.a -ldl -lpthread -lm -o $b/kci_perf
           done
       - name: env
-        run: build-study-gcc-neon/kci_perf env
-      - name: speed vs OpenSSL (E-020)
-        run: build-study-gcc-neon/kci_perf speed 1 12 4 | grep -v '^env'
-      - name: breakdown 4-way (E-020)
+        run: build-study-after/kci_perf env
+      - name: SHA-256 and PBKDF2 before/after (C3a)
         run: |
-          echo "RUN gcc-neon4 1"; build-study-gcc-neon4/kci_perf breakdown 20000 | grep -v '^env'
+          for i in 1 2 3; do
+            for side in before after; do
+              echo "RUN $side $i"; build-study-$side/kci_perf breakdown 3000 | grep -E '^bd,.*(sha256|key_setup)'
+              build-study-$side/kci_perf kdf $i 3 | grep '^kdf,'
+            done
+          done

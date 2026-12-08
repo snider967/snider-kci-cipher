@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/../.."
 OUT=${1:-build-mcu}
 mkdir -p "$OUT"
-SRC="src/core/kci_round.c src/core/kci_deck.c src/core/kci_stream.c src/core/kci_poly1305.c src/core/kci_aead.c src/core/kci_sha256.c src/util/kci_wipe.c src/simd/kci_avx2.c src/simd/kci_neon.c src/simd/kci_poly1305_avx2.c src/simd/kci_poly1305_neon.c"
+SRC="src/core/kci_round.c src/core/kci_deck.c src/core/kci_stream.c src/core/kci_poly1305.c src/core/kci_aead.c src/core/kci_sha256.c src/util/kci_wipe.c src/simd/kci_avx2.c src/simd/kci_neon.c src/simd/kci_poly1305_avx2.c src/simd/kci_poly1305_neon.c src/simd/kci_sha256_hw.c"
 for t in "m3 cortex-m3 mps2-an385" "m4 cortex-m4 mps2-an386"; do
   set -- $t; name=$1; cpu=$2; board=$3
   CF="-mcpu=$cpu -mthumb -std=c11 -Os -Wall -Wextra -Iinclude -DKCI_NO_SIMD -ffunction-sections -fdata-sections"

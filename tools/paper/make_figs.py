@@ -1,7 +1,7 @@
 """Write the data files behind the white paper's figures and tables (docs/paper/data/*.dat, *.tex) from the raw evaluation outputs.
    python3 -I tools/paper/make_figs.py [DATADIR]      (default docs/data/2026-12-07-x86_64)
 Every number in docs/paper/kci20.tex that comes from a measurement is read from here or quoted from docs/KCI-20-Evaluation.md,
-which is generated from the same directory by tools/analysis/compare_report.py.
+whose 2026-12-07 baseline tools/analysis/compare_report.py generates from the same directory.
 Copyright 2026 snider967. Licensed under the Apache License, Version 2.0."""
 import csv
 import math
