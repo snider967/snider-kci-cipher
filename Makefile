@@ -47,7 +47,15 @@ sanitize:
 # OpenMP is optional: without it the tools run single-threaded.
 OMP ?= -fopenmp
 ANWARN := -std=c11 -Wall -Wextra -Wpedantic   # no -Wconversion: these are statistics tools full of doubles
-analysis: $(BUILD)/kci_diffbias $(BUILD)/kci_deckstats $(BUILD)/kci_rotsearch $(BUILD)/kci_compare
+analysis: $(BUILD)/kci_diffbias $(BUILD)/kci_deckstats $(BUILD)/kci_rotsearch $(BUILD)/kci_compare $(BUILD)/kci_keystream
+
+# keystream for external batteries (PractRand stdin); TESTU01=<prefix> also builds kci_testu01 against a local TestU01 install
+TESTU01 ?=
+$(BUILD)/kci_keystream: tools/analysis/kci_keystream.c tools/analysis/analysis_common.h $(LIB)
+	$(CC) $(CPPFLAGS) $(ANWARN) $(CFLAGS) $(OMP) $< $(LIB) -lm -o $@
+$(BUILD)/kci_testu01: tools/analysis/kci_keystream.c tools/analysis/analysis_common.h $(LIB)
+	@test -n "$(TESTU01)" || { echo "set TESTU01=<TestU01 install prefix>"; exit 1; }
+	$(CC) $(CPPFLAGS) $(ANWARN) $(CFLAGS) $(OMP) -DKCI_TESTU01 -I$(TESTU01)/include $< $(LIB) $(TESTU01)/lib/libtestu01.a $(TESTU01)/lib/libprobdist.a $(TESTU01)/lib/libmylib.a -lm -o $@
 
 $(BUILD)/kci_diffbias: tools/analysis/kci_diffbias.c tools/analysis/analysis_common.h $(LIB)
 	$(CC) $(CPPFLAGS) $(ANWARN) $(CFLAGS) $(OMP) $< $(LIB) -lm -o $@

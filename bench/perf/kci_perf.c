@@ -12,6 +12,7 @@
  *   kci_perf kdf RUN REPS             PBKDF2-HMAC-SHA256, 600 000 iterations: KCI vs OpenSSL, interleaved
  *   kci_perf threads RUN REPS SECS    multi-core throughput, 1/2/4/8 threads
  *   kci_perf ct TARGET N              dudect-style constant-time test (Welch t, fixed vs random class)
+ *   kci_perf breakdown ROUNDS         median core cycles per library component (key setup, block, stream, Poly1305, AEAD)
  */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -599,6 +600,71 @@ static int cmd_ct(const char *target, long total)
     return 0;
 }
 
+/* ------------------------------------------------------------------ component breakdown (A1/A2, 2026-12-08) */
+/* Median core cycles of each library component, measured in interleaved rounds (every component once per round, order
+ * rotated) so clock drift hits all of them alike. Core cycles = TSC ticks x core_ghz / tsc_ghz (turbo-aware).
+ * stream sizes 512..8192 in 512 steps give a linear fit: intercept = fixed cost per kci_stream_xor call (SIMD schedule
+ * build + wipe), slope = cycles per byte in the 8-block loop. */
+typedef struct { const char *name; size_t size; int kind; } bd_t;
+enum { BD_KEYSETUP, BD_BLOCK, BD_AEADINIT, BD_STREAM, BD_POLY, BD_AEAD, BD_CTCMP, BD_SHA };
+static const bd_t BD[] = {
+    { "key_setup", 0, BD_KEYSETUP }, { "block_scalar", 64, BD_BLOCK }, { "aead_init", 0, BD_AEADINIT },
+    { "ct_memcmp", 16, BD_CTCMP }, { "sha256", 64, BD_SHA },
+    { "stream", 64, BD_STREAM }, { "stream", 256, BD_STREAM }, { "stream", 448, BD_STREAM },
+    { "stream", 512, BD_STREAM }, { "stream", 1024, BD_STREAM }, { "stream", 1536, BD_STREAM }, { "stream", 2048, BD_STREAM },
+    { "stream", 2560, BD_STREAM }, { "stream", 3072, BD_STREAM }, { "stream", 4096, BD_STREAM }, { "stream", 8192, BD_STREAM },
+    { "stream", 1500, BD_STREAM }, { "stream", 65536, BD_STREAM },
+    { "poly1305", 16, BD_POLY }, { "poly1305", 64, BD_POLY }, { "poly1305", 256, BD_POLY }, { "poly1305", 1024, BD_POLY },
+    { "poly1305", 1500, BD_POLY }, { "poly1305", 65536, BD_POLY },
+    { "aead_enc", 16, BD_AEAD }, { "aead_enc", 64, BD_AEAD }, { "aead_enc", 256, BD_AEAD }, { "aead_enc", 1024, BD_AEAD },
+    { "aead_enc", 1500, BD_AEAD }, { "aead_enc", 65536, BD_AEAD },
+};
+#define NBD (sizeof BD / sizeof BD[0])
+
+static int cmd_breakdown(int rounds)
+{
+    print_env("env,");
+    const double scale = core_ghz() / tsc_ghz();
+    uint64_t (*t)[NBD] = malloc((size_t)rounds * sizeof *t);
+    uint8_t *buf = alloc64(65536 + 64), tag[16], out[64];
+    kci_key k; kci_key_setup(&k, KEY);
+    for (int r = -50; r < rounds; r++) {                     /* 50 warm-up rounds */
+        for (size_t jj = 0; jj < NBD; jj++) {
+            const size_t j = (jj + (size_t)(r < 0 ? 0 : r)) % NBD;
+            const bd_t *b = &BD[j];
+            uint64_t t0 = 0, t1 = 0; kci_key k2; kci_stream s; kci_aead_ctx a;
+            switch (b->kind) {
+            case BD_KEYSETUP: t0 = tsc(); kci_key_setup(&k2, KEY); t1 = tsc(); SINK ^= k2.rot[3][1]; break;
+            case BD_BLOCK:    t0 = tsc(); kci_block(out, &k, 1, NONCE); t1 = tsc(); SINK ^= out[0]; break;
+            case BD_AEADINIT: t0 = tsc(); kci_aead_init(&a, &k, NONCE, NULL, 0); t1 = tsc(); SINK ^= ((uint8_t *)&a)[100]; break;
+            case BD_CTCMP:    t0 = tsc(); SINK ^= (uint8_t)kci_ct_memcmp(IN, IN + 64, 16); t1 = tsc(); break;
+            case BD_SHA:      t0 = tsc(); kci_sha256(out, IN, 64); t1 = tsc(); SINK ^= out[0]; break;
+            case BD_STREAM:   kci_raw_init(&s, &k, NONCE); t0 = tsc(); kci_stream_xor(&s, buf, IN, b->size); t1 = tsc(); SINK ^= buf[0]; break;
+            case BD_POLY:     t0 = tsc(); kci_poly1305(tag, IN, b->size, KEY); t1 = tsc(); SINK ^= tag[0]; break;
+            default:          t0 = tsc(); kci_aead_encrypt(buf, tag, IN, b->size, NULL, 0, &k, NONCE); t1 = tsc(); SINK ^= tag[0]; break;
+            }
+            if (r >= 0) t[r][j] = t1 - t0;
+        }
+    }
+    printf("columns,bd,impl,component,size,median_cycles,cycles_per_byte\n");
+    uint64_t *col = malloc((size_t)rounds * sizeof *col);
+    double fx[16], fy[16]; int nf = 0;
+    for (size_t j = 0; j < NBD; j++) {
+        for (int r = 0; r < rounds; r++) col[r] = t[r][j];
+        qsort(col, (size_t)rounds, sizeof *col, cmp_u64);
+        const double med = (double)col[rounds / 2] * scale;
+        printf("bd,%s,%s,%zu,%.0f,%.3f\n", kci_impl(), BD[j].name, BD[j].size, med, BD[j].size ? med / (double)BD[j].size : 0.0);
+        if (BD[j].kind == BD_STREAM && BD[j].size >= 512 && BD[j].size <= 8192 && BD[j].size % 512 == 0) { fx[nf] = (double)BD[j].size; fy[nf] = med; nf++; }
+    }
+    double mx = 0, my = 0, sxy = 0, sxx = 0;
+    for (int i = 0; i < nf; i++) { mx += fx[i]; my += fy[i]; } mx /= nf; my /= nf;
+    for (int i = 0; i < nf; i++) { sxy += (fx[i] - mx) * (fy[i] - my); sxx += (fx[i] - mx) * (fx[i] - mx); }
+    const double slope = sxy / sxx;
+    printf("bdfit,%s,stream_512_8192,intercept_cycles,%.0f,slope_cpb,%.3f\n", kci_impl(), my - slope * mx, slope);
+    free(t); free(col);
+    return 0;
+}
+
 /* ------------------------------------------------------------------ main */
 int main(int argc, char **argv)
 {
@@ -614,6 +680,7 @@ int main(int argc, char **argv)
     if (!strcmp(m, "kdf") && argc == 4)     return cmd_kdf(atoi(argv[2]), atoi(argv[3]));
     if (!strcmp(m, "threads") && argc == 5) return cmd_threads(atoi(argv[2]), atoi(argv[3]), atof(argv[4]));
     if (!strcmp(m, "ct") && argc == 4)      return cmd_ct(argv[2], atol(argv[3]));
-    fprintf(stderr, "usage: kci_perf env | check | speed RUN ROUNDS MS | kdf RUN REPS | threads RUN REPS SECS | ct TARGET N\n");
+    if (!strcmp(m, "breakdown") && argc == 3) return cmd_breakdown(atoi(argv[2]));
+    fprintf(stderr, "usage: kci_perf env | check | speed RUN ROUNDS MS | kdf RUN REPS | threads RUN REPS SECS | ct TARGET N | breakdown ROUNDS\n");
     return 2;
 }

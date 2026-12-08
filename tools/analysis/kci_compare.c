@@ -7,6 +7,11 @@
  *   kci_compare deckrec R D LOGN LOGT KEYS [P]   deck recovery: rank of the true picks P..P+D-1 from R-round output under one key
  *   kci_compare pnb R r LOGN DECKS   PNB key recovery (Aumasson et al.): ChaCha20 vs KCI-20 with known deck, and with wrong picks
  *   kci_compare pnbsweep R r LOGN DECKS   same, PNB-set size swept and the cheapest re-measured (E-012, post hoc)
+ *   kci_compare pnbtail R r LOGN D0 D1    pnbsweep on KCI decks D0..D1-1 only, with their picks (E-013, weak-deck tail)
+ *   kci_compare pnbprefix R r LOGS LOGN TOP NBACK   all 8^r forward prefixes screened, strongest TOP x NBACK backward picks swept (E-013b)
+ *   kci_compare dlbias R LOGN DECKS      differential-linear masks (single, adjacent pair, column pair, column parity) at R rounds (E-015)
+ *   kci_compare relkey N                 related keys: do 1-/2-bit key flips keep deck picks more often than chance? (B5)
+ *   kci_compare pnbmask R r LOGN DECKS   pnbsweep with a multi-bit OD (best dlbias-family mask at r rounds) (B3, E-019)
  *   kci_compare stats S BITS         statistical battery on S keystreams of BITS bits each, reduced and full rounds
  *   kci_compare tamper N             AEAD: flip every bit of ciphertext / tag / AAD / nonce, truncate, extend: none may verify
  *
@@ -522,13 +527,19 @@ static int pn_check(void)
     return 1;
 }
 
-typedef struct { int id, od; double eps; } pn_diff;
+typedef struct { int id, od; double eps; int nod, ods[4]; } pn_diff;   /* OD = parity of ods[0..nod-1] (nod = 1: the single bit od) */
+static inline int pn_par(const uint32_t a[16], const uint32_t b[16], const pn_diff *D)
+{
+    int p = 0;
+    for (int i = 0; i < D->nod; i++) p ^= (int)((a[D->ods[i] / 32] ^ b[D->ods[i] / 32]) >> (D->ods[i] % 32) & 1);
+    return p;
+}
 
 /* best (ID, OD) at r rounds on the raw state difference */
 static pn_diff pn_best(const pn_inst *I, int r, int logn, uint64_t seed)
 {
     const long n = 1L << logn;
-    pn_diff best = { -1, -1, 0.0 };
+    pn_diff best = { -1, -1, 0.0, 1, { 0, 0, 0, 0 } };
     #pragma omp parallel for schedule(dynamic, 1)
     for (int t = 0; t < NIN; t++) {
         uint32_t cnt[NOUT]; memset(cnt, 0, sizeof cnt);
@@ -544,7 +555,7 @@ static pn_diff pn_best(const pn_inst *I, int r, int logn, uint64_t seed)
         int bo = 0; double be = 0;
         for (int o = 0; o < NOUT; o++) { double e = 2.0 * cnt[o] / (double)n - 1.0; if (fabs(e) > fabs(be)) { be = e; bo = o; } }
         #pragma omp critical
-        if (fabs(be) > fabs(best.eps)) { best.id = t; best.od = bo; best.eps = be; }
+        if (fabs(be) > fabs(best.eps)) { best.id = t; best.od = bo; best.eps = be; best.ods[0] = bo; }
     }
     return best;
 }
@@ -577,9 +588,9 @@ static int pn_sample(const pn_inst *I, const pn_diff *D, int R, int r, const uin
     if (truth) {                                                   /* the true round-r difference, for reference */
         uint32_t a[16], b[16]; memcpy(a, x, 64); memcpy(b, x2, 64);
         for (int k = 0; k < r; k++) { pn_fwd(a, &S, k); pn_fwd(b, &S, k); }
-        *truth = (int)((a[D->od / 32] ^ b[D->od / 32]) >> (D->od % 32) & 1);
+        *truth = pn_par(a, b, D);
     }
-    return (int)((y[D->od / 32] ^ y2[D->od / 32]) >> (D->od % 32) & 1);
+    return pn_par(y, y2, D);
 }
 
 static double pn_eps(const pn_inst *I, const pn_diff *D, int R, int r, const uint32_t pnb_mask[8], uint32_t wrong, int logn, uint64_t seed)
@@ -668,17 +679,20 @@ static void pn_top(const int order[256], int n, uint32_t mask[8])
     for (int k = 0; k < n; k++) mask[order[k] / 32] |= 1u << (order[k] % 32);
 }
 
+static pn_diff (*PN_BEST)(const pn_inst *, int, int, uint64_t) = pn_best;   /* pnbmask switches to the multi-bit search */
+static const char *pn_od_name(const pn_diff *D);
 static void pn_sweep(const char *name, const pn_inst *I, int R, int r, int logn, uint64_t seed)
 {
     static const int size[] = { 64, 80, 96, 104, 112, 116, 120, 124, 128, 132, 136, 140, 144, 148, 152, 156, 160, 168, 176, 192, 208, 224 };
     const int ns = (int)(sizeof size / sizeof size[0]);
     const double noise = 6.0 / sqrt((double)(1L << logn));
-    pn_diff D = pn_best(I, r, 18, seed);
+    pn_diff D = PN_BEST(I, r, 18, seed);
     double gam[256]; pn_gamma(I, &D, R, r, seed, gam);
     int order[256]; for (int i = 0; i < 256; i++) order[i] = i;
     pn_rank_gam = gam; qsort(order, 256, sizeof order[0], pn_rank_cmp);
     int n05 = 0, n1 = 0; for (int i = 0; i < 256; i++) { n05 += gam[i] >= 0.5; n1 += gam[i] >= 1.0; }
-    printf("sweep %s R %d r %d id %d od %d eps_d %.5f bits_gamma_ge_0.5 %d bits_gamma_1 %d\n", name, R, r, D.id, D.od, D.eps, n05, n1);
+    printf("sweep %s R %d r %d id %d od %d eps_d %.5f bits_gamma_ge_0.5 %d bits_gamma_1 %d%s%s\n", name, R, r, D.id, D.od, D.eps, n05, n1,
+           D.nod > 1 ? " od_mask " : "", D.nod > 1 ? pn_od_name(&D) : "");
     double best_t = 1e9; int best_n = -1;
     for (int k = 0; k < ns; k++) {
         uint32_t mask[8]; pn_top(order, size[k], mask);
@@ -717,6 +731,262 @@ static void cmd_pnb(int R, int r, int logn, int ndecks, int sweep)
     }
     I.universal = 1;
     run("kci_universal", &I, R, r, logn, 0x7777);
+}
+
+/* E-013: pn_sweep over KCI decks D0..D1-1 only (no ChaCha, no universal instance). Same key stream (0xdec4) and per-deck seeds
+   (0x1000 + d) as pnbsweep, so decks 0..7 reproduce E-012 exactly; prints each deck's first R picks for the analysis. */
+static void cmd_pnbtail(int R, int r, int logn, int d0, int d1)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    printf("pnb.self_check ok\npnbtail.params R %d r %d logn %d decks %d..%d neutrality_samples 4096 search_samples 262144\n", R, r, logn, d0, d1 - 1);
+    pn_inst I; memset(&I, 0, sizeof I);
+    uint64_t rs = 0xdec4;
+    for (int d = 0; d < d1; d++) {
+        uint8_t key[32]; key_from_rng(key, &rs);
+        if (d < d0) continue;
+        uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+        sched_from_deck(&I.fixed, deck);
+        char nm[32]; snprintf(nm, sizeof nm, "kci_deck%d", d);
+        printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
+        pn_sweep(nm, &I, R, r, logn, 0x1000 + (uint64_t)d);
+    }
+}
+
+/* E-013b: exhaustive forward-prefix screen. With the deck known, the r-round forward bias eps_d depends only on picks 0..r-1, so all
+   8^r prefixes are screened (best ID/OD at 2^LOGS samples per ID), the TOP strongest re-measured at 2^22 with a fresh seed, and for
+   each of those NBACK random backward pick tuples (picks r..R-1) get the full pnbsweep procedure at 2^LOGN. Deterministic seeds. */
+static void cmd_pnbprefix(int R, int r, int logs, int logn, int top, int nback)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    int np = 1; for (int i = 0; i < r; i++) np *= 8;
+    printf("pnb.self_check ok\npnbprefix.params R %d r %d screen_logn %d logn %d prefixes %d top %d nback %d\n", R, r, logs, logn, np, top, nback);
+    pn_inst I; memset(&I, 0, sizeof I);
+    double *eps = malloc((size_t)np * sizeof *eps), *conf = malloc((size_t)np * sizeof *conf);
+    uint8_t deck[KCI_ROUNDS];
+    for (int p = 0; p < np; p++) {
+        memset(deck, 0, sizeof deck);
+        for (int i = 0, v = p; i < r; i++, v /= 8) deck[i] = (uint8_t)(v % 8);
+        sched_from_deck(&I.fixed, deck);
+        pn_diff D = pn_best(&I, r, logs, 0x5000 + (uint64_t)p);
+        eps[p] = fabs(D.eps); conf[p] = -1;
+        printf("prefix %d picks", p); for (int i = 0; i < r; i++) printf(" %d", deck[i]);
+        printf(" id %d od %d eps_d %.5f\n", D.id, D.od, D.eps);
+        fflush(stdout);
+    }
+    int *ord = malloc((size_t)np * sizeof *ord);
+    for (int i = 0; i < np; i++) ord[i] = i;
+    for (int i = 0; i < np; i++) for (int j = i + 1; j < np; j++) if (eps[ord[j]] > eps[ord[i]]) { int t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+    const int nconf = top * 4 < np ? top * 4 : np;              /* re-measure 4x TOP candidates, keep the TOP confirmed */
+    for (int k = 0; k < nconf; k++) {
+        const int p = ord[k];
+        memset(deck, 0, sizeof deck);
+        for (int i = 0, v = p; i < r; i++, v /= 8) deck[i] = (uint8_t)(v % 8);
+        sched_from_deck(&I.fixed, deck);
+        pn_diff D = pn_best(&I, r, 22, 0x6000 + (uint64_t)p);
+        conf[p] = fabs(D.eps);
+        printf("confirm prefix %d screen %.5f confirm_eps_d %.5f id %d od %d\n", p, eps[p], D.eps, D.id, D.od);
+        fflush(stdout);
+    }
+    for (int i = 0; i < nconf; i++) for (int j = i + 1; j < nconf; j++) if (conf[ord[j]] > conf[ord[i]]) { int t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+    uint64_t rs = 0xb4c4;
+    for (int k = 0; k < top && k < nconf; k++) {
+        const int p = ord[k];
+        for (int b = 0; b < nback; b++) {
+            memset(deck, 0, sizeof deck);
+            for (int i = 0, v = p; i < r; i++, v /= 8) deck[i] = (uint8_t)(v % 8);
+            for (int i = r; i < KCI_ROUNDS; i++) deck[i] = (uint8_t)(splitmix(&rs) & 7);
+            sched_from_deck(&I.fixed, deck);
+            char nm[48]; snprintf(nm, sizeof nm, "pfx%d_b%d", p, b);
+            printf("deck %s picks", nm); for (int i = 0; i < R; i++) printf(" %d", deck[i]); printf("\n");
+            pn_sweep(nm, &I, R, r, logn, 0x7000 + (uint64_t)p * 64 + (uint64_t)b);
+        }
+    }
+    free(eps); free(conf); free(ord);
+}
+
+/* E-015 (B4): differential-linear masks at R rounds. Input difference: one nonce bit (ID); output: parity of the round-R state
+   difference under a mask. Mask families: single bits (512), adjacent-bit pairs b ^ b+1 within a word (496, carry-style), same-bit
+   pairs of two words in one column (6 x 4 x 32 = 768) and the four-word column parity (4 x 32 = 128): 1904 masks. For each of
+   all 128 nonce input bits the bias of every mask is counted at 2^LOGN samples (243 712 tests per instance, null max ~4.9 sigma);
+   the best (ID, mask) is re-measured at 2^(LOGN+2) with a fresh seed. Instances: ChaCha20,
+   DECKS known KCI decks (key stream 0xdec4, as pnb), and the universal instance (fresh deck per sample). */
+enum { DL_SINGLE = 512, DL_ADJ = 16 * 31, DL_COLPAIR = 6 * 4 * 32, DL_COL4 = 4 * 32, DL_N = DL_SINGLE + DL_ADJ + DL_COLPAIR + DL_COL4 };
+static const int DL_PAIRS[6][2] = { {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} };
+
+static void dl_count(const uint32_t d[16], uint32_t *cnt)
+{
+    int o = 0;
+    for (int w = 0; w < 16; w++) { uint32_t v = d[w]; while (v) { cnt[o + 32 * w + __builtin_ctz(v)]++; v &= v - 1; } }
+    o = DL_SINGLE;
+    for (int w = 0; w < 16; w++) { uint32_t v = (d[w] ^ (d[w] >> 1)) & 0x7fffffffu; while (v) { cnt[o + 31 * w + __builtin_ctz(v)]++; v &= v - 1; } }
+    o = DL_SINGLE + DL_ADJ;
+    for (int c = 0; c < 4; c++) for (int p = 0; p < 6; p++) {
+        uint32_t v = d[c + 4 * DL_PAIRS[p][0]] ^ d[c + 4 * DL_PAIRS[p][1]];
+        while (v) { cnt[o + 32 * (6 * c + p) + __builtin_ctz(v)]++; v &= v - 1; }
+    }
+    o = DL_SINGLE + DL_ADJ + DL_COLPAIR;
+    for (int c = 0; c < 4; c++) { uint32_t v = d[c] ^ d[c + 4] ^ d[c + 8] ^ d[c + 12]; while (v) { cnt[o + 32 * c + __builtin_ctz(v)]++; v &= v - 1; } }
+}
+
+static void dl_name(int m, char *buf, size_t n)
+{
+    if (m < DL_SINGLE) snprintf(buf, n, "bit_w%d_b%d", m / 32, m % 32);
+    else if ((m -= DL_SINGLE) < DL_ADJ) snprintf(buf, n, "adj_w%d_b%d^b%d", m / 31, m % 31, m % 31 + 1);
+    else if ((m -= DL_ADJ) < DL_COLPAIR) { const int q = m / 32; snprintf(buf, n, "colpair_c%d_w%d^w%d_b%d", q / 6, q / 6 + 4 * DL_PAIRS[q % 6][0], q / 6 + 4 * DL_PAIRS[q % 6][1], m % 32); }
+    else { m -= DL_COLPAIR; snprintf(buf, n, "col4_c%d_b%d", m / 32, m % 32); }
+}
+
+/* bias of every mask for input bit id; returns best mask in *bm and its eps */
+static double dl_scan(const pn_inst *I, int R, int id, int logn, uint64_t seed, int *bm, double *eps_out)
+{
+    const long n = 1L << logn;
+    uint32_t tot[DL_N]; memset(tot, 0, sizeof tot);
+    #pragma omp parallel
+    {
+        uint32_t cnt[DL_N]; memset(cnt, 0, sizeof cnt);
+        #pragma omp for schedule(static)
+        for (long i = 0; i < n; i++) {
+            uint64_t rs = seed ^ (0x9e3779b97f4a7c15ull * (uint64_t)(i + 1));
+            sched S; pn_sched(I, &rs, &S);
+            uint32_t x[16], x2[16], d[16];
+            pn_input(x, &S, &rs);
+            memcpy(x2, x, 64); x2[12 + id / 32] ^= 1u << (id % 32);
+            for (int k = 0; k < R; k++) { pn_fwd(x, &S, k); pn_fwd(x2, &S, k); }
+            for (int j = 0; j < 16; j++) d[j] = x[j] ^ x2[j];
+            dl_count(d, cnt);
+        }
+        #pragma omp critical
+        for (int m = 0; m < DL_N; m++) tot[m] += cnt[m];
+    }
+    int b = 0; double be = 0;
+    for (int m = 0; m < DL_N; m++) { const double e = 1.0 - 2.0 * tot[m] / (double)n; if (fabs(e) > fabs(be)) { be = e; b = m; } if (eps_out) eps_out[m] = e; }
+    *bm = b; return be;
+}
+
+static void dl_run(const char *name, const pn_inst *I, int R, int logn, uint64_t seed)
+{
+    const double noise = 6.0 / sqrt((double)(1L << logn));
+    int best_id = -1, best_m = -1; double best = 0; int fam_best[4] = {0}; double fam_eps[4] = {0};
+    static double e[DL_N];
+    for (int id = 0; id < 128; id++) {
+        int m; const double be = dl_scan(I, R, id, logn, seed ^ ((uint64_t)id << 40), &m, e);
+        if (fabs(be) > fabs(best)) { best = be; best_id = id; best_m = m; }
+        for (int f = 0, lo = 0; f < 4; f++) {
+            const int hi = lo + (f == 0 ? DL_SINGLE : f == 1 ? DL_ADJ : f == 2 ? DL_COLPAIR : DL_COL4);
+            for (int k = lo; k < hi; k++) if (fabs(e[k]) > fabs(fam_eps[f])) { fam_eps[f] = e[k]; fam_best[f] = k; }
+            lo = hi;
+        }
+    }
+    char nm[64]; dl_name(best_m, nm, sizeof nm);
+    printf("dl %s R %d logn %d noise %.5f best id %d mask %s eps %.5f", name, R, logn, noise, best_id, nm, best);
+    for (int f = 0; f < 4; f++) { char fn[64]; dl_name(fam_best[f], fn, sizeof fn); printf(" fam%d %s %.5f", f, fn, fam_eps[f]); }
+    /* confirm the winner with a fresh seed: only that one (ID, mask) is read */
+    int dummy; dl_scan(I, R, best_id, logn + 2, seed ^ 0xc0f1c0f1ull, &dummy, e);
+    const double noise2 = 6.0 / sqrt((double)(1L << (logn + 2)));
+    printf(" confirm_logn %d confirm_noise %.5f confirm_eps %.5f %s\n", logn + 2, noise2, e[best_m], fabs(e[best_m]) > noise2 ? "measurable" : "unmeasurable");
+    fflush(stdout);
+}
+
+static void cmd_dlbias(int R, int logn, int ndecks)
+{
+    if (!pn_check()) { fprintf(stderr, "self-check failed\n"); exit(1); }
+    printf("dl.params R %d logn %d decks %d masks %d ids 128 (all nonce bits); winner confirmed at logn+2, fresh seed\n", R, logn, ndecks, DL_N);
+    pn_inst I; memset(&I, 0, sizeof I);
+    I.chacha = 1; sched_chacha(&I.fixed);
+    dl_run("chacha", &I, R, logn, 0xd1c4);
+    I.chacha = 0;
+    uint64_t rs = 0xdec4;
+    for (int d = 0; d < ndecks; d++) {
+        uint8_t key[32]; key_from_rng(key, &rs);
+        kci_sched_of_key(&I.fixed, key);
+        char nm[32]; snprintf(nm, sizeof nm, "kci_deck%d", d);
+        dl_run(nm, &I, R, logn, 0xd100 + (uint64_t)d);
+    }
+    I.universal = 1;
+    dl_run("kci_universal", &I, R, logn, 0xd1ff);
+}
+
+/* B5 (related keys, deck side): for every key bit i (and for 2-bit flips i, i+1), over N random keys, how often the flipped key
+   keeps pick j (expected 1/8), the 3-pick prefix (2^-9) and the 6-pick prefix (2^-18). A related-key attack needs the two keys
+   to share the picks it relies on. Deterministic seed. */
+static void cmd_relkey(long n)
+{
+    printf("relkey.params keys %ld flips 1bit+2bit per key bit expected_pick 0.125 prefix3 %.6f prefix6 %.3g\n", n, 1.0 / 512, 1.0 / 262144);
+    for (int two = 0; two < 2; two++) {
+        double worst_pick = 0.125, worst_p3 = 0; int wp_i = -1, wp_j = -1, w3_i = -1; long p6_total = 0, p3_total = 0;
+        #pragma omp parallel for schedule(dynamic, 4) reduction(+:p6_total, p3_total)
+        for (int i = 0; i < 256; i++) {
+            long same[KCI_ROUNDS] = {0}, p3 = 0, p6 = 0;
+            uint64_t rs = 0x4e1c0000ull + (uint64_t)i * 7919 + (uint64_t)two * 0x100000;
+            for (long t = 0; t < n; t++) {
+                uint8_t key[32], key2[32], d1[KCI_ROUNDS], d2[KCI_ROUNDS];
+                key_from_rng(key, &rs); memcpy(key2, key, 32);
+                key2[i / 8] ^= (uint8_t)(1u << (i % 8));
+                if (two) key2[((i + 1) % 256) / 8] ^= (uint8_t)(1u << (((i + 1) % 256) % 8));
+                kci_shuffle_deck(d1, key); kci_shuffle_deck(d2, key2);
+                int pre = 0; while (pre < KCI_ROUNDS && d1[pre] == d2[pre]) pre++;
+                for (int j = 0; j < KCI_ROUNDS; j++) same[j] += d1[j] == d2[j];
+                p3 += pre >= 3; p6 += pre >= 6;
+            }
+            p3_total += p3; p6_total += p6;
+            #pragma omp critical
+            {
+                for (int j = 0; j < KCI_ROUNDS; j++) { const double f = (double)same[j] / (double)n; if (fabs(f - 0.125) > fabs(worst_pick - 0.125)) { worst_pick = f; wp_i = i; wp_j = j; } }
+                const double f3 = (double)p3 / (double)n; if (f3 > worst_p3) { worst_p3 = f3; w3_i = i; }
+            }
+        }
+        const double sd = sqrt(0.125 * 0.875 / (double)n);
+        printf("relkey %s worst_pick_same %.5f (key bit %d, pick %d; expected 0.125, sd %.5f, z %.1f) worst_prefix3 %.5f (key bit %d) mean_prefix3 %.6f prefix6_hits %ld of %ld\n",
+               two ? "2bit" : "1bit", worst_pick, wp_i, wp_j, sd, (worst_pick - 0.125) / sd, worst_p3, w3_i, (double)p3_total / (256.0 * (double)n), p6_total, 256 * n);
+        fflush(stdout);
+    }
+}
+
+/* B3 (E-019): PNB with a multi-bit OD. The forward search scans every nonce-bit ID against the dlbias mask families (single,
+   adjacent pair, column pair, column parity) at r rounds and keeps the strongest (ID, mask); the rest of pnbsweep is unchanged
+   (neutrality, PNB-set size sweep, fresh-seed confirmation). */
+static int dl_bits(int m, int ods[4])
+{
+    if (m < DL_SINGLE) { ods[0] = m; return 1; }
+    if ((m -= DL_SINGLE) < DL_ADJ) { const int w = m / 31, b = m % 31; ods[0] = 32 * w + b; ods[1] = 32 * w + b + 1; return 2; }
+    if ((m -= DL_ADJ) < DL_COLPAIR) { const int q = m / 32, c = q / 6, b = m % 32;
+        ods[0] = 32 * (c + 4 * DL_PAIRS[q % 6][0]) + b; ods[1] = 32 * (c + 4 * DL_PAIRS[q % 6][1]) + b; return 2; }
+    m -= DL_COLPAIR; { const int c = m / 32, b = m % 32; for (int i = 0; i < 4; i++) ods[i] = 32 * (c + 4 * i) + b; return 4; }
+}
+static char pn_od_buf[128];
+static const char *pn_od_name(const pn_diff *D)
+{
+    int o = 0; pn_od_buf[0] = 0;
+    for (int i = 0; i < D->nod; i++) o += snprintf(pn_od_buf + o, sizeof pn_od_buf - (size_t)o, "%sw%d_b%d", i ? "^" : "", D->ods[i] / 32, D->ods[i] % 32);
+    return pn_od_buf;
+}
+static pn_diff pn_best_ml(const pn_inst *I, int r, int logn, uint64_t seed)
+{
+    pn_diff best = { -1, -1, 0.0, 1, { 0, 0, 0, 0 } };
+    for (int id = 0; id < NIN; id++) {
+        int m; const double e = dl_scan(I, r, id, logn, seed ^ 0xb3b3ull ^ ((uint64_t)id << 36), &m, NULL);
+        if (fabs(e) > fabs(best.eps)) { best.id = id; best.eps = e; best.nod = dl_bits(m, best.ods); best.od = best.ods[0]; }
+    }
+    return best;
+}
+static void cmd_pnbmask(int R, int r, int logn, int ndecks)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    PN_BEST = pn_best_ml;
+    printf("pnb.self_check ok\npnbmask.params R %d r %d logn %d decks %d od multi-bit (dlbias families) search_samples 262144\n", R, r, logn, ndecks);
+    pn_inst I; memset(&I, 0, sizeof I);
+    I.chacha = 1; sched_chacha(&I.fixed);
+    pn_sweep("chacha", &I, R, r, logn, 0xc4a);
+    I.chacha = 0;
+    uint64_t rs = 0xdec4;
+    for (int d = 0; d < ndecks; d++) {
+        uint8_t key[32]; key_from_rng(key, &rs);
+        kci_sched_of_key(&I.fixed, key);
+        char nm[32]; snprintf(nm, sizeof nm, "kci_deck%d", d);
+        pn_sweep(nm, &I, R, r, logn, 0x1000 + (uint64_t)d);
+    }
+    I.universal = 1;
+    pn_sweep("kci_universal", &I, R, r, logn, 0x7777);
 }
 
 /* ---------------------------------------------------------------- 4. statistical battery */
@@ -883,9 +1153,14 @@ int main(int argc, char **argv)
     else if (argc >= 4 && !strcmp(argv[1], "portability")) cmd_portability(atoi(argv[2]), atoi(argv[3]), argc >= 5 ? atoi(argv[4]) : 16);
     else if (argc >= 7 && !strcmp(argv[1], "deckrec")) cmd_deckrec(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), argc >= 8 ? atoi(argv[7]) : 0);
     else if (argc >= 6 && !strcmp(argv[1], "pnb")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 0);
+    else if (argc >= 6 && !strcmp(argv[1], "pnbmask")) cmd_pnbmask(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]));
+    else if (argc >= 3 && !strcmp(argv[1], "relkey")) cmd_relkey(atol(argv[2]));
+    else if (argc >= 5 && !strcmp(argv[1], "dlbias")) cmd_dlbias(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
+    else if (argc >= 8 && !strcmp(argv[1], "pnbprefix")) cmd_pnbprefix(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), atoi(argv[7]));
+    else if (argc >= 7 && !strcmp(argv[1], "pnbtail")) cmd_pnbtail(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]));
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
