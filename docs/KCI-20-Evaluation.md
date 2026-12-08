@@ -262,6 +262,8 @@ _Cycles per byte, median of the samples (one process per column set; OpenSSL 3, 
 
 **Reading it.** KCI-20-Poly1305 is faster than OpenSSL's ChaCha20-Poly1305 for the smallest messages (0.96 × the time at 16 B), where per-message overhead dominates, and 10% slower for bulk data (1.10 × the time at 1 MiB): OpenSSL uses hand-scheduled assembly, while KCI-20 is portable C with intrinsics and pays for its key-chosen rotations with variable shifts. AES-256-GCM with AES-NI is far ahead for bulk. Without AES hardware the order flips: KCI-20-Poly1305 is 8.1 × faster than AES-256-GCM at 1 MiB, and faster at every size. That is the case KCI-20, like ChaCha20, is built for: fast and constant-time with only add, xor and rotate.
 
+**A tested optimisation that was not adopted (E-016, pre-registered, 2026-12-08).** Since v0.5 the byte-shuffle masks of the AVX2 kernel never depend on the key, so the kernel could keep two fixed masks instead of building 40 per call. On a quiet machine (5 alternated runs, pinned to one core) this cut AEAD time by 8.3 % at 16 B and 6.2 % at 64 B, and the per-call fixed cost by 69 cycles; bulk was within 1.4–2.1 %. It missed two of the predictions set as conditions for keeping it (64 B ≤ 0.93 ×, bulk within ±2 %), so it was not adopted. The patch, raw data and analysis are in `bench/perf/results/2026-12-08-avx2-fixed-masks/` for a later re-test.
+
 ### ARM64
 
 From the ARM64 before/after study (NEON byte-table rotations, 8 blocks per pass, NEON Poly1305 (GitHub ubuntu-24.04-arm runner)). KCI-20-Poly1305 time divided by OpenSSL ChaCha20-Poly1305 time, same process, paired per round:
@@ -318,6 +320,17 @@ ARM64 NEON paths (2026-12-08, Neoverse-V3 runner, gcc, fixed vs random key or in
 | ctmemcmp | 1,000,000 | 0.63 | no leak detected |
 | memcmp | 1,000,000 | 22,019 | leak detected (control, expected) |
 
+## 8a. AEAD and side-channel review (code review, 2026-12-08)
+
+A review of every secret-dependent operation (deck expansion, rotations in scalar, AVX2 and NEON code, Poly1305, tag comparison) found no secret-indexed memory access or secret-dependent branch. The ARM64 dudect run in section 8 later measured the NEON paths. Properties of the AEAD and file format:
+
+- **Limits** (about 2<sup>32</sup> random-nonce messages per key, specification section 5) are enforced by the library. The password mode draws a fresh salt per file, so every file has its own key.
+- **The file header is the AAD**, so the KDF id, iteration count, salt and nonce cannot be changed without detection; fewer than 100 000 iterations are refused on decryption.
+- **Unverified plaintext.** The library's streaming decryption returns plaintext before the tag is checked, as one-pass streaming APIs do (libsodium, OpenSSL). The `kci` tool writes to a temporary file and keeps it only after the tag verifies; if the process is killed midway, unauthenticated plaintext can remain in that temporary file.
+- **Not key-committing.** Like every Poly1305 AEAD, one ciphertext can be built to decrypt validly under two chosen keys. With an online decryption oracle this enables partitioning-oracle attacks on password-based encryption (Len, Grubbs and Ristenpart, USENIX Security 2021). The `kci` tool is offline; applications built on the library could expose such an oracle.
+
+Two format changes that would address the last two points (a key commitment stored in the header; chunked AEAD with a tag per chunk) are design proposals for a later version, not adopted.
+
 ## 9. Predictions and how they came out
 
 Written before the runs (the statistics battery had one exploratory run first; the table scores the confirmatory run). Deck-recovery predictions (E-009, E-010) are scored in section 5.1. E-012 was designed after E-011's result and is post hoc. The 2026-12-08 rows were each registered before their run; C3-2 (SHA-256 at 64 KiB) was not measured as registered and is left out.
@@ -371,6 +384,10 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | A6-1…5 | ARM64: timer ≥ 0.9 GHz; Poly1305 ≥ 35 % of AEAD at 64 KiB; keystream ≥ 60 %; per-call fixed cost ≤ 1 500 cycles; no NEON leak with the control detected | met except A6-2 (Poly1305 27 %) |
 | E20-1…3 | ARM64 kernel: ≥ 20 stack spills; OpenSSL ChaCha20 ≤ 1.8 cycles/byte (gap ≥ 1.9 ×); 4-way within ±15 % of 8-way | E20-1, E20-3 met; E20-2 missed (2.47 cycles/byte, gap 1.55 ×) |
 | C3-1, C3-3 | SHA instructions taken and all tests pass on CI x86 and ARM64; ARM64 PBKDF2 within 1.5 × of OpenSSL | met (0.074 s vs 0.138 s) |
+| C1-1 | E-016 fixed AVX2 masks: AEAD 64 B new/old ≤ 0.93 | **missed** (0.938) |
+| C1-2 | AEAD 16 B ≤ 0.93 | met (0.917) |
+| C1-3 | stream and AEAD 64 KiB within 0.98–1.02 | **missed by 0.001** (stream 1.021; AEAD 1.014) |
+| C1-4 | per-call fixed cost falls by 120–350 cycles | **missed** (69) |
 | M-1…3 | Cortex-M3/M4: all checks pass; code 6–10 KB; largest frame ≤ 800 B | met (1 324 checks; 6.6 KB; 752 B) |
 
 ## 10. What this evaluation does not show

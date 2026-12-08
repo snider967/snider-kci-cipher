@@ -511,6 +511,9 @@ science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer 
 \item \textbf{Key-dependent structure.} At 6 rounds 41 of 256 sampled decks estimate below ChaCha20 (\cref{sec:tail}).
   They have not been re-measured, and cheaper decks may exist that random sampling misses. The worst 3-round start of
   all 512 was bounded by the table search, but no such bound exists for the backward direction.
+\item \textbf{AEAD properties.} Like every Poly1305 AEAD, \KCI-Poly1305 is not key-committing, which matters for
+  partitioning-oracle attacks~\cite{partitioning} where an application decrypts password-encrypted data online; a key commitment
+  in the file header is a candidate for a later version.
 \item \textbf{Platforms.} Speed was measured on one x86-64 CPU and cloud ARM64 cores; builds for Cortex-M3 and Cortex-M4 pass the
   test suite under QEMU, which measures neither speed nor constant time.
 \end{itemize}

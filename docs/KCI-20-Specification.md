@@ -297,6 +297,10 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
   2¹⁷⁷; with the deck unknown the cheapest sampled key costs about 2¹⁵⁴. A column-pair output mask chosen by forward bias made the attack
   more expensive for ChaCha20 and did not lower the cheapest deck. Nothing was measurable at 7 rounds for either cipher. These estimates
   come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3).
+- **AEAD properties (code review):** limits enforced, header authenticated as AAD, no secret-dependent branch or memory index found.
+  Like every Poly1305 AEAD it is not key-committing (relevant to partitioning-oracle attacks if an application offers online
+  decryption of password-encrypted data), and streaming decryption returns plaintext before the tag is checked (the `kci` tool keeps
+  output only after verification).
 - **Not done:** outside review, linear and higher-order attacks, multi-bit output masks beyond the four families above, PNB attacks
   that choose the output mask for neutrality as well as bias, optimised multi-differential PNB attacks, and related-key differential
   attacks beyond deck statistics. Until then, treat KCI-20 as unanalysed.

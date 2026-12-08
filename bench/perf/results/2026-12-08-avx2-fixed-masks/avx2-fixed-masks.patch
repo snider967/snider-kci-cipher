@@ -1,0 +1,112 @@
+From ac066418ae0e8853be1cd48958998a527e2302ba Mon Sep 17 00:00:00 2001
+From: snider967 <snider967@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 08:38:18 -0400
+Subject: [PATCH] AVX2: fixed d-rotation masks for KCI-20 keys (rho1 = 8, rho3
+ = 16 in every loop since v0.5)
+
+The kernel no longer builds and wipes 40 per-round byte-shuffle masks on every call when all d rotations are
+8/16 (true for every KCI-20 key, false for ChaCha mode, so the test depends on the mode, never on the key).
+ChaCha mode keeps the generic constant-time mask path. Output unchanged (make test: 1370 + 72).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/simd/kci_avx2.c | 40 ++++++++++++++++++++++++++++++----------
+ 1 file changed, 30 insertions(+), 10 deletions(-)
+
+diff --git a/src/simd/kci_avx2.c b/src/simd/kci_avx2.c
+index e30d1b6..743aac6 100644
+--- a/src/simd/kci_avx2.c
++++ b/src/simd/kci_avx2.c
+@@ -8,6 +8,7 @@
+ 
+ #if KCI_HAVE_AVX2
+ #include <immintrin.h>
++#include <stddef.h>
+ 
+ #define AVX2_FN __attribute__((target("avx2")))
+ 
+@@ -18,11 +19,14 @@ static const uint8_t rotmask[3][32] = {
+     { 1,2,3,0, 5,6,7,4, 9,10,11,8, 13,14,15,12, 1,2,3,0, 5,6,7,4, 9,10,11,8, 13,14,15,12 },
+ };
+ 
++/* Per-call schedule. dmask is last: with the fixed d rotations of every KCI-20 key (rho1 = 8, rho3 = 16 in all loops since spec
++ * v0.5) it is neither built nor wiped; only ChaCha mode (rho1 = 16, rho3 = 8) and any other table need it. */
+ typedef struct {
+-    __m256i dmask[KCI_ROUNDS][2];        /* byte-shuffle masks for rho1, rho3 */
+     __m256i bl[KCI_ROUNDS][2], br[KCI_ROUNDS][2];   /* left / right shift counts for rho2, rho4 */
+     __m256i rc[KCI_ROUNDS];
++    __m256i dmask[KCI_ROUNDS][2];        /* byte-shuffle masks for rho1, rho3 (generic path only) */
+ } avx2_sched;
++#define SCHED_FIXED_N32 (offsetof(avx2_sched, dmask) / 32)
+ 
+ /* Select the mask for a secret byte rotation r in {8,16,24} without branches or secret indexes. */
+ AVX2_FN static __m256i pick_mask(uint32_t r)
+@@ -37,11 +41,13 @@ AVX2_FN static __m256i pick_mask(uint32_t r)
+     return out;
+ }
+ 
+-AVX2_FN static void make_sched(avx2_sched *S, const kci_key *k)
++AVX2_FN static void make_sched(avx2_sched *S, const kci_key *k, int fixed)
+ {
+     for (int r = 0; r < KCI_ROUNDS; r++) {
+-        S->dmask[r][0] = pick_mask(k->rot[r][0]);
+-        S->dmask[r][1] = pick_mask(k->rot[r][2]);
++        if (!fixed) {
++            S->dmask[r][0] = pick_mask(k->rot[r][0]);
++            S->dmask[r][1] = pick_mask(k->rot[r][2]);
++        }
+         S->bl[r][0] = _mm256_set1_epi32((int)k->rot[r][1]);
+         S->br[r][0] = _mm256_set1_epi32(32 - (int)k->rot[r][1]);
+         S->bl[r][1] = _mm256_set1_epi32((int)k->rot[r][3]);
+@@ -52,8 +58,8 @@ AVX2_FN static void make_sched(avx2_sched *S, const kci_key *k)
+ 
+ #define ADD(a, b) _mm256_add_epi32(a, b)
+ #define XOR(a, b) _mm256_xor_si256(a, b)
+-#define ROTB(x, r)    _mm256_shuffle_epi8(x, S->dmask[r][0])
+-#define ROTB2(x, r)   _mm256_shuffle_epi8(x, S->dmask[r][1])
++#define ROTB(x, r)    _mm256_shuffle_epi8(x, FIXED ? m_rho1 : S->dmask[r][0])
++#define ROTB2(x, r)   _mm256_shuffle_epi8(x, FIXED ? m_rho3 : S->dmask[r][1])
+ #define ROTV(x, r, i) _mm256_or_si256(_mm256_sllv_epi32(x, S->bl[r][i]), _mm256_srlv_epi32(x, S->br[r][i]))
+ 
+ #define ACT(a, b, c, d, r)                               \
+@@ -93,11 +99,14 @@ AVX2_FN static void wipe256(void *p, size_t n32)
+  * is computed in full into a local buffer and only len % 512 bytes are used. If len % 64 != 0, the keystream of the last,
+  * partly used block is copied to last[64] (the stream keeps it for the next call). Blocks ctr .. ctr + 8 * ceil(len / 512) - 1
+  * are computed: the caller guarantees that this does not run past counter 2^32 - 1. */
+-AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
+-                          const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
++AVX2_FN static inline __attribute__((always_inline))
++void xor_body(uint8_t *out, const uint8_t *in, size_t len, const kci_key *k, const uint32_t nonce[3], uint32_t ctr,
++              uint8_t last[KCI_BLOCK_BYTES], const int FIXED)
+ {
+     avx2_sched sched, *S = &sched;
+-    make_sched(S, k);
++    make_sched(S, k, FIXED);
++    const __m256i m_rho1 = _mm256_loadu_si256((const __m256i *)rotmask[0]);    /* rotl 8: rho1 of every KCI-20 loop */
++    const __m256i m_rho3 = _mm256_loadu_si256((const __m256i *)rotmask[1]);    /* rotl 16: rho3 of every KCI-20 loop */
+ 
+     const __m256i lane = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
+     const __m256i c0 = _mm256_set1_epi32((int)k->c[0]), c1 = _mm256_set1_epi32((int)k->c[1]);
+@@ -158,7 +167,18 @@ AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
+         wipe256(lo, 8); wipe256(hi, 8);
+         break;
+     }
+-    wipe256(&sched, sizeof sched / 32);
++    wipe256(&sched, FIXED ? SCHED_FIXED_N32 : sizeof sched / 32);
++}
++
++AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
++                          const kci_key *k, const uint32_t nonce[3], uint32_t ctr, uint8_t last[KCI_BLOCK_BYTES])
++{
++    /* Fixed-d test: true for every KCI-20 key (the d rotations do not depend on the deck), false for ChaCha mode. The result
++     * is the same for all keys of one mode, so this branch reveals nothing about the key. */
++    uint32_t acc = 0;
++    for (int r = 0; r < KCI_ROUNDS; r++) acc |= (uint32_t)(k->rot[r][0] ^ 8u) | (uint32_t)(k->rot[r][2] ^ 16u);
++    if (acc == 0) xor_body(out, in, len, k, nonce, ctr, last, 1);
++    else          xor_body(out, in, len, k, nonce, ctr, last, 0);
+ }
+ 
+ int kci_avx2_available(void)
+-- 
+2.43.0
+
