@@ -1,0 +1,43 @@
+RNG_test using PractRand version 0.95
+RNG = RNG_stdin32, seed = unknown
+test set = core, folding = standard (32 bit)
+
+rng=RNG_stdin32, seed=unknown
+length= 128 megabytes (2^27 bytes), time= 3.4 seconds
+  no anomalies in 156 test result(s)
+
+rng=RNG_stdin32, seed=unknown
+length= 256 megabytes (2^28 bytes), time= 8.6 seconds
+  no anomalies in 168 test result(s)
+
+rng=RNG_stdin32, seed=unknown
+length= 512 megabytes (2^29 bytes), time= 17.1 seconds
+  no anomalies in 180 test result(s)
+
+rng=RNG_stdin32, seed=unknown
+length= 1 gigabyte (2^30 bytes), time= 32.4 seconds
+  no anomalies in 194 test result(s)
+
+rng=RNG_stdin32, seed=unknown
+length= 2 gigabytes (2^31 bytes), time= 62.9 seconds
+  no anomalies in 205 test result(s)
+
+rng=RNG_stdin32, seed=unknown
+length= 4 gigabytes (2^32 bytes), time= 118 seconds
+  no anomalies in 217 test result(s)
+
+rng=RNG_stdin32, seed=unknown
+length= 8 gigabytes (2^33 bytes), time= 236 seconds
+  Test Name                         Raw       Processed     Evaluation
+  mod3n(5):(2,9-6)                  R= +10.7  p =  1.6e-4   unusual          
+  [Low8/32]BRank(12):4K(1)          R= +24.8  p~=  1.6e-8   very suspicious  
+  ...and 228 test result(s) without anomalies
+
+rng=RNG_stdin32, seed=unknown
+length= 16 gigabytes (2^34 bytes), time= 465 seconds
+  Test Name                         Raw       Processed     Evaluation
+  BRank(12):8K(1)                   R=+109.7  p~=  4.7e-34    FAIL !!!       
+  [Low8/32]BRank(12):4K(1)          R= +24.8  p~=  1.6e-8   very suspicious  
+  [Low1/32]DC6-9x1Bytes-1           R= +11.1  p =  2.7e-6   very suspicious  
+  ...and 237 test result(s) without anomalies
+

@@ -1,14 +1,14 @@
 ---
 title: "KCI-20 Evaluation"
 subtitle: "Measured against ChaCha20 and AES: where KCI-20 differs, where it is level, where it is behind"
-date: "2026-12-07"
+date: "2026-12-07, updated 2026-12-08"
 ---
 
 # KCI-20 Evaluation
 
 > **Read this first.** These are measurements of an unreviewed hobby cipher, made by its own authors. They can show that KCI-20 behaves like a sound ARX cipher in the tests we ran, and where it is faster or slower, but they **cannot show that KCI-20 is secure**. No test here replaces outside cryptanalysis. For real data, use ChaCha20-Poly1305 or AES-GCM.
 
-Every number below is computed by `tools/analysis/compare_report.py` from the raw outputs in `docs/data/2026-12-07-x86_64/` (and, for ARM64, `bench/perf/results/`). The predictions were written down before the runs (section 9 scores them). Specification: [KCI-20 Specification](KCI-20-Specification.md).
+Every number below is computed by `tools/analysis/compare_report.py` from the raw outputs in `docs/data/2026-12-07-x86_64/` (and, for ARM64, `bench/perf/results/`). Sections 5.3, 5.4, the TestU01 rows of section 6 and the 2026-12-08 parts of section 8 come from `docs/data/2026-12-08-x86_64/` and the CI logs in `docs/data/` (named after their GitHub Actions run). The predictions were written down before the runs (section 9 scores them). Specification: [KCI-20 Specification](KCI-20-Specification.md).
 
 ## 1. Summary
 
@@ -100,7 +100,7 @@ Reduced-round attacks on ChaCha-like ciphers start from a biased (input bit, out
 
 **Reading it.** ChaCha20's distinguisher is a property of the cipher, so it works on every key. A KCI-20 distinguisher is a property of one deck: on fresh keys it falls to the noise floor, and even on its own deck it is weaker than ChaCha20's. An attacker must first learn the deck (60 secret bits), or use only biases common to all decks, of which none were found at 3 rounds. At 4 rounds nothing is measurable for either cipher (ChaCha20 best 0.0040, KCI-20 worst deck 0.0049, noise limit 0.0059).
 
-**Limits.** This is single-bit, first-order and forward only. Multi-bit differences and linear approximations were not measured. Attacks that recover the deck first (section 5.1) and the backward, key-recovery direction (section 5.2) are measured next.
+**Limits.** This is single-bit, first-order and forward only. Multi-bit output masks are measured in section 5.3; attacks that recover the deck first (section 5.1) and the backward, key-recovery direction (section 5.2) follow.
 
 ### 5.1 Can the deck be recovered?
 
@@ -156,6 +156,36 @@ _log2 of the estimated time; — = no measurable bias at that sample size (bias 
 - At 7 rounds nothing is measurable at 2<sup>26</sup> samples for either cipher, so this tool says nothing about 7 rounds.
 - 20-round KCI-20 and ChaCha20 are both far beyond any known attack; this compares reduced-round margins, it does not prove security.
 
+### 5.3 Multi-bit output masks (differential-linear)
+
+Section 5 used one output bit. `kci_compare dlbias` (E-015, pre-registered) flips one nonce bit (all 128 are tried) and measures the bias of 1904 output masks after R rounds: every single bit (512), adjacent bit pairs in a word (496), the same bit in two words of one column (768), and the parity of one bit across a whole column (128). The strongest (input bit, mask) per cipher instance is re-measured with 4 × the samples and a fresh seed. 2<sup>20</sup> pairs per input bit; noise limit 0.0059 (0.0029 for the confirmation).
+
+| Rounds | Instance | Best mask | Bias (confirmed) | Best single bit | Ratio |
+|---|---|---|---|---|---|
+| 3 | ChaCha20 | word 8 ⊕ word 12, bit 0 | 0.508 | 0.199 | 2.6 |
+| 3 | KCI-20, 8 known decks | a column pair w<sub>c</sub> ⊕ w<sub>c+4</sub> (c = 8…11), bit 0, for every deck | 0.135 – 0.415 (median 0.31) | 0.017 – 0.097 | 1.4 – 24 |
+| 3 | KCI-20, deck unknown | word 8 ⊕ word 12, bit 0 | 0.050 | 0.004 | 12 |
+
+**Reading it.**
+
+- Column-pair masks on bit 0 (the one bit no carry reaches) are 1.4 – 24 × stronger than the best single bit, for both ciphers. Single-bit studies (sections 4, 5, 5.1, 5.2) therefore under-measured both ciphers at 3 rounds, by the same mechanism.
+- Every known deck stays below ChaCha20 (worst 0.415 against 0.508), as in the single-bit case.
+- **New:** with the deck unknown, a small bias common to all decks remains at 3 rounds (0.050, confirmed). Section 5 found none with single bits. It is 10 × weaker than ChaCha20's, but it is a deck-independent 3-round distinguisher, and it is the starting point a deck-independent key-recovery attack would use.
+- 4 rounds (E-015 part 2) and a PNB attack that uses these masks (E-019) are pre-registered and not yet run.
+
+### 5.4 Related keys: does a small key change keep the deck?
+
+The deck is dealt from the key by a separate setup block. If flipping one or two key bits often kept the first picks, a related-key attacker could reuse deck knowledge across keys. `kci_compare relkey` (E-017, pre-registered) flips each of the 256 key bits (and 2-bit pairs) on 2<sup>18</sup> random keys and counts how often each pick, and each prefix of picks, stays the same.
+
+| | 1-bit flips | 2-bit flips | Independent keys |
+|---|---|---|---|
+| worst (key bit, pick) equality rate of 5 120 cells | 0.1224 (z = −4.1) | 0.1277 (z = +4.2) | 0.125 |
+| first 3 picks unchanged | 0.001955 | 0.001961 | 0.001953 (2<sup>−9</sup>) |
+| worst single key bit, first 3 picks | 1.14 × | 1.13 × | 1 × |
+| first 6 picks unchanged (of 2<sup>26</sup>) | 242 | 258 | 256 expected |
+
+**Reading it.** A one- or two-bit key change re-deals the deck like an independent key: no pick or prefix survives more often than chance (the largest |z| is what 5 120 cells give by chance). A related-key attacker gets no shared-deck shortcut. Not tested: a related-key differential through the cipher for the rare key pairs whose decks do coincide.
+
 ## 6. Statistical tests on the keystream
 
 A battery in the style of NIST SP 800-22 (10 tests: frequency, block frequency, runs, longest run, byte χ², serial, approximate entropy, cumulative sums, autocorrelation at lags 1 and 8) on 1000 keystreams of 2²⁰ bits each per generator. A test passes when the share of streams with p ≥ 0.01 is inside the NIST acceptance band and the p-values are uniform. A 64-bit LCG (low 32 bits) is the positive control.
@@ -174,6 +204,16 @@ A battery in the style of NIST SP 800-22 (10 tests: frequency, block frequency, 
 | ChaCha20 | 20 | PASS | 0 of 10 |
 | AES-128-CTR (OpenSSL) | 10 | PASS | 0 of 10 |
 | LCG (control) | — | FAIL | 9 of 10 |
+
+**TestU01 SmallCrush** (2026-12-08, E-018, pre-registered; `tools/analysis/run_batteries.sh small`, raw keystream from `kci_keystream`, one key per seed):
+
+| Rounds | ChaCha20 | KCI-20, key 1 | KCI-20, key 2 | KCI-20, key 3 |
+|---|---|---|---|---|
+| 1, 2 | fail | fail | fail | fail |
+| 3, 4, 6 | pass | pass | pass | pass |
+| 5 | pass | 1 of 15 statistics at p = 3.3·10<sup>−4</sup> | pass | pass |
+
+The smallest passing round count is 3 for both ciphers. The single R = 5 value is within chance for the 360 statistics in the table (about 0.7 expected outside [0.001, 0.999]); the same key passes at 4 and 6 rounds.
 
 **Reading it.** Full KCI-20, ChaCha20 and AES pass; the control fails; KCI-20 and ChaCha20 both fail at 1–2 rounds and pass from 3. These tests are a sanity check only: they cannot tell a good cipher from a merely well-mixed one (3 rounds already pass, while section 4 shows 3 rounds are not random for a fixed key).
 
@@ -219,6 +259,23 @@ clang: KCI-20-Poly1305 5.03 cycles/byte at 1 MiB, OpenSSL ChaCha20-Poly1305 3.51
 
 Below 1 = KCI-20 faster. The pattern matches x86-64: ahead for tiny messages, behind for bulk.
 
+**Where the ARM64 time goes** (2026-12-08, GitHub `ubuntu-24.04-arm` runner, Neoverse-V3 at 3.2 GHz, gcc 13, `kci_perf breakdown`; median core cycles, 20 000 interleaved rounds, 3 runs agreeing within 0.1 %; this runner is a newer CPU than the study above):
+
+| Component | gcc, NEON | gcc, portable C |
+|---|---|---|
+| key setup | 1 060 cycles | 1 047 cycles |
+| keystream, bulk (fit over 512 B – 8 KiB) | 3.48 cycles/byte + 152 cycles per call | 6.19 cycles/byte + 157 per call |
+| Poly1305, 64 KiB | 1.30 cycles/byte | 1.87 cycles/byte |
+| AEAD encrypt, 16 B / 64 KiB | 1 060 cycles / 4.79 cycles/byte | 1 047 cycles / 8.07 cycles/byte |
+
+At 64 KiB the keystream is 73 % of AEAD time and Poly1305 27 %. Against OpenSSL on the same runner (`kci_perf speed`): keystream 3.83 vs 2.47 cycles/byte (1.55 ×), AEAD 5.12 vs 3.51 (1.46 ×). KCI-20's ChaCha mode runs through the same NEON code at exactly the same speed (3.83), so the gap is our implementation, not the key-chosen rotations: the 8-block NEON kernel keeps more values live than the 32 vector registers hold, and gcc and clang emit 241 and 273 stack spills in it. KCI-20's keystream is faster than libsodium's ChaCha20 (5.55) on this CPU.
+
+**SHA-256 and the password KDF.** The first ARM64 breakdown showed the library's portable SHA-256 13 × slower than OpenSSL's (20.4 vs 1.57 cycles/byte), because OpenSSL uses the CPU's SHA-256 instructions. The password mode runs PBKDF2-HMAC-SHA256 with 600 000 iterations, so a legitimate user paid many times what an attacker with the same instructions pays. The library now uses ARMv8 SHA-2 and x86 SHA-NI instructions when the CPU has them (checked at run time; portable C otherwise; output unchanged, all test vectors pass), and the PBKDF2 loop no longer copies HMAC states. On the Neoverse-V3 runner, same process, before and after: SHA-256 of 64 bytes 2 824 → 524 cycles; PBKDF2 600 000 iterations **0.532 s → 0.074 s**, against 0.138 s for OpenSSL's PBKDF2. The x86-64 machine used for the tables above has no SHA-NI and keeps the portable path.
+
+### Microcontrollers
+
+The portable library and its test suite cross-compile for Cortex-M3 and Cortex-M4 (`tools/mcu/build_qemu.sh`, `arm-none-eabi-gcc 13.2 -Os`, newlib) and pass under QEMU (mps2-an385 / an386): 1 324 checks, 0 failures on each (the 2 checks not run need a 64-bit `size_t`). Library code 6.6 KB, no static data; largest stack frame 752 bytes (`kci_aead_decrypt`). QEMU gives correctness and size, not speed, and not constant time: on Cortex-M3 the multiply used by the 32-bit Poly1305 is not constant-time (specification section 8).
+
 ### Constant time
 
 dudect-style timing tests (Welch t over two input classes; |t| > 4.5 would indicate a leak; `memcmp` is a deliberately leaky control):
@@ -230,9 +287,22 @@ dudect-style timing tests (Welch t over two input classes; |t| > 4.5 would indic
 | aead64 | 1,000,000 | 1.51 | no leak detected |
 | memcmp | 1,000,000 | 8091.84 | leak detected (control, expected) |
 
+ARM64 NEON paths (2026-12-08, Neoverse-V3 runner, gcc, fixed vs random key or input; the first constant-time test on ARM64):
+
+| Target | Measurements | max \|t\| | Verdict |
+|---|---|---|---|
+| keysetup | 1,000,000 | 0.85 | no leak detected |
+| block | 1,000,000 | 2.35 | no leak detected |
+| stream512 | 1,000,000 | 1.69 | no leak detected |
+| aead64 | 1,000,000 | 1.75 | no leak detected |
+| aead1k | 1,000,000 | 1.64 | no leak detected |
+| poly1k | 1,000,000 | 1.45 | no leak detected |
+| ctmemcmp | 1,000,000 | 0.63 | no leak detected |
+| memcmp | 1,000,000 | 22,019 | leak detected (control, expected) |
+
 ## 9. Predictions and how they came out
 
-Written before the runs (the statistics battery had one exploratory run first; the table scores the confirmatory run). Deck-recovery predictions (E-009, E-010) are scored in section 5.1. E-012 was designed after E-011's result and is post hoc.
+Written before the runs (the statistics battery had one exploratory run first; the table scores the confirmatory run). Deck-recovery predictions (E-009, E-010) are scored in section 5.1. E-012 was designed after E-011's result and is post hoc. The 2026-12-08 rows were each registered before their run; C3-2 (SHA-256 at 64 KiB) was not measured as registered and is left out.
 
 | # | Prediction | Outcome |
 |---|---|---|
@@ -257,13 +327,23 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | E12-3 (post hoc) | KCI-20 mean R = 6 time + 3R within ±10 bits of ChaCha20 | **missed in KCI-20's favour** (195.2 vs 141.5) |
 | E12-4 (post hoc) | R = 7, r = 3 at 2^26: nothing measurable | met |
 | E12-5 (post hoc) | KCI-20 best PNB-set size within 32 of ChaCha20's | R = 5 met; R = 6 missed (5 of 8 decks) |
+| E15-1 | R = 3: best mask multi-bit and ≥ 1.5 × the best single bit, for ChaCha20 and ≥ 6 of 8 decks | met (ChaCha20 2.6 ×; 7 of 8 decks, the eighth 1.4 ×) |
+| E15-5 | R = 3, deck unknown: best bias ≤ 0.05 | **missed narrowly** (0.050, confirmed 0.050) |
+| E17-1 | related keys: worst \|z\| of pick equality ≤ 5.0 | met (4.1, 4.2) |
+| E17-2 | related keys: 3-pick prefix rate within ±5 % of 2<sup>−9</sup>; worst key bit ≤ 1.3 × | met (+0.1 %, +0.4 %; 1.14 ×) |
+| E17-3 | related keys: 6-pick prefix hits 192–320 (expected 256) | met (242, 258) |
+| E18-2 | SmallCrush: smallest passing round count equal for both ciphers (or one lower for KCI-20) | met (3 for both) |
+| A6-1…5 | ARM64: timer ≥ 0.9 GHz; Poly1305 ≥ 35 % of AEAD at 64 KiB; keystream ≥ 60 %; per-call fixed cost ≤ 1 500 cycles; no NEON leak with the control detected | met except A6-2 (Poly1305 27 %) |
+| E20-1…3 | ARM64 kernel: ≥ 20 stack spills; OpenSSL ChaCha20 ≤ 1.8 cycles/byte (gap ≥ 1.9 ×); 4-way within ±15 % of 8-way | E20-1, E20-3 met; E20-2 missed (2.47 cycles/byte, gap 1.55 ×) |
+| C3-1, C3-3 | SHA instructions taken and all tests pass on CI x86 and ARM64; ARM64 PBKDF2 within 1.5 × of OpenSSL | met (0.074 s vs 0.138 s) |
+| M-1…3 | Cortex-M3/M4: all checks pass; code 6–10 KB; largest frame ≤ 800 B | met (1 324 checks; 6.6 KB; 752 B) |
 
 ## 10. What this evaluation does not show
 
 - **Security.** Passing these tests is necessary, not sufficient. Ciphers that passed every test like these have later been broken.
 - **Deck secrecy as a security margin.** Section 5.1 shows the deck can be recovered wherever 3-round output is visible, and nothing beyond; section 5.2 shows it adds 3 bits per round to a PNB attack. It does not show that deck-independent attacks do not exist. Key-dependent components (as in Blowfish or Twofish) complicate analysis; they have also hidden weaknesses before.
-- **Reduced-round key recovery.** Only a single-differential PNB attack was measured (section 5.2), with 4096-sample neutrality estimates; published ChaCha attacks optimise much further (multiple differentials, linear approximations, better PNB selection) and reach 7 rounds. KCI-20 was not tested against those, and nothing was measurable at 7 rounds for either cipher.
-- **Platforms.** Speed was measured on one x86-64 CPU and one cloud ARM64 core; microcontrollers were not measured.
+- **Reduced-round key recovery.** Only a single-differential, single-output-bit PNB attack was measured (section 5.2); section 5.3 shows multi-bit masks are much stronger at 3 rounds for both ciphers, and the PNB attack with them is not yet run, with 4096-sample neutrality estimates; published ChaCha attacks optimise much further (multiple differentials, linear approximations, better PNB selection) and reach 7 rounds. KCI-20 was not tested against those, and nothing was measurable at 7 rounds for either cipher.
+- **Platforms.** Speed was measured on one x86-64 CPU and cloud ARM64 cores; microcontrollers were tested for correctness and size under QEMU only (no speed, no constant-time measurement).
 
 ## Appendix: reproducing
 

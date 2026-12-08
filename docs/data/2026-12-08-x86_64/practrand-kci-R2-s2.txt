@@ -1,0 +1,98 @@
+RNG_test using PractRand version 0.95
+RNG = RNG_stdin32, seed = unknown
+test set = core, folding = standard (32 bit)
+
+rng=RNG_stdin32, seed=unknown
+length= 128 megabytes (2^27 bytes), time= 2.8 seconds
+  Test Name                         Raw       Processed     Evaluation
+  BCFN(2+0,13-3,T)                  R=+253.4  p =  9.7e-120   FAIL !!!!!     
+  BCFN(2+1,13-3,T)                  R=+45373  p = 0           FAIL !!!!!!!!  
+  BCFN(2+2,13-3,T)                  R=+80809  p = 0           FAIL !!!!!!!!  
+  BCFN(2+3,13-3,T)                  R=+74834  p = 0           FAIL !!!!!!!!  
+  BCFN(2+4,13-4,T)                  R=+58191  p = 0           FAIL !!!!!!!!  
+  BCFN(2+5,13-5,T)                  R=+53179  p = 0           FAIL !!!!!!!!  
+  BCFN(2+6,13-5,T)                  R=+33769  p = 0           FAIL !!!!!!!!  
+  BCFN(2+7,13-6,T)                  R=+25817  p =  6e-8842    FAIL !!!!!!!!  
+  BCFN(2+8,13-6,T)                  R=+11635  p =  4e-3985    FAIL !!!!!!!!  
+  BCFN(2+9,13-7,T)                  R= +6086  p =  3e-1831    FAIL !!!!!!!!  
+  BCFN(2+10,13-8,T)                 R= +3001  p =  1.1e-762   FAIL !!!!!!!   
+  BCFN(2+11,13-8,T)                 R= +1749  p =  6.2e-445   FAIL !!!!!!!   
+  BCFN(2+12,13-9,T)                 R=+819.3  p =  3.3e-185   FAIL !!!!!!    
+  BCFN(2+13,13-9,T)                 R=+414.1  p =  3.6e-94    FAIL !!!!!     
+  DC6-9x1Bytes-1                    R=+183.1  p =  4.2e-112   FAIL !!!!!     
+  Gap-16:A                          R>+99999  p = 0           FAIL !!!!!!!!  
+  Gap-16:B                          R>+99999  p = 0           FAIL !!!!!!!!  
+  FPF-14+6/16:(0,14-0)              R= +31.5  p =  9.8e-29    FAIL !!        
+  FPF-14+6/16:(2,14-0)              R= +11.3  p =  4.1e-10  very suspicious  
+  FPF-14+6/16:(3,14-1)              R=  +9.5  p =  4.0e-8   suspicious       
+  FPF-14+6/16:(5,14-2)              R= +10.2  p =  1.1e-8   very suspicious  
+  FPF-14+6/16:(6,14-3)              R=  +7.3  p =  3.4e-6   unusual          
+  FPF-14+6/16:(9,14-5)              R=  +7.0  p =  1.0e-5   unusual          
+  FPF-14+6/16:all                   R= +28.9  p =  1.4e-26    FAIL !!        
+  BRank(12):256(4)                  R=+104.5  p~=  2.2e-56    FAIL !!!!      
+  BRank(12):512(2)                  R= +3017  p~=  3.3e-909   FAIL !!!!!!!   
+  BRank(12):1K(2)                   R= +5041  p~=  1e-1518    FAIL !!!!!!!!  
+  BRank(12):1536(1)                 R= +3274  p~=  1.1e-986   FAIL !!!!!!!   
+  mod3n(5):(0,9-6)                  R= +10.6  p =  1.8e-4   unusual          
+  TMFn(2+0):wl                      R=+10362  p~=  0          FAIL !!!!!!!!  
+  TMFn(2+1):wl                      R= +5069  p~=  0          FAIL !!!!!!!!  
+  TMFn(2+2):wl                      R= +2813  p~=  0          FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+0,13-4,T)         R>+99999  p = 0           FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+1,13-4,T)         R>+99999  p = 0           FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+2,13-5,T)         R=+88229  p = 0           FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+3,13-5,T)         R=+68178  p = 0           FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+4,13-5,T)         R=+47362  p = 0           FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+5,13-6,T)         R=+34724  p = 0           FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+6,13-6,T)         R=+17253  p =  3e-5909    FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+7,13-7,T)         R= +9760  p =  1e-2936    FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+8,13-8,T)         R= +5492  p =  9e-1395    FAIL !!!!!!!!  
+  [Low8/32]BCFN(2+9,13-8,T)         R= +2759  p =  3.0e-701   FAIL !!!!!!!   
+  [Low8/32]BCFN(2+10,13-9,T)        R= +1614  p =  6.8e-364   FAIL !!!!!!!   
+  [Low8/32]BCFN(2+11,13-9,T)        R=+746.6  p =  7.0e-169   FAIL !!!!!     
+  [Low8/32]DC6-9x1Bytes-1           R=+146.1  p =  1.4e-97    FAIL !!!!!     
+  [Low8/32]Gap-16:A                 R=+98270  p = 0           FAIL !!!!!!!!  
+  [Low8/32]Gap-16:B                 R>+99999  p = 0           FAIL !!!!!!!!  
+  [Low8/32]FPF-14+6/16:(0,14-0)     R= +2220  p =  3e-2044    FAIL !!!!!!!!  
+  [Low8/32]FPF-14+6/16:(1,14-1)     R= +1554  p =  3e-1377    FAIL !!!!!!!!  
+  [Low8/32]FPF-14+6/16:(2,14-2)     R= +1077  p =  5.5e-942   FAIL !!!!!!!   
+  [Low8/32]FPF-14+6/16:(3,14-2)     R= +1158  p =  8e-1013    FAIL !!!!!!!!  
+  [Low8/32]FPF-14+6/16:(4,14-3)     R=+885.6  p =  5.0e-776   FAIL !!!!!!!   
+  [Low8/32]FPF-14+6/16:(5,14-4)     R=+566.2  p =  1.3e-462   FAIL !!!!!!!   
+  [Low8/32]FPF-14+6/16:(6,14-5)     R=+404.5  p =  3.2e-335   FAIL !!!!!!!   
+  [Low8/32]FPF-14+6/16:(7,14-5)     R=+462.1  p =  5.3e-383   FAIL !!!!!!!   
+  [Low8/32]FPF-14+6/16:(8,14-6)     R=+330.6  p =  4.4e-253   FAIL !!!!!!    
+  [Low8/32]FPF-14+6/16:(9,14-7)     R=+233.9  p =  5.1e-186   FAIL !!!!!!    
+  [Low8/32]FPF-14+6/16:(10,14-8)    R=+154.1  p =  6.3e-111   FAIL !!!!!     
+  [Low8/32]FPF-14+6/16:(11,14-8)    R=+104.3  p =  4.5e-75    FAIL !!!!      
+  [Low8/32]FPF-14+6/16:(12,14-9)    R=+101.6  p =  2.7e-64    FAIL !!!!      
+  [Low8/32]FPF-14+6/16:(15,14-11)   R=+224.2  p =  1.5e-98    FAIL !!!!!     
+  [Low8/32]FPF-14+6/16:all          R= +3395  p =  1e-3185    FAIL !!!!!!!!  
+  [Low8/32]FPF-14+6/16:cross        R= +26.6  p =  1.9e-21    FAIL !!        
+  [Low8/32]BRank(12):128(4)         R= +1662  p~=  1.3e-884   FAIL !!!!!!!   
+  [Low8/32]BRank(12):256(2)         R= +2180  p~=  3.5e-657   FAIL !!!!!!!   
+  [Low8/32]BRank(12):384(1)         R= +1552  p~=  3.0e-468   FAIL !!!!!!!   
+  [Low8/32]BRank(12):512(2)         R= +4661  p~=  4e-1404    FAIL !!!!!!!!  
+  [Low8/32]BRank(12):768(1)         R= +2779  p~=  1.2e-837   FAIL !!!!!!!   
+  [Low8/32]BRank(12):1K(1)          R= +7946  p~=  6e-2393    FAIL !!!!!!!!  
+  [Low8/32]mod3n(5):(0,9-6)         R= +35.8  p =  4.4e-13    FAIL           
+  [Low8/32]TMFn(2+0):wl             R=+741.3  p~=   3e-439    FAIL !!!!!!!   
+  [Low1/32]BCFN(2+0,13-6,T)         R>+99999  p = 0           FAIL !!!!!!!!  
+  [Low1/32]BCFN(2+1,13-6,T)         R=+72648  p = 0           FAIL !!!!!!!!  
+  [Low1/32]BCFN(2+2,13-6,T)         R=+43106  p = 0           FAIL !!!!!!!!  
+  [Low1/32]BCFN(2+3,13-6,T)         R=+20241  p =  3e-6932    FAIL !!!!!!!!  
+  [Low1/32]BCFN(2+4,13-7,T)         R=+11148  p =  1e-3353    FAIL !!!!!!!!  
+  [Low1/32]BCFN(2+5,13-8,T)         R= +5542  p =  1e-1407    FAIL !!!!!!!!  
+  [Low1/32]BCFN(2+6,13-8,T)         R= +1233  p =  6.7e-314   FAIL !!!!!!    
+  [Low1/32]BCFN(2+7,13-9,T)         R=+411.7  p =  1.2e-93    FAIL !!!!!     
+  [Low1/32]BCFN(2+8,13-9,T)         R=+497.7  p =  5.9e-113   FAIL !!!!!     
+  [Low1/32]DC6-9x1Bytes-1           R=+30140  p = 0           FAIL !!!!!!!!  
+  [Low1/32]Gap-16:A                 R=+31046  p = 0           FAIL !!!!!!!!  
+  [Low1/32]Gap-16:B                 R>+99999  p = 0           FAIL !!!!!!!!  
+  [Low1/32]FPF-14+6/16:cross        R=  +6.6  p =  5.8e-6   suspicious       
+  [Low1/32]BRank(12):128(2)         R= +2012  p~=  8.9e-607   FAIL !!!!!!!   
+  [Low1/32]BRank(12):256(2)         R= +4326  p~=  2e-1303    FAIL !!!!!!!!  
+  [Low1/32]BRank(12):384(1)         R= +3877  p~=  4e-1168    FAIL !!!!!!!!  
+  [Low1/32]BRank(12):512(1)         R= +6266  p~=  1e-1887    FAIL !!!!!!!!  
+  [Low1/32]mod3n(5):(0,9-6)         R=+230.9  p =  1.0e-79    FAIL !!!!      
+  ...and 67 test result(s) without anomalies
+

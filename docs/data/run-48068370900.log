@@ -1,0 +1,1113 @@
+cost-guard	Set up job	﻿2026-12-08T13:16:38.4372977Z Current runner version: '2.338.2'
+cost-guard	Set up job	2026-12-08T13:16:38.4391305Z ##[group]Runner Image Provisioner
+cost-guard	Set up job	2026-12-08T13:16:38.4392045Z Hosted Compute Agent
+cost-guard	Set up job	2026-12-08T13:16:38.4392468Z Version: 20261111.635
+cost-guard	Set up job	2026-12-08T13:16:38.4392915Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+cost-guard	Set up job	2026-12-08T13:16:38.4393461Z Build Date: 2026-11-11T01:49:01Z
+cost-guard	Set up job	2026-12-08T13:16:38.4393918Z Worker ID: {8c87d3a2-3db6-4909-bcdd-4d775ada900f}
+cost-guard	Set up job	2026-12-08T13:16:38.4394443Z Region: us-west-2
+cost-guard	Set up job	2026-12-08T13:16:38.4394845Z Cloud: AWS
+cost-guard	Set up job	2026-12-08T13:16:38.4395211Z ##[endgroup]
+cost-guard	Set up job	2026-12-08T13:16:38.4396539Z ##[group]Operating System
+cost-guard	Set up job	2026-12-08T13:16:38.4397027Z Ubuntu
+cost-guard	Set up job	2026-12-08T13:16:38.4397403Z 24.04.5
+cost-guard	Set up job	2026-12-08T13:16:38.4397773Z LTS
+cost-guard	Set up job	2026-12-08T13:16:38.4398111Z ##[endgroup]
+cost-guard	Set up job	2026-12-08T13:16:38.4398530Z ##[group]Runner Image
+cost-guard	Set up job	2026-12-08T13:16:38.4398943Z Image: ubuntu-24.04
+cost-guard	Set up job	2026-12-08T13:16:38.4399402Z Version: 20261129.29.1
+cost-guard	Set up job	2026-12-08T13:16:38.4400134Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+cost-guard	Set up job	2026-12-08T13:16:38.4401372Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+cost-guard	Set up job	2026-12-08T13:16:38.4402060Z ##[endgroup]
+cost-guard	Set up job	2026-12-08T13:16:38.4402828Z ##[group]GITHUB_TOKEN Permissions
+cost-guard	Set up job	2026-12-08T13:16:38.4404456Z Contents: read
+cost-guard	Set up job	2026-12-08T13:16:38.4404866Z Metadata: read
+cost-guard	Set up job	2026-12-08T13:16:38.4405246Z ##[endgroup]
+cost-guard	Set up job	2026-12-08T13:16:38.4406928Z Secret source: Actions
+cost-guard	Set up job	2026-12-08T13:16:38.4407676Z Cache mode: write
+cost-guard	Set up job	2026-12-08T13:16:38.4408273Z Prepare workflow directory
+cost-guard	Set up job	2026-12-08T13:16:38.4631086Z Prepare all required actions
+cost-guard	Set up job	2026-12-08T13:16:38.4666674Z Getting action download info
+cost-guard	Set up job	2026-12-08T13:16:38.7869957Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+cost-guard	Set up job	2026-12-08T13:16:40.3979064Z Complete job name: cost-guard
+cost-guard	Run actions/checkout@v4	﻿2026-12-08T13:16:40.4683081Z ##[group]Run actions/checkout@v4
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4684231Z with:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4685085Z   repository: snider967/snider-kci-cipher
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4692400Z   token: ***
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4693169Z   ssh-strict: true
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4693956Z   ssh-user: git
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4694738Z   persist-credentials: true
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4695682Z   clean: true
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4696558Z   sparse-checkout-cone-mode: true
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4697477Z   fetch-depth: 1
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4698274Z   fetch-tags: false
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4699065Z   show-progress: true
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4699828Z   lfs: false
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4700585Z   submodules: false
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4701385Z   set-safe-directory: true
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4702261Z   allow-unsafe-pr-checkout: false
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:40.4703354Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.1483472Z Syncing repository: snider967/snider-kci-cipher
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.1484881Z ##[group]Getting Git version info
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.1485321Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.1486626Z [command]/usr/bin/git version
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3469024Z git version 2.56.1
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3483981Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3493567Z Temporarily overriding HOME='/home/runner/work/_temp/0d7282ae-2b90-4d85-8f26-bdd5d9d87ae6' before making global git config changes
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3494263Z Adding repository directory to the temporary git global config as a safe directory
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3498062Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3549922Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3552494Z ##[group]Initializing the repository
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.3555747Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4065263Z hint: Using 'master' as the name for the initial branch. This default branch name
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4066394Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4067092Z hint: to use in all of your new repositories, which will suppress this warning,
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4067835Z hint: call:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4068123Z hint:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4068498Z hint: 	git config --global init.defaultBranch <name>
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4068908Z hint:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4069244Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4069721Z hint: 'development'. The just-created branch can be renamed via this command:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4070098Z hint:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4070389Z hint: 	git branch -m <name>
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4070665Z hint:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4070987Z hint: Disable this message with "git config set advice.defaultBranchName false"
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4079757Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4088213Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4134008Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4134723Z ##[group]Disabling automatic garbage collection
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4137401Z [command]/usr/bin/git config --local gc.auto 0
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4159194Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4159823Z ##[group]Setting up auth
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4164473Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.4191244Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.7792568Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.7819341Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.7969643Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.7992972Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.8141809Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.8167931Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.8168546Z ##[group]Fetching the repository
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:44.8178960Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c6b0ce5facaa1f67d52b4aed8165bbaa500d839c:refs/remotes/origin/c3-sha256-hw
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4329648Z From https://github.com/snider967/snider-kci-cipher
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4330281Z  * [new ref]         c6b0ce5facaa1f67d52b4aed8165bbaa500d839c -> origin/c3-sha256-hw
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4334027Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4334740Z ##[group]Determining the checkout info
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4336624Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4341149Z [command]/usr/bin/git sparse-checkout disable
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4403480Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4426057Z ##[group]Checking out the ref
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4429880Z [command]/usr/bin/git checkout --progress --force -B c3-sha256-hw refs/remotes/origin/c3-sha256-hw
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4718786Z Switched to a new branch 'c3-sha256-hw'
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4727952Z branch 'c3-sha256-hw' set up to track 'origin/c3-sha256-hw'.
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4733020Z ##[endgroup]
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4772738Z [command]/usr/bin/git log -1 --format=%H
+cost-guard	Run actions/checkout@v4	2026-12-08T13:16:46.4791287Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+cost-guard	Run python3 -I tools/check_ci_cost.py	﻿2026-12-08T13:16:46.4961148Z ##[group]Run python3 -I tools/check_ci_cost.py
+cost-guard	Run python3 -I tools/check_ci_cost.py	2026-12-08T13:16:46.4961563Z [36;1mpython3 -I tools/check_ci_cost.py[0m
+cost-guard	Run python3 -I tools/check_ci_cost.py	2026-12-08T13:16:47.1839773Z shell: /usr/bin/bash -e {0}
+cost-guard	Run python3 -I tools/check_ci_cost.py	2026-12-08T13:16:47.1840144Z ##[endgroup]
+cost-guard	Run python3 -I tools/check_ci_cost.py	2026-12-08T13:16:47.2070768Z check_ci_cost: 4 workflow(s), 0 violation(s)
+cost-guard	Post Run actions/checkout@v4	﻿2026-12-08T13:16:47.2190855Z Post job cleanup.
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2832219Z [command]/usr/bin/git version
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2865784Z git version 2.56.1
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2897784Z Temporarily overriding HOME='/home/runner/work/_temp/551e047d-2194-44a0-8d82-b6871990202a' before making global git config changes
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2898703Z Adding repository directory to the temporary git global config as a safe directory
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2902502Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2931348Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.2955036Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.3120628Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.3153642Z http.https://github.com/.extraheader
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.3155874Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.3175992Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.3344210Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+cost-guard	Post Run actions/checkout@v4	2026-12-08T13:16:47.3367173Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+cost-guard	Complete job	﻿2026-12-08T13:16:47.3678815Z Cleaning up orphan processes
+cost-guard	Complete job	2026-12-08T13:16:47.3918855Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+variants	Set up job	﻿2026-12-08T13:16:54.0528464Z Current runner version: '2.338.2'
+variants	Set up job	2026-12-08T13:16:54.0551723Z ##[group]Runner Image Provisioner
+variants	Set up job	2026-12-08T13:16:54.0552471Z Hosted Compute Agent
+variants	Set up job	2026-12-08T13:16:54.0553272Z Version: 20261111.635
+variants	Set up job	2026-12-08T13:16:54.0553831Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+variants	Set up job	2026-12-08T13:16:54.0554506Z Build Date: 2026-11-11T01:49:01Z
+variants	Set up job	2026-12-08T13:16:54.0555124Z Worker ID: {c4cdde1c-827c-4638-8ab1-813acdf5f0d6}
+variants	Set up job	2026-12-08T13:16:54.0555719Z Region: westus2
+variants	Set up job	2026-12-08T13:16:54.0556166Z Cloud: Azure
+variants	Set up job	2026-12-08T13:16:54.0556682Z ##[endgroup]
+variants	Set up job	2026-12-08T13:16:54.0557879Z ##[group]Operating System
+variants	Set up job	2026-12-08T13:16:54.0558509Z Ubuntu
+variants	Set up job	2026-12-08T13:16:54.0558969Z 24.04.5
+variants	Set up job	2026-12-08T13:16:54.0559431Z LTS
+variants	Set up job	2026-12-08T13:16:54.0559927Z ##[endgroup]
+variants	Set up job	2026-12-08T13:16:54.0560423Z ##[group]Runner Image
+variants	Set up job	2026-12-08T13:16:54.0560955Z Image: ubuntu-24.04
+variants	Set up job	2026-12-08T13:16:54.0561446Z Version: 20261129.29.1
+variants	Set up job	2026-12-08T13:16:54.0562385Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+variants	Set up job	2026-12-08T13:16:54.0564066Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+variants	Set up job	2026-12-08T13:16:54.0564888Z ##[endgroup]
+variants	Set up job	2026-12-08T13:16:54.0565832Z ##[group]GITHUB_TOKEN Permissions
+variants	Set up job	2026-12-08T13:16:54.0567600Z Contents: read
+variants	Set up job	2026-12-08T13:16:54.0568164Z Metadata: read
+variants	Set up job	2026-12-08T13:16:54.0568639Z ##[endgroup]
+variants	Set up job	2026-12-08T13:16:54.0570407Z Secret source: Actions
+variants	Set up job	2026-12-08T13:16:54.0571219Z Cache mode: write
+variants	Set up job	2026-12-08T13:16:54.0571869Z Prepare workflow directory
+variants	Set up job	2026-12-08T13:16:54.0837927Z Prepare all required actions
+variants	Set up job	2026-12-08T13:16:54.0876703Z Getting action download info
+variants	Set up job	2026-12-08T13:16:54.4178479Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+variants	Set up job	2026-12-08T13:16:54.6029724Z Complete job name: variants
+variants	Run actions/checkout@v4	﻿2026-12-08T13:16:54.6808922Z ##[group]Run actions/checkout@v4
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6809618Z with:
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6809997Z   repository: snider967/snider-kci-cipher
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6813510Z   token: ***
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6813863Z   ssh-strict: true
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6814213Z   ssh-user: git
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6814567Z   persist-credentials: true
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6814949Z   clean: true
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6815300Z   sparse-checkout-cone-mode: true
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6815716Z   fetch-depth: 1
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6816056Z   fetch-tags: false
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6816402Z   show-progress: true
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6816751Z   lfs: false
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6817077Z   submodules: false
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6817430Z   set-safe-directory: true
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6817828Z   allow-unsafe-pr-checkout: false
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.6818390Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.9920860Z Syncing repository: snider967/snider-kci-cipher
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.9922810Z ##[group]Getting Git version info
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.9923679Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.9924887Z [command]/usr/bin/git version
+variants	Run actions/checkout@v4	2026-12-08T13:16:54.9990267Z git version 2.56.1
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0008034Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0021231Z Temporarily overriding HOME='/home/runner/work/_temp/30f0b8ac-d71c-46bb-a57a-41f106b0991c' before making global git config changes
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0023164Z Adding repository directory to the temporary git global config as a safe directory
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0025705Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0072649Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0076925Z ##[group]Initializing the repository
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.0080700Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2428311Z hint: Using 'master' as the name for the initial branch. This default branch name
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2429322Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2430059Z hint: to use in all of your new repositories, which will suppress this warning,
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2430962Z hint: call:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2431448Z hint:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2432087Z hint: 	git config --global init.defaultBranch <name>
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2432588Z hint:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2433276Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2434213Z hint: 'development'. The just-created branch can be renamed via this command:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2435061Z hint:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2435572Z hint: 	git branch -m <name>
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2436196Z hint:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2436946Z hint: Disable this message with "git config set advice.defaultBranchName false"
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2438298Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2444868Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2524877Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2526263Z ##[group]Disabling automatic garbage collection
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2530328Z [command]/usr/bin/git config --local gc.auto 0
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2571271Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2572581Z ##[group]Setting up auth
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2577347Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.2616395Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.3490686Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.3531883Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.3747499Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.3787195Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.4017542Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.4064654Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.4065684Z ##[group]Fetching the repository
+variants	Run actions/checkout@v4	2026-12-08T13:16:55.4078367Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c6b0ce5facaa1f67d52b4aed8165bbaa500d839c:refs/remotes/origin/c3-sha256-hw
+variants	Run actions/checkout@v4	2026-12-08T13:16:56.9870439Z From https://github.com/snider967/snider-kci-cipher
+variants	Run actions/checkout@v4	2026-12-08T13:16:56.9871619Z  * [new ref]         c6b0ce5facaa1f67d52b4aed8165bbaa500d839c -> origin/c3-sha256-hw
+variants	Run actions/checkout@v4	2026-12-08T13:16:56.9874017Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:56.9881737Z ##[group]Determining the checkout info
+variants	Run actions/checkout@v4	2026-12-08T13:16:56.9883020Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:56.9883557Z [command]/usr/bin/git sparse-checkout disable
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0148640Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0188077Z ##[group]Checking out the ref
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0191812Z [command]/usr/bin/git checkout --progress --force -B c3-sha256-hw refs/remotes/origin/c3-sha256-hw
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0522249Z Switched to a new branch 'c3-sha256-hw'
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0525925Z branch 'c3-sha256-hw' set up to track 'origin/c3-sha256-hw'.
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0534562Z ##[endgroup]
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0583625Z [command]/usr/bin/git log -1 --format=%H
+variants	Run actions/checkout@v4	2026-12-08T13:16:57.0614722Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+variants	install 32-bit toolchain	﻿2026-12-08T13:16:57.0825416Z ##[group]Run sudo apt-get update -q && sudo apt-get install -y -q gcc-multilib
+variants	install 32-bit toolchain	2026-12-08T13:16:57.0826266Z [36;1msudo apt-get update -q && sudo apt-get install -y -q gcc-multilib[0m
+variants	install 32-bit toolchain	2026-12-08T13:16:57.0868437Z shell: /usr/bin/bash -e {0}
+variants	install 32-bit toolchain	2026-12-08T13:16:57.0868934Z ##[endgroup]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.3047256Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.3228172Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.3360011Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+variants	install 32-bit toolchain	2026-12-08T13:16:57.3385866Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.3411516Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.3430568Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.4095804Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [911 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.4246192Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [833 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5223686Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5313765Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5343921Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5398653Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5455424Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5566370Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5581265Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5617594Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.5944495Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.6454453Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1307 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.6951571Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [257 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.6968066Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1286 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.7022801Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [272 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.7039597Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.7116053Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.7138390Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+variants	install 32-bit toolchain	2026-12-08T13:16:57.7146209Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:03.0266613Z Fetched 14.4 MB in 1s (11.4 MB/s)
+variants	install 32-bit toolchain	2026-12-08T13:17:04.1567547Z Reading package lists...
+variants	install 32-bit toolchain	2026-12-08T13:17:04.1909079Z Reading package lists...
+variants	install 32-bit toolchain	2026-12-08T13:17:04.4788057Z Building dependency tree...
+variants	install 32-bit toolchain	2026-12-08T13:17:04.4794369Z Reading state information...
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6333345Z The following additional packages will be installed:
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6334051Z   gcc-13-multilib lib32asan8 lib32atomic1 lib32gcc-13-dev lib32gomp1 lib32itm1
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6338061Z   lib32quadmath0 lib32ubsan1 libc6-dev-i386 libc6-dev-x32 libc6-x32
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6338644Z   libx32asan8 libx32atomic1 libx32gcc-13-dev libx32gcc-s1 libx32gomp1
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6340810Z   libx32itm1 libx32quadmath0 libx32stdc++6 libx32ubsan1
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6626151Z The following NEW packages will be installed:
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6626837Z   gcc-13-multilib gcc-multilib lib32asan8 lib32atomic1 lib32gcc-13-dev
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6628076Z   lib32gomp1 lib32itm1 lib32quadmath0 lib32ubsan1 libc6-dev-i386 libc6-dev-x32
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6631073Z   libc6-x32 libx32asan8 libx32atomic1 libx32gcc-13-dev libx32gcc-s1
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6634668Z   libx32gomp1 libx32itm1 libx32quadmath0 libx32stdc++6 libx32ubsan1
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6819431Z 0 upgraded, 21 newly installed, 0 to remove and 74 not upgraded.
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6819967Z Need to get 20.3 MB of archives.
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6820247Z After this operation, 75.1 MB of additional disk space will be used.
+variants	install 32-bit toolchain	2026-12-08T13:17:04.6820612Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.7024782Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libc6-dev-i386 amd64 2.39-0ubuntu8.12 [1447 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.7456751Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libc6-x32 amd64 2.39-0ubuntu8.12 [2917 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8217471Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libc6-dev-x32 amd64 2.39-0ubuntu8.12 [1637 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8672114Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32gcc-s1 amd64 14.2.0-4ubuntu2~24.04.1 [78.5 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8707367Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32gomp1 amd64 14.2.0-4ubuntu2~24.04.1 [141 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8752236Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32gomp1 amd64 14.2.0-4ubuntu2~24.04.1 [144 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8810576Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32itm1 amd64 14.2.0-4ubuntu2~24.04.1 [29.5 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8828079Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32itm1 amd64 14.2.0-4ubuntu2~24.04.1 [29.8 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8846046Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32atomic1 amd64 14.2.0-4ubuntu2~24.04.1 [8594 B]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8857404Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32atomic1 amd64 14.2.0-4ubuntu2~24.04.1 [10.3 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:04.8872403Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32asan8 amd64 14.2.0-4ubuntu2~24.04.1 [2880 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.0998058Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32asan8 amd64 14.2.0-4ubuntu2~24.04.1 [2893 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.3337027Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32ubsan1 amd64 14.2.0-4ubuntu2~24.04.1 [1150 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.4277690Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32stdc++6 amd64 14.2.0-4ubuntu2~24.04.1 [778 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.4789700Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32ubsan1 amd64 14.2.0-4ubuntu2~24.04.1 [1169 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.5667416Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32quadmath0 amd64 14.2.0-4ubuntu2~24.04.1 [227 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.5871439Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32quadmath0 amd64 14.2.0-4ubuntu2~24.04.1 [157 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.5948554Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 lib32gcc-13-dev amd64 13.3.0-6ubuntu2~24.04.1 [2380 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.8257223Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx32gcc-13-dev amd64 13.3.0-6ubuntu2~24.04.1 [2190 kB]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.9926742Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 gcc-13-multilib amd64 13.3.0-6ubuntu2~24.04.1 [880 B]
+variants	install 32-bit toolchain	2026-12-08T13:17:05.9938684Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 gcc-multilib amd64 4:13.2.0-7ubuntu1 [1474 B]
+variants	install 32-bit toolchain	2026-12-08T13:17:06.2526713Z Fetched 20.3 MB in 1s (15.3 MB/s)
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3285117Z Selecting previously unselected package libc6-dev-i386.
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3480250Z (Reading database ... 
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3480654Z (Reading database ... 5%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3483462Z (Reading database ... 10%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3483766Z (Reading database ... 15%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3484043Z (Reading database ... 20%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3484288Z (Reading database ... 25%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3484463Z (Reading database ... 30%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3484635Z (Reading database ... 35%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3485000Z (Reading database ... 40%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3485175Z (Reading database ... 45%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3485352Z (Reading database ... 50%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.3523945Z (Reading database ... 55%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.5163813Z (Reading database ... 60%
+variants	install 32-bit toolchain	2026-12-08T13:17:06.8449927Z (Reading database ... 65%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.0831242Z (Reading database ... 70%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.2793357Z (Reading database ... 75%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.4192152Z (Reading database ... 80%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.6417927Z (Reading database ... 85%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.8502089Z (Reading database ... 90%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.9758346Z (Reading database ... 95%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.9758803Z (Reading database ... 100%
+variants	install 32-bit toolchain	2026-12-08T13:17:07.9759087Z (Reading database ... 217194 files and directories currently installed.)
+variants	install 32-bit toolchain	2026-12-08T13:17:07.9804020Z Preparing to unpack .../00-libc6-dev-i386_2.39-0ubuntu8.12_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:07.9898165Z Unpacking libc6-dev-i386 (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.0845374Z Selecting previously unselected package libc6-x32.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.0972231Z Preparing to unpack .../01-libc6-x32_2.39-0ubuntu8.12_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.1030357Z Unpacking libc6-x32 (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.2300636Z Selecting previously unselected package libc6-dev-x32.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.2434425Z Preparing to unpack .../02-libc6-dev-x32_2.39-0ubuntu8.12_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.2442752Z Unpacking libc6-dev-x32 (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3196805Z Selecting previously unselected package libx32gcc-s1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3324312Z Preparing to unpack .../03-libx32gcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3332057Z Unpacking libx32gcc-s1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3547184Z Selecting previously unselected package lib32gomp1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3673385Z Preparing to unpack .../04-lib32gomp1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3680705Z Unpacking lib32gomp1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.3918858Z Selecting previously unselected package libx32gomp1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4047760Z Preparing to unpack .../05-libx32gomp1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4056414Z Unpacking libx32gomp1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4316282Z Selecting previously unselected package lib32itm1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4443151Z Preparing to unpack .../06-lib32itm1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4456114Z Unpacking lib32itm1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4697815Z Selecting previously unselected package libx32itm1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4832238Z Preparing to unpack .../07-libx32itm1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.4966261Z Unpacking libx32itm1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.5303525Z Selecting previously unselected package lib32atomic1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.5429633Z Preparing to unpack .../08-lib32atomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.5438657Z Unpacking lib32atomic1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.5663365Z Selecting previously unselected package libx32atomic1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.5790992Z Preparing to unpack .../09-libx32atomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.5799548Z Unpacking libx32atomic1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.6282157Z Selecting previously unselected package lib32asan8.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.6413298Z Preparing to unpack .../10-lib32asan8_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.6423539Z Unpacking lib32asan8 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.8258182Z Selecting previously unselected package libx32asan8.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.8383979Z Preparing to unpack .../11-libx32asan8_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.8396635Z Unpacking libx32asan8 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.9364008Z Selecting previously unselected package lib32ubsan1.
+variants	install 32-bit toolchain	2026-12-08T13:17:08.9489810Z Preparing to unpack .../12-lib32ubsan1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.9497963Z Unpacking lib32ubsan1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:08.9995731Z Selecting previously unselected package libx32stdc++6.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.0121512Z Preparing to unpack .../13-libx32stdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.0130809Z Unpacking libx32stdc++6 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.0578301Z Selecting previously unselected package libx32ubsan1.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.0706772Z Preparing to unpack .../14-libx32ubsan1_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.0747853Z Unpacking libx32ubsan1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.1276048Z Selecting previously unselected package lib32quadmath0.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.1405040Z Preparing to unpack .../15-lib32quadmath0_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.1413386Z Unpacking lib32quadmath0 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.1657048Z Selecting previously unselected package libx32quadmath0.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.1784380Z Preparing to unpack .../16-libx32quadmath0_14.2.0-4ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.1793621Z Unpacking libx32quadmath0 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.2036575Z Selecting previously unselected package lib32gcc-13-dev.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.2163773Z Preparing to unpack .../17-lib32gcc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.2171877Z Unpacking lib32gcc-13-dev (13.3.0-6ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.2921904Z Selecting previously unselected package libx32gcc-13-dev.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.3050206Z Preparing to unpack .../18-libx32gcc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.3057101Z Unpacking libx32gcc-13-dev (13.3.0-6ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.3706869Z Selecting previously unselected package gcc-13-multilib.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.3836977Z Preparing to unpack .../19-gcc-13-multilib_13.3.0-6ubuntu2~24.04.1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.3844070Z Unpacking gcc-13-multilib (13.3.0-6ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.4048481Z Selecting previously unselected package gcc-multilib.
+variants	install 32-bit toolchain	2026-12-08T13:17:09.4177287Z Preparing to unpack .../20-gcc-multilib_4%3a13.2.0-7ubuntu1_amd64.deb ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.4195523Z Unpacking gcc-multilib (4:13.2.0-7ubuntu1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.4689818Z Setting up libc6-dev-i386 (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.4809541Z Setting up lib32itm1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5055238Z Setting up lib32ubsan1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5090305Z Setting up libc6-x32 (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5127358Z Setting up libc6-dev-x32 (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5143975Z Setting up lib32gomp1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5160380Z Setting up lib32asan8 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5176437Z Setting up libx32gomp1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5193504Z Setting up lib32quadmath0 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5295371Z Setting up libx32quadmath0 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5442663Z Setting up lib32atomic1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5464187Z Setting up libx32atomic1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5500715Z Setting up libx32gcc-s1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5519074Z Setting up libx32itm1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5537638Z Setting up libx32asan8 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5556015Z Setting up libx32stdc++6 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5574532Z Setting up libx32ubsan1 (14.2.0-4ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5732400Z Setting up lib32gcc-13-dev (13.3.0-6ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5809710Z Setting up libx32gcc-13-dev (13.3.0-6ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5810205Z Setting up gcc-13-multilib (13.3.0-6ubuntu2~24.04.1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5810702Z Setting up gcc-multilib (4:13.2.0-7ubuntu1) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:09.5822824Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4697992Z 
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4698541Z Running kernel seems to be up-to-date.
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4698778Z 
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4698865Z No services need to be restarted.
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4699019Z 
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4699095Z No containers need to be restarted.
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4699242Z 
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4699390Z No user sessions are running outdated binaries.
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4699633Z 
+variants	install 32-bit toolchain	2026-12-08T13:17:10.4699865Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+variants	32-bit x86 (gcc -m32)	﻿2026-12-08T13:17:11.5638020Z ##[group]Run make BUILD=build-m32 CFLAGS="-O2 -m32" test
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:11.5638365Z [36;1mmake BUILD=build-m32 CFLAGS="-O2 -m32" test[0m
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:11.5677621Z shell: /usr/bin/bash -e {0}
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:11.5677842Z ##[endgroup]
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:11.5762507Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/core/kci_round.c -o build-m32/src/core/kci_round.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:11.9500957Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/core/kci_deck.c -o build-m32/src/core/kci_deck.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.0628904Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/core/kci_stream.c -o build-m32/src/core/kci_stream.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2032233Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/core/kci_poly1305.c -o build-m32/src/core/kci_poly1305.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2621607Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/core/kci_aead.c -o build-m32/src/core/kci_aead.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2724647Z src/core/kci_aead.c: In function ‘kci_aead_encrypt’:
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2725502Z src/core/kci_aead.c:112:23: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2726389Z   112 |     if ((uint64_t)len > KCI_MAX_MSG_BYTES) return KCI_ERR_LIMIT;
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2726951Z       |                       ^
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2727457Z src/core/kci_aead.c: In function ‘kci_aead_decrypt’:
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2728184Z src/core/kci_aead.c:137:23: warning: comparison is always false due to limited range of data type [-Wtype-limits]
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2728932Z   137 |     if ((uint64_t)len > KCI_MAX_MSG_BYTES) return KCI_ERR_LIMIT;
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.2729368Z       |                       ^
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.3233647Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/core/kci_sha256.c -o build-m32/src/core/kci_sha256.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.4189688Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/simd/kci_avx2.c -o build-m32/src/simd/kci_avx2.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.8338203Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/simd/kci_neon.c -o build-m32/src/simd/kci_neon.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:12.8484014Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/simd/kci_poly1305_avx2.c -o build-m32/src/simd/kci_poly1305_avx2.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:13.1312050Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/simd/kci_poly1305_neon.c -o build-m32/src/simd/kci_poly1305_neon.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:13.1454841Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/simd/kci_sha256_hw.c -o build-m32/src/simd/kci_sha256_hw.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:13.1596987Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 -c src/util/kci_wipe.c -o build-m32/src/util/kci_wipe.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:13.2419596Z ar rcs build-m32/libkci.a build-m32/src/core/kci_round.o build-m32/src/core/kci_deck.o build-m32/src/core/kci_stream.o build-m32/src/core/kci_poly1305.o build-m32/src/core/kci_aead.o build-m32/src/core/kci_sha256.o build-m32/src/simd/kci_avx2.o build-m32/src/simd/kci_neon.o build-m32/src/simd/kci_poly1305_avx2.o build-m32/src/simd/kci_poly1305_neon.o build-m32/src/simd/kci_sha256_hw.o build-m32/src/util/kci_wipe.o
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:15.4489087Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 tests/test_kci.c build-m32/libkci.a -o build-m32/test_kci
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:16.0216601Z cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -m32 cli/kci.c cli/platform.c build-m32/libkci.a -o build-m32/kci
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:16.2375254Z ./build-m32/test_kci
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:16.9491799Z SHA-256 compression: portable
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:16.9492137Z keystream implementation: avx2
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:16.9492353Z OK: 1368 checks, 0 failures
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:16.9557454Z sh tests/cli_test.sh ./build-m32/kci
+variants	32-bit x86 (gcc -m32)	2026-12-08T13:17:19.0839573Z cli_test: 72 passed, 0 failed
+variants	CMake build + ctest	﻿2026-12-08T13:17:19.0906467Z ##[group]Run cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
+variants	CMake build + ctest	2026-12-08T13:17:19.0906897Z [36;1mcmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release[0m
+variants	CMake build + ctest	2026-12-08T13:17:19.0907182Z [36;1mcmake --build build-cmake[0m
+variants	CMake build + ctest	2026-12-08T13:17:19.0907449Z [36;1mctest --test-dir build-cmake --output-on-failure[0m
+variants	CMake build + ctest	2026-12-08T13:17:19.0907718Z [36;1msh tests/cli_test.sh build-cmake/kci[0m
+variants	CMake build + ctest	2026-12-08T13:17:19.0946462Z shell: /usr/bin/bash -e {0}
+variants	CMake build + ctest	2026-12-08T13:17:19.0946682Z ##[endgroup]
+variants	CMake build + ctest	2026-12-08T13:17:19.2573427Z -- The C compiler identification is GNU 13.3.0
+variants	CMake build + ctest	2026-12-08T13:17:19.2804425Z -- Detecting C compiler ABI info
+variants	CMake build + ctest	2026-12-08T13:17:19.3401932Z -- Detecting C compiler ABI info - done
+variants	CMake build + ctest	2026-12-08T13:17:19.3535655Z -- Check for working C compiler: /usr/bin/cc - skipped
+variants	CMake build + ctest	2026-12-08T13:17:19.3540965Z -- Detecting C compile features
+variants	CMake build + ctest	2026-12-08T13:17:19.3546975Z -- Detecting C compile features - done
+variants	CMake build + ctest	2026-12-08T13:17:19.3661698Z -- Configuring done (0.2s)
+variants	CMake build + ctest	2026-12-08T13:17:19.3838899Z -- Generating done (0.0s)
+variants	CMake build + ctest	2026-12-08T13:17:19.3841531Z -- Build files have been written to: /home/runner/work/snider-kci-cipher/snider-kci-cipher/build-cmake
+variants	CMake build + ctest	2026-12-08T13:17:19.4016427Z [  5%] Building C object CMakeFiles/kci.dir/src/core/kci_round.c.o
+variants	CMake build + ctest	2026-12-08T13:17:19.5104393Z [ 11%] Building C object CMakeFiles/kci.dir/src/core/kci_deck.c.o
+variants	CMake build + ctest	2026-12-08T13:17:19.5638498Z [ 16%] Building C object CMakeFiles/kci.dir/src/core/kci_stream.c.o
+variants	CMake build + ctest	2026-12-08T13:17:19.6156812Z [ 22%] Building C object CMakeFiles/kci.dir/src/core/kci_poly1305.c.o
+variants	CMake build + ctest	2026-12-08T13:17:19.7073278Z [ 27%] Building C object CMakeFiles/kci.dir/src/core/kci_aead.c.o
+variants	CMake build + ctest	2026-12-08T13:17:19.8000579Z [ 33%] Building C object CMakeFiles/kci.dir/src/core/kci_sha256.c.o
+variants	CMake build + ctest	2026-12-08T13:17:19.9204881Z [ 38%] Building C object CMakeFiles/kci.dir/src/simd/kci_avx2.c.o
+variants	CMake build + ctest	2026-12-08T13:17:20.2794138Z [ 44%] Building C object CMakeFiles/kci.dir/src/simd/kci_neon.c.o
+variants	CMake build + ctest	2026-12-08T13:17:20.2952515Z [ 50%] Building C object CMakeFiles/kci.dir/src/simd/kci_poly1305_avx2.c.o
+variants	CMake build + ctest	2026-12-08T13:17:20.6070832Z [ 55%] Building C object CMakeFiles/kci.dir/src/simd/kci_poly1305_neon.c.o
+variants	CMake build + ctest	2026-12-08T13:17:20.6234165Z [ 61%] Building C object CMakeFiles/kci.dir/src/simd/kci_sha256_hw.c.o
+variants	CMake build + ctest	2026-12-08T13:17:20.9128387Z [ 66%] Building C object CMakeFiles/kci.dir/src/util/kci_wipe.c.o
+variants	CMake build + ctest	2026-12-08T13:17:20.9349543Z [ 72%] Linking C static library libkci.a
+variants	CMake build + ctest	2026-12-08T13:17:21.0243251Z [ 72%] Built target kci
+variants	CMake build + ctest	2026-12-08T13:17:21.0305722Z [ 77%] Building C object CMakeFiles/kci_cli.dir/cli/kci.c.o
+variants	CMake build + ctest	2026-12-08T13:17:21.1720296Z [ 83%] Building C object CMakeFiles/kci_cli.dir/cli/platform.c.o
+variants	CMake build + ctest	2026-12-08T13:17:21.2159417Z [ 88%] Linking C executable kci
+variants	CMake build + ctest	2026-12-08T13:17:21.2365743Z [ 88%] Built target kci_cli
+variants	CMake build + ctest	2026-12-08T13:17:21.2430118Z [ 94%] Building C object CMakeFiles/test_kci.dir/tests/test_kci.c.o
+variants	CMake build + ctest	2026-12-08T13:17:21.6712533Z [100%] Linking C executable test_kci
+variants	CMake build + ctest	2026-12-08T13:17:21.6915411Z [100%] Built target test_kci
+variants	CMake build + ctest	2026-12-08T13:17:21.7670013Z Internal ctest changing into directory: /home/runner/work/snider-kci-cipher/snider-kci-cipher/build-cmake
+variants	CMake build + ctest	2026-12-08T13:17:21.7743395Z Test project /home/runner/work/snider-kci-cipher/snider-kci-cipher/build-cmake
+variants	CMake build + ctest	2026-12-08T13:17:21.7772204Z     Start 1: test_kci
+variants	CMake build + ctest	2026-12-08T13:17:21.8846590Z 1/1 Test #1: test_kci .........................   Passed    0.11 sec
+variants	CMake build + ctest	2026-12-08T13:17:21.9059583Z 
+variants	CMake build + ctest	2026-12-08T13:17:21.9059821Z 100% tests passed, 0 tests failed out of 1
+variants	CMake build + ctest	2026-12-08T13:17:21.9060068Z 
+variants	CMake build + ctest	2026-12-08T13:17:21.9060196Z Total Test time (real) =   0.13 sec
+variants	CMake build + ctest	2026-12-08T13:17:22.9746274Z cli_test: 72 passed, 0 failed
+variants	Post Run actions/checkout@v4	﻿2026-12-08T13:17:22.9877312Z Post job cleanup.
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0613194Z [command]/usr/bin/git version
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0649343Z git version 2.56.1
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0711046Z Temporarily overriding HOME='/home/runner/work/_temp/66074f22-8c92-45d2-a413-a5ed601e2fe0' before making global git config changes
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0712079Z Adding repository directory to the temporary git global config as a safe directory
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0715661Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0750964Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.0781624Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.1019908Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.1051692Z http.https://github.com/.extraheader
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.1062745Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.1100913Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.1321964Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+variants	Post Run actions/checkout@v4	2026-12-08T13:17:23.1360436Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+variants	Complete job	﻿2026-12-08T13:17:23.2384145Z Cleaning up orphan processes
+variants	Complete job	2026-12-08T13:17:23.2710027Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+test (linux-x86_64-gcc)	Set up job	﻿2026-12-08T13:16:53.4771981Z Current runner version: '2.338.2'
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4801185Z ##[group]Runner Image Provisioner
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4802378Z Hosted Compute Agent
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4803264Z Version: 20261111.635
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4804060Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4805019Z Build Date: 2026-11-11T01:49:01Z
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4805925Z Worker ID: {80646131-eece-4084-9ea6-7e059283202d}
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4806795Z Region: centralus
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4807611Z Cloud: Azure
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4808282Z ##[endgroup]
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4809916Z ##[group]Operating System
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4810786Z Ubuntu
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4811708Z 24.04.5
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4812452Z LTS
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4813118Z ##[endgroup]
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4813770Z ##[group]Runner Image
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4814596Z Image: ubuntu-24.04
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4815296Z Version: 20261129.29.1
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4816719Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4819036Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4820292Z ##[endgroup]
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4821829Z ##[group]GITHUB_TOKEN Permissions
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4824213Z Contents: read
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4824919Z Metadata: read
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4825668Z ##[endgroup]
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4828000Z Secret source: Actions
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4829326Z Cache mode: write
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.4831015Z Prepare workflow directory
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.5108627Z Prepare all required actions
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.5148845Z Getting action download info
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.7405648Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test (linux-x86_64-gcc)	Set up job	2026-12-08T13:16:53.9344885Z Complete job name: test (linux-x86_64-gcc)
+test (linux-x86_64-gcc)	Run actions/checkout@v4	﻿2026-12-08T13:16:54.0207284Z ##[group]Run actions/checkout@v4
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0208052Z with:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0208443Z   repository: snider967/snider-kci-cipher
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0212143Z   token: ***
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0212508Z   ssh-strict: true
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0212865Z   ssh-user: git
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0213235Z   persist-credentials: true
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0213627Z   clean: true
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0213996Z   sparse-checkout-cone-mode: true
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0214414Z   fetch-depth: 1
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0214761Z   fetch-tags: false
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0215119Z   show-progress: true
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0215476Z   lfs: false
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0215804Z   submodules: false
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0216164Z   set-safe-directory: true
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0216568Z   allow-unsafe-pr-checkout: false
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.0217177Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2498428Z Syncing repository: snider967/snider-kci-cipher
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2501627Z ##[group]Getting Git version info
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2502536Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2503740Z [command]/usr/bin/git version
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2602885Z git version 2.56.1
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2626039Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2637897Z Temporarily overriding HOME='/home/runner/work/_temp/919dc44c-b58d-4008-b447-b7cba9ba3cbb' before making global git config changes
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2639898Z Adding repository directory to the temporary git global config as a safe directory
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2642499Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2696732Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2704584Z ##[group]Initializing the repository
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2714592Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2784715Z hint: Using 'master' as the name for the initial branch. This default branch name
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2786078Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2786914Z hint: to use in all of your new repositories, which will suppress this warning,
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2791663Z hint: call:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2792214Z hint:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2792922Z hint: 	git config --global init.defaultBranch <name>
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2793773Z hint:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2794589Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2795940Z hint: 'development'. The just-created branch can be renamed via this command:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2796596Z hint:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2797123Z hint: 	git branch -m <name>
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2797777Z hint:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2798462Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2799992Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2808118Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2971284Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2972623Z ##[group]Disabling automatic garbage collection
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.2975401Z [command]/usr/bin/git config --local gc.auto 0
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3009072Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3010112Z ##[group]Setting up auth
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3015551Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3061767Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3389650Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3430740Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3641029Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3681168Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3889530Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3932369Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3933183Z ##[group]Fetching the repository
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:54.3943495Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c6b0ce5facaa1f67d52b4aed8165bbaa500d839c:refs/remotes/origin/c3-sha256-hw
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8831713Z From https://github.com/snider967/snider-kci-cipher
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8833152Z  * [new ref]         c6b0ce5facaa1f67d52b4aed8165bbaa500d839c -> origin/c3-sha256-hw
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8836349Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8837019Z ##[group]Determining the checkout info
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8842817Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8843954Z [command]/usr/bin/git sparse-checkout disable
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8903707Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8940484Z ##[group]Checking out the ref
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.8980289Z [command]/usr/bin/git checkout --progress --force -B c3-sha256-hw refs/remotes/origin/c3-sha256-hw
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.9313336Z Switched to a new branch 'c3-sha256-hw'
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.9316346Z branch 'c3-sha256-hw' set up to track 'origin/c3-sha256-hw'.
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.9325480Z ##[endgroup]
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.9372775Z [command]/usr/bin/git log -1 --format=%H
+test (linux-x86_64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:55.9402515Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+test (linux-x86_64-gcc)	make test	﻿2026-12-08T13:16:55.9622383Z ##[group]Run make CC=gcc test
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:55.9622842Z [36;1mmake CC=gcc test[0m
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:55.9665113Z shell: /usr/bin/bash -e {0}
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:55.9665430Z ##[endgroup]
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:55.9778073Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_round.c -o build/src/core/kci_round.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:56.2155486Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_deck.c -o build/src/core/kci_deck.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:56.3830578Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_stream.c -o build/src/core/kci_stream.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:56.4268291Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_poly1305.c -o build/src/core/kci_poly1305.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:56.4902378Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_aead.c -o build/src/core/kci_aead.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:56.5461282Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_sha256.c -o build/src/core/kci_sha256.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:56.6633748Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_avx2.c -o build/src/simd/kci_avx2.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:57.2678755Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_neon.c -o build/src/simd/kci_neon.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:57.2834539Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_poly1305_avx2.c -o build/src/simd/kci_poly1305_avx2.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:57.5987504Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_poly1305_neon.c -o build/src/simd/kci_poly1305_neon.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:57.6142277Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_sha256_hw.c -o build/src/simd/kci_sha256_hw.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:57.8935143Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/util/kci_wipe.c -o build/src/util/kci_wipe.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:57.9124755Z ar rcs build/libkci.a build/src/core/kci_round.o build/src/core/kci_deck.o build/src/core/kci_stream.o build/src/core/kci_poly1305.o build/src/core/kci_aead.o build/src/core/kci_sha256.o build/src/simd/kci_avx2.o build/src/simd/kci_neon.o build/src/simd/kci_poly1305_avx2.o build/src/simd/kci_poly1305_neon.o build/src/simd/kci_sha256_hw.o build/src/util/kci_wipe.o
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:58.4806372Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 tests/test_kci.c build/libkci.a -o build/test_kci
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:58.8554363Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 cli/kci.c cli/platform.c build/libkci.a -o build/kci
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:59.0690121Z ./build/test_kci
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:59.2450248Z SHA-256 compression: CPU instructions
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:59.2450684Z keystream implementation: avx2
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:59.2451063Z OK: 1371 checks, 0 failures
+test (linux-x86_64-gcc)	make test	2026-12-08T13:16:59.2453857Z sh tests/cli_test.sh ./build/kci
+test (linux-x86_64-gcc)	make test	2026-12-08T13:17:00.4470205Z cli_test: 72 passed, 0 failed
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	﻿2026-12-08T13:17:00.4541876Z ##[group]Run make CC=gcc sanitize
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4542157Z [36;1mmake CC=gcc sanitize[0m
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4580631Z shell: /usr/bin/bash -e {0}
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4580840Z ##[endgroup]
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4648848Z make BUILD=build-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4649382Z         LDFLAGS="-fsanitize=address,undefined" test
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4666146Z make[1]: Entering directory '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.4677814Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_round.c -o build-san/src/core/kci_round.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.7767022Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_deck.c -o build-san/src/core/kci_deck.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.8753027Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_stream.c -o build-san/src/core/kci_stream.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:00.9545855Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_poly1305.c -o build-san/src/core/kci_poly1305.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:01.1048034Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_aead.c -o build-san/src/core/kci_aead.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:01.1814472Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_sha256.c -o build-san/src/core/kci_sha256.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:01.3876820Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_avx2.c -o build-san/src/simd/kci_avx2.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.9285938Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_neon.c -o build-san/src/simd/kci_neon.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.9755307Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_poly1305_avx2.c -o build-san/src/simd/kci_poly1305_avx2.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.4451477Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_poly1305_neon.c -o build-san/src/simd/kci_poly1305_neon.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.4619968Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_sha256_hw.c -o build-san/src/simd/kci_sha256_hw.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.8295287Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/util/kci_wipe.c -o build-san/src/util/kci_wipe.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.8484701Z ar rcs build-san/libkci.a build-san/src/core/kci_round.o build-san/src/core/kci_deck.o build-san/src/core/kci_stream.o build-san/src/core/kci_poly1305.o build-san/src/core/kci_aead.o build-san/src/core/kci_sha256.o build-san/src/simd/kci_avx2.o build-san/src/simd/kci_neon.o build-san/src/simd/kci_poly1305_avx2.o build-san/src/simd/kci_poly1305_neon.o build-san/src/simd/kci_sha256_hw.o build-san/src/util/kci_wipe.o
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.8915082Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all tests/test_kci.c build-san/libkci.a -o build-san/test_kci
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:04.7146112Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all cli/kci.c cli/platform.c build-san/libkci.a -o build-san/kci
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.0240923Z ./build-san/test_kci
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.6249419Z SHA-256 compression: CPU instructions
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.6249886Z keystream implementation: avx2
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.6250208Z OK: 1371 checks, 0 failures
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.6266276Z sh tests/cli_test.sh ./build-san/kci
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:08.3528128Z cli_test: 72 passed, 0 failed
+test (linux-x86_64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:08.3561004Z make[1]: Leaving directory '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	﻿2026-12-08T13:17:08.3663642Z ##[group]Run make CC=gcc BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.3664198Z [36;1mmake CC=gcc BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test[0m
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.3701041Z shell: /usr/bin/bash -e {0}
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.3701253Z ##[endgroup]
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.3775984Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_round.c -o build-portable/src/core/kci_round.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.4473083Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_deck.c -o build-portable/src/core/kci_deck.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.4926582Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_stream.c -o build-portable/src/core/kci_stream.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.5309737Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_poly1305.c -o build-portable/src/core/kci_poly1305.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.5892281Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_aead.c -o build-portable/src/core/kci_aead.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.6356581Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_sha256.c -o build-portable/src/core/kci_sha256.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.7489821Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_avx2.c -o build-portable/src/simd/kci_avx2.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.7650673Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_neon.c -o build-portable/src/simd/kci_neon.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.7803815Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_poly1305_avx2.c -o build-portable/src/simd/kci_poly1305_avx2.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.7968228Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_poly1305_neon.c -o build-portable/src/simd/kci_poly1305_neon.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.8127365Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_sha256_hw.c -o build-portable/src/simd/kci_sha256_hw.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.8283645Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/util/kci_wipe.c -o build-portable/src/util/kci_wipe.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.8461542Z ar rcs build-portable/libkci.a build-portable/src/core/kci_round.o build-portable/src/core/kci_deck.o build-portable/src/core/kci_stream.o build-portable/src/core/kci_poly1305.o build-portable/src/core/kci_aead.o build-portable/src/core/kci_sha256.o build-portable/src/simd/kci_avx2.o build-portable/src/simd/kci_neon.o build-portable/src/simd/kci_poly1305_avx2.o build-portable/src/simd/kci_poly1305_neon.o build-portable/src/simd/kci_sha256_hw.o build-portable/src/util/kci_wipe.o
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:08.8858359Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 tests/test_kci.c build-portable/libkci.a -o build-portable/test_kci
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:09.2311492Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 cli/kci.c cli/platform.c build-portable/libkci.a -o build-portable/kci
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:09.4274126Z ./build-portable/test_kci
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:09.8324670Z SHA-256 compression: portable
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:09.8325126Z keystream implementation: portable
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:09.8326039Z OK: 1326 checks, 0 failures
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:09.8326355Z sh tests/cli_test.sh ./build-portable/kci
+test (linux-x86_64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:11.6985102Z cli_test: 72 passed, 0 failed
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	﻿2026-12-08T13:17:11.7114569Z Post job cleanup.
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.7864862Z [command]/usr/bin/git version
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.7901784Z git version 2.56.1
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.7930512Z Temporarily overriding HOME='/home/runner/work/_temp/02cfab34-34b4-4798-8deb-d50b438975b3' before making global git config changes
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.7931698Z Adding repository directory to the temporary git global config as a safe directory
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.7935118Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.7969471Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8001667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8243718Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8273686Z http.https://github.com/.extraheader
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8288608Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8323529Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8555019Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test (linux-x86_64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:11.8595185Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test (linux-x86_64-gcc)	Complete job	﻿2026-12-08T13:17:11.8955940Z Cleaning up orphan processes
+test (linux-x86_64-gcc)	Complete job	2026-12-08T13:17:11.9293785Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+test (linux-x86_64-clang)	Set up job	﻿2026-12-08T13:16:53.3793345Z Current runner version: '2.338.2'
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3821404Z ##[group]Runner Image Provisioner
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3822283Z Hosted Compute Agent
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3822912Z Version: 20261111.635
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3823470Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3824144Z Build Date: 2026-11-11T01:49:01Z
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3824850Z Worker ID: {1f3d254f-b76f-46db-a461-f3da7dd517ac}
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3825518Z Region: us-east-1
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3826048Z Cloud: AWS
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3826602Z ##[endgroup]
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3828129Z ##[group]Operating System
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3828724Z Ubuntu
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3829559Z 24.04.5
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3830041Z LTS
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3830885Z ##[endgroup]
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3831478Z ##[group]Runner Image
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3832031Z Image: ubuntu-24.04
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3832598Z Version: 20261129.29.1
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3833637Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3835479Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3836430Z ##[endgroup]
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3837536Z ##[group]GITHUB_TOKEN Permissions
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3839757Z Contents: read
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3840308Z Metadata: read
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3841034Z ##[endgroup]
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3843542Z Secret source: Actions
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3844470Z Cache mode: write
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.3845421Z Prepare workflow directory
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.4178807Z Prepare all required actions
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.4230762Z Getting action download info
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:53.5833577Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test (linux-x86_64-clang)	Set up job	2026-12-08T13:16:55.0609728Z Complete job name: test (linux-x86_64-clang)
+test (linux-x86_64-clang)	Run actions/checkout@v4	﻿2026-12-08T13:16:55.1408312Z ##[group]Run actions/checkout@v4
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1409508Z with:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1410275Z   repository: snider967/snider-kci-cipher
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1417608Z   token: ***
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1418373Z   ssh-strict: true
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1419149Z   ssh-user: git
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1419936Z   persist-credentials: true
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1420977Z   clean: true
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1421784Z   sparse-checkout-cone-mode: true
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1422769Z   fetch-depth: 1
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1423500Z   fetch-tags: false
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1424298Z   show-progress: true
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1425045Z   lfs: false
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1425800Z   submodules: false
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1426578Z   set-safe-directory: true
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1427440Z   allow-unsafe-pr-checkout: false
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:55.1428506Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.6249123Z Syncing repository: snider967/snider-kci-cipher
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.6250981Z ##[group]Getting Git version info
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.6251434Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.6252374Z [command]/usr/bin/git version
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8277883Z git version 2.56.1
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8294067Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8304639Z Temporarily overriding HOME='/home/runner/work/_temp/50295239-fb95-46f8-b446-c2adff1ca289' before making global git config changes
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8305659Z Adding repository directory to the temporary git global config as a safe directory
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8308681Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8765486Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8770626Z ##[group]Initializing the repository
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.8775509Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9482872Z hint: Using 'master' as the name for the initial branch. This default branch name
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9483663Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9484726Z hint: to use in all of your new repositories, which will suppress this warning,
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9485510Z hint: call:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9485782Z hint:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9486151Z hint: 	git config --global init.defaultBranch <name>
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9486464Z hint:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9486852Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9487470Z hint: 'development'. The just-created branch can be renamed via this command:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9487904Z hint:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9488348Z hint: 	git branch -m <name>
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9488672Z hint:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9489108Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9492972Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9501584Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9541875Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9542644Z ##[group]Disabling automatic garbage collection
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9544823Z [command]/usr/bin/git config --local gc.auto 0
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9572475Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9573165Z ##[group]Setting up auth
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9573779Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:56.9597999Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2527715Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2551532Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2699706Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2723415Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2868941Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2893726Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2894149Z ##[group]Fetching the repository
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:57.2903348Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c6b0ce5facaa1f67d52b4aed8165bbaa500d839c:refs/remotes/origin/c3-sha256-hw
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3288610Z From https://github.com/snider967/snider-kci-cipher
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3289607Z  * [new ref]         c6b0ce5facaa1f67d52b4aed8165bbaa500d839c -> origin/c3-sha256-hw
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3292527Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3293109Z ##[group]Determining the checkout info
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3294869Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3300045Z [command]/usr/bin/git sparse-checkout disable
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3352039Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3375155Z ##[group]Checking out the ref
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3378133Z [command]/usr/bin/git checkout --progress --force -B c3-sha256-hw refs/remotes/origin/c3-sha256-hw
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3654223Z Switched to a new branch 'c3-sha256-hw'
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3658790Z branch 'c3-sha256-hw' set up to track 'origin/c3-sha256-hw'.
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3663737Z ##[endgroup]
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3697279Z [command]/usr/bin/git log -1 --format=%H
+test (linux-x86_64-clang)	Run actions/checkout@v4	2026-12-08T13:16:58.3715403Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+test (linux-x86_64-clang)	make test	﻿2026-12-08T13:16:58.3893941Z ##[group]Run make CC=clang test
+test (linux-x86_64-clang)	make test	2026-12-08T13:16:58.3894404Z [36;1mmake CC=clang test[0m
+test (linux-x86_64-clang)	make test	2026-12-08T13:16:58.8634697Z shell: /usr/bin/bash -e {0}
+test (linux-x86_64-clang)	make test	2026-12-08T13:16:58.8635107Z ##[endgroup]
+test (linux-x86_64-clang)	make test	2026-12-08T13:16:58.9119206Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_round.c -o build/src/core/kci_round.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:05.9074273Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_deck.c -o build/src/core/kci_deck.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:05.9612375Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_stream.c -o build/src/core/kci_stream.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.0052001Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_poly1305.c -o build/src/core/kci_poly1305.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.0656430Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_aead.c -o build/src/core/kci_aead.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.1197728Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_sha256.c -o build/src/core/kci_sha256.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.1892182Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_avx2.c -o build/src/simd/kci_avx2.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.7183127Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_neon.c -o build/src/simd/kci_neon.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.7416924Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_poly1305_avx2.c -o build/src/simd/kci_poly1305_avx2.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.9310400Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_poly1305_neon.c -o build/src/simd/kci_poly1305_neon.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:06.9528986Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_sha256_hw.c -o build/src/simd/kci_sha256_hw.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:07.1609353Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/util/kci_wipe.c -o build/src/util/kci_wipe.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:07.1832400Z ar rcs build/libkci.a build/src/core/kci_round.o build/src/core/kci_deck.o build/src/core/kci_stream.o build/src/core/kci_poly1305.o build/src/core/kci_aead.o build/src/core/kci_sha256.o build/src/simd/kci_avx2.o build/src/simd/kci_neon.o build/src/simd/kci_poly1305_avx2.o build/src/simd/kci_poly1305_neon.o build/src/simd/kci_sha256_hw.o build/src/util/kci_wipe.o
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:13.9953809Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 tests/test_kci.c build/libkci.a -o build/test_kci
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:14.4313557Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 cli/kci.c cli/platform.c build/libkci.a -o build/kci
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:14.6835311Z ./build/test_kci
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:14.8223779Z SHA-256 compression: CPU instructions
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:14.8224204Z keystream implementation: avx2
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:14.8224657Z OK: 1371 checks, 0 failures
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:14.8225049Z sh tests/cli_test.sh ./build/kci
+test (linux-x86_64-clang)	make test	2026-12-08T13:17:15.7431128Z cli_test: 72 passed, 0 failed
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	﻿2026-12-08T13:17:15.7482903Z ##[group]Run make CC=clang sanitize
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7483234Z [36;1mmake CC=clang sanitize[0m
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7511623Z shell: /usr/bin/bash -e {0}
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7511999Z ##[endgroup]
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7565326Z make BUILD=build-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7565987Z         LDFLAGS="-fsanitize=address,undefined" test
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7579928Z make[1]: Entering directory '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.7588328Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_round.c -o build-san/src/core/kci_round.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:15.9504467Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_deck.c -o build-san/src/core/kci_deck.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.0303629Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_stream.c -o build-san/src/core/kci_stream.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.1072473Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_poly1305.c -o build-san/src/core/kci_poly1305.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.2158662Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_aead.c -o build-san/src/core/kci_aead.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.2958799Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_sha256.c -o build-san/src/core/kci_sha256.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.4391031Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_avx2.c -o build-san/src/simd/kci_avx2.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.7579419Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_neon.c -o build-san/src/simd/kci_neon.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:16.7799238Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_poly1305_avx2.c -o build-san/src/simd/kci_poly1305_avx2.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.0067661Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_poly1305_neon.c -o build-san/src/simd/kci_poly1305_neon.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.0290640Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_sha256_hw.c -o build-san/src/simd/kci_sha256_hw.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.1915465Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/util/kci_wipe.c -o build-san/src/util/kci_wipe.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.2161789Z ar rcs build-san/libkci.a build-san/src/core/kci_round.o build-san/src/core/kci_deck.o build-san/src/core/kci_stream.o build-san/src/core/kci_poly1305.o build-san/src/core/kci_aead.o build-san/src/core/kci_sha256.o build-san/src/simd/kci_avx2.o build-san/src/simd/kci_neon.o build-san/src/simd/kci_poly1305_avx2.o build-san/src/simd/kci_poly1305_neon.o build-san/src/simd/kci_sha256_hw.o build-san/src/util/kci_wipe.o
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.2459286Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all tests/test_kci.c build-san/libkci.a -o build-san/test_kci
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.9812960Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all cli/kci.c cli/platform.c build-san/libkci.a -o build-san/kci
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:18.2886193Z ./build-san/test_kci
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:18.4916285Z SHA-256 compression: CPU instructions
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:18.4916809Z keystream implementation: avx2
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:18.4917213Z OK: 1371 checks, 0 failures
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:18.4922389Z sh tests/cli_test.sh ./build-san/kci
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:19.9740318Z cli_test: 72 passed, 0 failed
+test (linux-x86_64-clang)	make sanitize (ASan + UBSan)	2026-12-08T13:17:19.9756465Z make[1]: Leaving directory '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	﻿2026-12-08T13:17:19.9789500Z ##[group]Run make CC=clang BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:19.9790104Z [36;1mmake CC=clang BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test[0m
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:19.9817554Z shell: /usr/bin/bash -e {0}
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:19.9817856Z ##[endgroup]
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:19.9877767Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_round.c -o build-portable/src/core/kci_round.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.0430853Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_deck.c -o build-portable/src/core/kci_deck.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.0884928Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_stream.c -o build-portable/src/core/kci_stream.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.1263751Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_poly1305.c -o build-portable/src/core/kci_poly1305.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.1849171Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_aead.c -o build-portable/src/core/kci_aead.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.2301306Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_sha256.c -o build-portable/src/core/kci_sha256.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.3032603Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_avx2.c -o build-portable/src/simd/kci_avx2.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.3247067Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_neon.c -o build-portable/src/simd/kci_neon.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.3442822Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_poly1305_avx2.c -o build-portable/src/simd/kci_poly1305_avx2.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.3638467Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_poly1305_neon.c -o build-portable/src/simd/kci_poly1305_neon.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.3826813Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_sha256_hw.c -o build-portable/src/simd/kci_sha256_hw.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.4016639Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/util/kci_wipe.c -o build-portable/src/util/kci_wipe.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.4215043Z ar rcs build-portable/libkci.a build-portable/src/core/kci_round.o build-portable/src/core/kci_deck.o build-portable/src/core/kci_stream.o build-portable/src/core/kci_poly1305.o build-portable/src/core/kci_aead.o build-portable/src/core/kci_sha256.o build-portable/src/simd/kci_avx2.o build-portable/src/simd/kci_neon.o build-portable/src/simd/kci_poly1305_avx2.o build-portable/src/simd/kci_poly1305_neon.o build-portable/src/simd/kci_sha256_hw.o build-portable/src/util/kci_wipe.o
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.4520967Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 tests/test_kci.c build-portable/libkci.a -o build-portable/test_kci
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.7207139Z clang -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 cli/kci.c cli/platform.c build-portable/libkci.a -o build-portable/kci
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:20.8847862Z ./build-portable/test_kci
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:21.2771876Z SHA-256 compression: portable
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:21.2772671Z keystream implementation: portable
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:21.2773504Z OK: 1326 checks, 0 failures
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:21.2773885Z sh tests/cli_test.sh ./build-portable/kci
+test (linux-x86_64-clang)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:22.8916084Z cli_test: 72 passed, 0 failed
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	﻿2026-12-08T13:17:22.9025661Z Post job cleanup.
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9659188Z [command]/usr/bin/git version
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9679842Z git version 2.56.1
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9706316Z Temporarily overriding HOME='/home/runner/work/_temp/3384c2d4-b9e0-4a60-b465-69d444858758' before making global git config changes
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9707420Z Adding repository directory to the temporary git global config as a safe directory
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9710552Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9739107Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9763203Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9948711Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9979274Z http.https://github.com/.extraheader
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:22.9981321Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:23.0005784Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:23.0183610Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test (linux-x86_64-clang)	Post Run actions/checkout@v4	2026-12-08T13:17:23.0207088Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test (linux-x86_64-clang)	Complete job	﻿2026-12-08T13:17:23.0494420Z Cleaning up orphan processes
+test (linux-x86_64-clang)	Complete job	2026-12-08T13:17:23.0773145Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+test (linux-arm64-gcc)	Set up job	﻿2026-12-08T13:16:56.2436588Z Current runner version: '2.338.2'
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2472957Z ##[group]Runner Image Provisioner
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2474035Z Hosted Compute Agent
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2474880Z Version: 20261111.635
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2475569Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2476307Z Build Date: 2026-11-11T01:49:01Z
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2477612Z Worker ID: {5c1f70ca-1293-467e-a389-fba2f449c88d}
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2478449Z Region: northcentralus
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2479178Z Cloud: Azure
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2479766Z ##[endgroup]
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2482081Z ##[group]Operating System
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2482956Z Ubuntu
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2483585Z 24.04.5
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2484202Z LTS
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2484767Z ##[endgroup]
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2485370Z ##[group]Runner Image
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2486145Z Image: ubuntu-24.04-arm
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2486831Z Version: 20261129.199.1
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2488392Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261129.199/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2490665Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261129.199
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2491768Z ##[endgroup]
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2493008Z ##[group]GITHUB_TOKEN Permissions
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2496901Z Contents: read
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2497934Z Metadata: read
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2498499Z ##[endgroup]
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2501995Z Secret source: Actions
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2503123Z Cache mode: write
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2505091Z Prepare workflow directory
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2930772Z Prepare all required actions
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.2984889Z Getting action download info
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:56.5432260Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test (linux-arm64-gcc)	Set up job	2026-12-08T13:16:57.0013893Z Complete job name: test (linux-arm64-gcc)
+test (linux-arm64-gcc)	Run actions/checkout@v4	﻿2026-12-08T13:16:57.1033218Z ##[group]Run actions/checkout@v4
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1034643Z with:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1035319Z   repository: snider967/snider-kci-cipher
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1039771Z   token: ***
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1040431Z   ssh-strict: true
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1041141Z   ssh-user: git
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1041772Z   persist-credentials: true
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1042449Z   clean: true
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1043207Z   sparse-checkout-cone-mode: true
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1043885Z   fetch-depth: 1
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1044446Z   fetch-tags: false
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1045135Z   show-progress: true
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1045737Z   lfs: false
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1046370Z   submodules: false
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1047325Z   set-safe-directory: true
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1048048Z   allow-unsafe-pr-checkout: false
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1049461Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1996827Z Syncing repository: snider967/snider-kci-cipher
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.1999990Z ##[group]Getting Git version info
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2001108Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2003028Z [command]/usr/bin/git version
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2079384Z git version 2.56.1
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2099654Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2124035Z Temporarily overriding HOME='/home/runner/work/_temp/daf2c534-7896-486a-8c1c-267188c5e3ff' before making global git config changes
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2126138Z Adding repository directory to the temporary git global config as a safe directory
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2132117Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2173208Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2179208Z ##[group]Initializing the repository
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2185190Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2272542Z hint: Using 'master' as the name for the initial branch. This default branch name
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2274836Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2279678Z hint: to use in all of your new repositories, which will suppress this warning,
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2281807Z hint: call:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2283385Z hint:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2284275Z hint: 	git config --global init.defaultBranch <name>
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2285269Z hint:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2286070Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2287560Z hint: 'development'. The just-created branch can be renamed via this command:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2288512Z hint:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2289075Z hint: 	git branch -m <name>
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2289768Z hint:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2290546Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2299939Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2322380Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2371753Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2373198Z ##[group]Disabling automatic garbage collection
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2390783Z [command]/usr/bin/git config --local gc.auto 0
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2431679Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2432888Z ##[group]Setting up auth
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2447818Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2495491Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2870775Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.2905902Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.3145848Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.3182779Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.3416609Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.3462761Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.3464250Z ##[group]Fetching the repository
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:57.3471813Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c6b0ce5facaa1f67d52b4aed8165bbaa500d839c:refs/remotes/origin/c3-sha256-hw
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6351102Z From https://github.com/snider967/snider-kci-cipher
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6352769Z  * [new ref]         c6b0ce5facaa1f67d52b4aed8165bbaa500d839c -> origin/c3-sha256-hw
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6361823Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6363340Z ##[group]Determining the checkout info
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6372632Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6374038Z [command]/usr/bin/git sparse-checkout disable
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6409931Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6444205Z ##[group]Checking out the ref
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6446908Z [command]/usr/bin/git checkout --progress --force -B c3-sha256-hw refs/remotes/origin/c3-sha256-hw
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6748886Z Switched to a new branch 'c3-sha256-hw'
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6751116Z branch 'c3-sha256-hw' set up to track 'origin/c3-sha256-hw'.
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6758874Z ##[endgroup]
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6803411Z [command]/usr/bin/git log -1 --format=%H
+test (linux-arm64-gcc)	Run actions/checkout@v4	2026-12-08T13:16:58.6833049Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+test (linux-arm64-gcc)	make test	﻿2026-12-08T13:16:58.7144686Z ##[group]Run make CC=gcc test
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.7146299Z [36;1mmake CC=gcc test[0m
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.7185133Z shell: /usr/bin/bash -e {0}
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.7186293Z ##[endgroup]
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.7384250Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_round.c -o build/src/core/kci_round.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.8767381Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_deck.c -o build/src/core/kci_deck.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.9214365Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_stream.c -o build/src/core/kci_stream.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:58.9719654Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_poly1305.c -o build/src/core/kci_poly1305.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.0523959Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_aead.c -o build/src/core/kci_aead.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.1223653Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/core/kci_sha256.c -o build/src/core/kci_sha256.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.2368899Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_avx2.c -o build/src/simd/kci_avx2.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.2554442Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_neon.c -o build/src/simd/kci_neon.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.6492728Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_poly1305_avx2.c -o build/src/simd/kci_poly1305_avx2.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.6667670Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_poly1305_neon.c -o build/src/simd/kci_poly1305_neon.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:16:59.8916688Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/simd/kci_sha256_hw.c -o build/src/simd/kci_sha256_hw.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:00.0651658Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -c src/util/kci_wipe.c -o build/src/util/kci_wipe.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:00.0940287Z ar rcs build/libkci.a build/src/core/kci_round.o build/src/core/kci_deck.o build/src/core/kci_stream.o build/src/core/kci_poly1305.o build/src/core/kci_aead.o build/src/core/kci_sha256.o build/src/simd/kci_avx2.o build/src/simd/kci_neon.o build/src/simd/kci_poly1305_avx2.o build/src/simd/kci_poly1305_neon.o build/src/simd/kci_sha256_hw.o build/src/util/kci_wipe.o
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:00.4742620Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 tests/test_kci.c build/libkci.a -o build/test_kci
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:00.9605313Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 cli/kci.c cli/platform.c build/libkci.a -o build/kci
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:01.2162718Z ./build/test_kci
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:01.3472004Z SHA-256 compression: CPU instructions
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:01.3472586Z keystream implementation: neon
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:01.3473555Z OK: 1371 checks, 0 failures
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:01.3474510Z sh tests/cli_test.sh ./build/kci
+test (linux-arm64-gcc)	make test	2026-12-08T13:17:02.5119592Z cli_test: 72 passed, 0 failed
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	﻿2026-12-08T13:17:02.5250637Z ##[group]Run make CC=gcc sanitize
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5251167Z [36;1mmake CC=gcc sanitize[0m
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5281657Z shell: /usr/bin/bash -e {0}
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5282025Z ##[endgroup]
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5365785Z make BUILD=build-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5366657Z         LDFLAGS="-fsanitize=address,undefined" test
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5384241Z make[1]: Entering directory '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.5395744Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_round.c -o build-san/src/core/kci_round.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.7660853Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_deck.c -o build-san/src/core/kci_deck.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.8927137Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_stream.c -o build-san/src/core/kci_stream.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:02.9798949Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_poly1305.c -o build-san/src/core/kci_poly1305.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.2728521Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_aead.c -o build-san/src/core/kci_aead.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.3917121Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/core/kci_sha256.c -o build-san/src/core/kci_sha256.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.6406344Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_avx2.c -o build-san/src/simd/kci_avx2.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:03.6603813Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_neon.c -o build-san/src/simd/kci_neon.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:04.6243276Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_poly1305_avx2.c -o build-san/src/simd/kci_poly1305_avx2.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:04.6434098Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_poly1305_neon.c -o build-san/src/simd/kci_poly1305_neon.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:04.9731353Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/simd/kci_sha256_hw.c -o build-san/src/simd/kci_sha256_hw.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.1650097Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c src/util/kci_wipe.c -o build-san/src/util/kci_wipe.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.1871821Z ar rcs build-san/libkci.a build-san/src/core/kci_round.o build-san/src/core/kci_deck.o build-san/src/core/kci_stream.o build-san/src/core/kci_poly1305.o build-san/src/core/kci_aead.o build-san/src/core/kci_sha256.o build-san/src/simd/kci_avx2.o build-san/src/simd/kci_neon.o build-san/src/simd/kci_poly1305_avx2.o build-san/src/simd/kci_poly1305_neon.o build-san/src/simd/kci_sha256_hw.o build-san/src/util/kci_wipe.o
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:05.2216642Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all tests/test_kci.c build-san/libkci.a -o build-san/test_kci
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:06.3436578Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all cli/kci.c cli/platform.c build-san/libkci.a -o build-san/kci
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:06.7692217Z ./build-san/test_kci
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.8950849Z SHA-256 compression: CPU instructions
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.8951361Z keystream implementation: neon
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.8951650Z OK: 1371 checks, 0 failures
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:17.8962858Z sh tests/cli_test.sh ./build-san/kci
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:40.6183023Z cli_test: 72 passed, 0 failed
+test (linux-arm64-gcc)	make sanitize (ASan + UBSan)	2026-12-08T13:17:40.6212456Z make[1]: Leaving directory '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	﻿2026-12-08T13:17:40.6268030Z ##[group]Run make CC=gcc BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.6268908Z [36;1mmake CC=gcc BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test[0m
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.6291064Z shell: /usr/bin/bash -e {0}
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.6291575Z ##[endgroup]
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.6365475Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_round.c -o build-portable/src/core/kci_round.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.7130585Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_deck.c -o build-portable/src/core/kci_deck.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.7578017Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_stream.c -o build-portable/src/core/kci_stream.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.8029301Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_poly1305.c -o build-portable/src/core/kci_poly1305.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.8629489Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_aead.c -o build-portable/src/core/kci_aead.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:40.9187764Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/core/kci_sha256.c -o build-portable/src/core/kci_sha256.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.0165775Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_avx2.c -o build-portable/src/simd/kci_avx2.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.0348301Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_neon.c -o build-portable/src/simd/kci_neon.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.0518613Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_poly1305_avx2.c -o build-portable/src/simd/kci_poly1305_avx2.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.0696353Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_poly1305_neon.c -o build-portable/src/simd/kci_poly1305_neon.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.0872218Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/simd/kci_sha256_hw.c -o build-portable/src/simd/kci_sha256_hw.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.1052130Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 -c src/util/kci_wipe.c -o build-portable/src/util/kci_wipe.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.1261322Z ar rcs build-portable/libkci.a build-portable/src/core/kci_round.o build-portable/src/core/kci_deck.o build-portable/src/core/kci_stream.o build-portable/src/core/kci_poly1305.o build-portable/src/core/kci_aead.o build-portable/src/core/kci_sha256.o build-portable/src/simd/kci_avx2.o build-portable/src/simd/kci_neon.o build-portable/src/simd/kci_poly1305_avx2.o build-portable/src/simd/kci_poly1305_neon.o build-portable/src/simd/kci_sha256_hw.o build-portable/src/util/kci_wipe.o
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.1608057Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 tests/test_kci.c build-portable/libkci.a -o build-portable/test_kci
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.5930129Z gcc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -O2 -DKCI_NO_SIMD -DKCI_NO_INT128 cli/kci.c cli/platform.c build-portable/libkci.a -o build-portable/kci
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:41.8311139Z ./build-portable/test_kci
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:42.4957561Z SHA-256 compression: portable
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:42.4958595Z keystream implementation: portable
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:42.4959901Z OK: 1326 checks, 0 failures
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:42.4960254Z sh tests/cli_test.sh ./build-portable/kci
+test (linux-arm64-gcc)	portable paths (no SIMD, no __int128)	2026-12-08T13:17:45.0890705Z cli_test: 72 passed, 0 failed
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	﻿2026-12-08T13:17:45.1067467Z Post job cleanup.
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1830113Z [command]/usr/bin/git version
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1870579Z git version 2.56.1
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1908234Z Temporarily overriding HOME='/home/runner/work/_temp/818f4a37-8210-4bb4-93ce-6d1388390440' before making global git config changes
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1909307Z Adding repository directory to the temporary git global config as a safe directory
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1913630Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1956285Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.1993030Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.2264580Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.2294161Z http.https://github.com/.extraheader
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.2304714Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.2344811Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.2593712Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test (linux-arm64-gcc)	Post Run actions/checkout@v4	2026-12-08T13:17:45.2634770Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test (linux-arm64-gcc)	Complete job	﻿2026-12-08T13:17:45.3040192Z Cleaning up orphan processes
+test (linux-arm64-gcc)	Complete job	2026-12-08T13:17:45.3598903Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

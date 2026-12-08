@@ -1,0 +1,292 @@
+arm64	Set up job	﻿2026-12-08T13:16:37.5634559Z Current runner version: '2.338.2'
+arm64	Set up job	2026-12-08T13:16:37.5648041Z ##[group]Runner Image Provisioner
+arm64	Set up job	2026-12-08T13:16:37.5648653Z Hosted Compute Agent
+arm64	Set up job	2026-12-08T13:16:37.5649091Z Version: 20261111.635
+arm64	Set up job	2026-12-08T13:16:37.5649564Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+arm64	Set up job	2026-12-08T13:16:37.5650068Z Build Date: 2026-11-11T01:49:01Z
+arm64	Set up job	2026-12-08T13:16:37.5650562Z Worker ID: {a454a070-ef2b-4bfc-b598-c9c880b04a4f}
+arm64	Set up job	2026-12-08T13:16:37.5651051Z Region: westus2
+arm64	Set up job	2026-12-08T13:16:37.5651424Z Cloud: Azure
+arm64	Set up job	2026-12-08T13:16:37.5651854Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:16:37.5652662Z ##[group]Operating System
+arm64	Set up job	2026-12-08T13:16:37.5653101Z Ubuntu
+arm64	Set up job	2026-12-08T13:16:37.5653458Z 24.04.5
+arm64	Set up job	2026-12-08T13:16:37.5653805Z LTS
+arm64	Set up job	2026-12-08T13:16:37.5654234Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:16:37.5654612Z ##[group]Runner Image
+arm64	Set up job	2026-12-08T13:16:37.5655038Z Image: ubuntu-24.04-arm
+arm64	Set up job	2026-12-08T13:16:37.5655450Z Version: 20261129.199.1
+arm64	Set up job	2026-12-08T13:16:37.5656303Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261129.199/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+arm64	Set up job	2026-12-08T13:16:37.5657680Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261129.199
+arm64	Set up job	2026-12-08T13:16:37.5658366Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:16:37.5659119Z ##[group]GITHUB_TOKEN Permissions
+arm64	Set up job	2026-12-08T13:16:37.5660341Z Contents: read
+arm64	Set up job	2026-12-08T13:16:37.5660726Z Metadata: read
+arm64	Set up job	2026-12-08T13:16:37.5661096Z ##[endgroup]
+arm64	Set up job	2026-12-08T13:16:37.5662303Z Secret source: Actions
+arm64	Set up job	2026-12-08T13:16:37.5662924Z Cache mode: write
+arm64	Set up job	2026-12-08T13:16:37.5663471Z Prepare workflow directory
+arm64	Set up job	2026-12-08T13:16:37.5859274Z Prepare all required actions
+arm64	Set up job	2026-12-08T13:16:37.5890870Z Getting action download info
+arm64	Set up job	2026-12-08T13:16:37.9430867Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+arm64	Set up job	2026-12-08T13:16:38.1485199Z Complete job name: arm64
+arm64	Run actions/checkout@v4	﻿2026-12-08T13:16:38.1975322Z ##[group]Run actions/checkout@v4
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1975925Z with:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1976438Z   fetch-depth: 0
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1976895Z   repository: snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1979791Z   token: ***
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1980379Z   ssh-strict: true
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1980745Z   ssh-user: git
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1981111Z   persist-credentials: true
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1981545Z   clean: true
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1981944Z   sparse-checkout-cone-mode: true
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1982381Z   fetch-tags: false
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1982760Z   show-progress: true
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1983139Z   lfs: false
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1983511Z   submodules: false
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1983907Z   set-safe-directory: true
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1984357Z   allow-unsafe-pr-checkout: false
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.1984886Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2582114Z Syncing repository: snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2583411Z ##[group]Getting Git version info
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2584068Z Working directory is '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2585005Z [command]/usr/bin/git version
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2615637Z git version 2.56.1
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2625536Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2631847Z Temporarily overriding HOME='/home/runner/work/_temp/091a91dd-8577-432f-9ab4-cfb76457641c' before making global git config changes
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2632908Z Adding repository directory to the temporary git global config as a safe directory
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2634573Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2656170Z Deleting the contents of '/home/runner/work/snider-kci-cipher/snider-kci-cipher'
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2657932Z ##[group]Initializing the repository
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2660299Z [command]/usr/bin/git init /home/runner/work/snider-kci-cipher/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2712358Z hint: Using 'master' as the name for the initial branch. This default branch name
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2713806Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2714576Z hint: to use in all of your new repositories, which will suppress this warning,
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2715525Z hint: call:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2715867Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2716404Z hint: 	git config --global init.defaultBranch <name>
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2716910Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2717422Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2718123Z hint: 'development'. The just-created branch can be renamed via this command:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2718703Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2719073Z hint: 	git branch -m <name>
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2719513Z hint:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2720074Z hint: Disable this message with "git config set advice.defaultBranchName false"
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2720939Z Initialized empty Git repository in /home/runner/work/snider-kci-cipher/snider-kci-cipher/.git/
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2732378Z [command]/usr/bin/git remote add origin https://github.com/snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2762041Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2762966Z ##[group]Disabling automatic garbage collection
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2764220Z [command]/usr/bin/git config --local gc.auto 0
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2792834Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2793554Z ##[group]Setting up auth
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2795743Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.2814404Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3050181Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3068989Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3205415Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3226497Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3356120Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3381334Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3382087Z ##[group]Fetching the repository
+arm64	Run actions/checkout@v4	2026-12-08T13:16:38.3386440Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9453912Z From https://github.com/snider967/snider-kci-cipher
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9455657Z  * [new branch]      c3-sha256-hw    -> origin/c3-sha256-hw
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9457087Z  * [new branch]      main            -> origin/main
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9458484Z  * [new branch]      study/a6-arm64  -> origin/study/a6-arm64
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9460002Z  * [new branch]      study/c3-sha256 -> origin/study/c3-sha256
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9463113Z [command]/usr/bin/git branch --list --remote origin/study/c3-sha256
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9478441Z   origin/study/c3-sha256
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9484823Z [command]/usr/bin/git rev-parse refs/remotes/origin/study/c3-sha256
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9500691Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9504406Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9505947Z ##[group]Determining the checkout info
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9507662Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9508568Z [command]/usr/bin/git sparse-checkout disable
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9592937Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9614973Z ##[group]Checking out the ref
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9616975Z [command]/usr/bin/git checkout --progress --force -B study/c3-sha256 refs/remotes/origin/study/c3-sha256
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9860255Z Switched to a new branch 'study/c3-sha256'
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9864026Z branch 'study/c3-sha256' set up to track 'origin/study/c3-sha256'.
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9868102Z ##[endgroup]
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9891621Z [command]/usr/bin/git log -1 --format=%H
+arm64	Run actions/checkout@v4	2026-12-08T13:16:39.9908076Z c6b0ce5facaa1f67d52b4aed8165bbaa500d839c
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	﻿2026-12-08T13:16:40.0083424Z ##[group]Run sudo apt-get update -q && sudo apt-get install -y -q libsodium23
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.0084993Z [36;1msudo apt-get update -q && sudo apt-get install -y -q libsodium23[0m
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.0105774Z shell: /usr/bin/bash -e {0}
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.0106661Z ##[endgroup]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.1433848Z Get:1 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.2538750Z Get:2 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [833 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.2782027Z Get:3 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [911 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.3866785Z Hit:4 http://ports.ubuntu.com/ubuntu-ports noble InRelease
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.4550395Z Get:5 http://ports.ubuntu.com/ubuntu-ports noble-updates InRelease [126 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.7497070Z Get:6 http://ports.ubuntu.com/ubuntu-ports noble-backports InRelease [126 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.8673989Z Get:7 http://ports.ubuntu.com/ubuntu-ports noble-security InRelease [126 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:40.9810382Z Get:8 http://ports.ubuntu.com/ubuntu-ports noble-updates/main arm64 Packages [1620 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.2914972Z Get:9 http://ports.ubuntu.com/ubuntu-ports noble-updates/main Translation-en [329 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.3692002Z Get:10 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe arm64 Packages [1823 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.4924697Z Get:11 http://ports.ubuntu.com/ubuntu-ports noble-updates/universe Translation-en [363 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.5683245Z Get:12 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted arm64 Packages [3111 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.7096496Z Get:13 http://ports.ubuntu.com/ubuntu-ports noble-updates/restricted Translation-en [471 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.7819525Z Get:14 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse arm64 Packages [95.0 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.8517302Z Get:15 http://ports.ubuntu.com/ubuntu-ports noble-updates/multiverse Translation-en [14.9 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:41.9202113Z Get:16 http://ports.ubuntu.com/ubuntu-ports noble-security/main arm64 Packages [1386 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.0013976Z Get:17 http://ports.ubuntu.com/ubuntu-ports noble-security/main Translation-en [257 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.1822795Z Get:18 http://ports.ubuntu.com/ubuntu-ports noble-security/universe arm64 Packages [1383 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.2813243Z Get:19 http://ports.ubuntu.com/ubuntu-ports noble-security/universe Translation-en [272 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.3516480Z Get:20 http://ports.ubuntu.com/ubuntu-ports noble-security/restricted arm64 Packages [3001 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.4445830Z Get:21 http://ports.ubuntu.com/ubuntu-ports noble-security/restricted Translation-en [451 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.5165842Z Get:22 http://ports.ubuntu.com/ubuntu-ports noble-security/multiverse arm64 Packages [99.6 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:42.5853379Z Get:23 http://ports.ubuntu.com/ubuntu-ports noble-security/multiverse Translation-en [13.5 kB]
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:48.0828443Z Fetched 16.8 MB in 3s (6622 kB/s)
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.0236413Z Reading package lists...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.0478366Z Reading package lists...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.2761380Z Building dependency tree...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.2766263Z Reading state information...
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.4512751Z libsodium23 is already the newest version (1.0.18-1ubuntu0.24.04.1).
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.4513167Z libsodium23 set to manually installed.
+arm64	baselines (libsodium for kci_perf check; OpenSSL 3 is preinstalled)	2026-12-08T13:16:49.4513531Z 0 upgraded, 0 newly installed, 0 to remove and 73 not upgraded.
+arm64	machine	﻿2026-12-08T13:16:49.4557249Z ##[group]Run uname -a; nproc; lscpu | head -20; gcc --version | head -1; (clang --version | head -1) || true
+arm64	machine	2026-12-08T13:16:49.4557836Z [36;1muname -a; nproc; lscpu | head -20; gcc --version | head -1; (clang --version | head -1) || true[0m
+arm64	machine	2026-12-08T13:16:49.4574175Z shell: /usr/bin/bash -e {0}
+arm64	machine	2026-12-08T13:16:49.4574432Z ##[endgroup]
+arm64	machine	2026-12-08T13:16:49.4607365Z Linux runnervm8zzg9 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+arm64	machine	2026-12-08T13:16:49.4616272Z 4
+arm64	machine	2026-12-08T13:16:49.4637028Z Architecture:                            aarch64
+arm64	machine	2026-12-08T13:16:49.4637409Z CPU op-mode(s):                          64-bit
+arm64	machine	2026-12-08T13:16:49.4637751Z Byte Order:                              Little Endian
+arm64	machine	2026-12-08T13:16:49.4638100Z CPU(s):                                  4
+arm64	machine	2026-12-08T13:16:49.4638713Z On-line CPU(s) list:                     0-3
+arm64	machine	2026-12-08T13:16:49.4639242Z Vendor ID:                               ARM
+arm64	machine	2026-12-08T13:16:49.4639569Z Model name:                              Neoverse-V3
+arm64	machine	2026-12-08T13:16:49.4639859Z Model:                                   1
+arm64	machine	2026-12-08T13:16:49.4640143Z Thread(s) per core:                      1
+arm64	machine	2026-12-08T13:16:49.4640412Z Core(s) per socket:                      4
+arm64	machine	2026-12-08T13:16:49.4640664Z Socket(s):                               1
+arm64	machine	2026-12-08T13:16:49.4640948Z Stepping:                                r0p1
+arm64	machine	2026-12-08T13:16:49.4641200Z BogoMIPS:                                2000.00
+arm64	machine	2026-12-08T13:16:49.4642075Z Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 rng ecv afp
+arm64	machine	2026-12-08T13:16:49.4642985Z L1d cache:                               256 KiB (4 instances)
+arm64	machine	2026-12-08T13:16:49.4643293Z L1i cache:                               256 KiB (4 instances)
+arm64	machine	2026-12-08T13:16:49.4643609Z L2 cache:                                12 MiB (4 instances)
+arm64	machine	2026-12-08T13:16:49.4643895Z L3 cache:                                96 MiB (1 instance)
+arm64	machine	2026-12-08T13:16:49.4644243Z NUMA node(s):                            1
+arm64	machine	2026-12-08T13:16:49.4644490Z NUMA node0 CPU(s):                       0-3
+arm64	machine	2026-12-08T13:16:49.5228967Z gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+arm64	machine	2026-12-08T13:16:52.0921429Z Ubuntu clang version 18.1.3 (1ubuntu1)
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	﻿2026-12-08T13:16:52.1712537Z ##[group]Run make -s test 2>&1 | tail -4
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:16:52.1712830Z [36;1mmake -s test 2>&1 | tail -4[0m
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:16:52.1713107Z [36;1mmake -s BUILD=build-clang CC=clang test 2>&1 | tail -4[0m
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:16:52.1727945Z shell: /usr/bin/bash -e {0}
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:16:52.1728191Z ##[endgroup]
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:00.7459983Z SHA-256 compression: CPU instructions
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:00.7460568Z keystream implementation: neon
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:00.7460916Z OK: 1371 checks, 0 failures
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:00.7461113Z cli_test: 72 passed, 0 failed
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:04.1963748Z SHA-256 compression: CPU instructions
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:04.1964139Z keystream implementation: neon
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:04.1964463Z OK: 1371 checks, 0 failures
+arm64	tests with gcc and clang (C3a hardware SHA-256 path)	2026-12-08T13:17:04.1964682Z cli_test: 72 passed, 0 failed
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	﻿2026-12-08T13:17:04.2000141Z ##[group]Run git worktree add -q ../before "$BEFORE_REF"
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2000585Z [36;1mgit worktree add -q ../before "$BEFORE_REF"[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2000857Z [36;1mfor side in before after; do[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2001163Z [36;1m  src=.; [ $side = before ] && src=../before[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2001417Z [36;1m  b=$PWD/build-study-$side[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2001682Z [36;1m  make -s -C $src BUILD=$b CC=gcc CFLAGS="-O2" $b/libkci.a[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2002160Z [36;1m  gcc -std=c11 -O2 -Wall -Wextra -I$src/include -I$src/src/core -DKCI_PERF_CFLAGS="\"gcc -O2 ($side)\"" \[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2002682Z [36;1m      $src/bench/perf/kci_perf.c $b/libkci.a -ldl -lpthread -lm -o $b/kci_perf[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2003015Z [36;1mdone[0m
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2017653Z shell: /usr/bin/bash -e {0}
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2017867Z env:
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2018061Z   BEFORE_REF: 0f8bedb
+arm64	build kci_perf before (BEFORE_REF) and after (this commit)	2026-12-08T13:17:04.2018261Z ##[endgroup]
+arm64	env	﻿2026-12-08T13:17:07.0272489Z ##[group]Run build-study-after/kci_perf env
+arm64	env	2026-12-08T13:17:07.0272827Z [36;1mbuild-study-after/kci_perf env[0m
+arm64	env	2026-12-08T13:17:07.0288002Z shell: /usr/bin/bash -e {0}
+arm64	env	2026-12-08T13:17:07.0288256Z ##[endgroup]
+arm64	env	2026-12-08T13:17:07.3383235Z cpu,?
+arm64	env	2026-12-08T13:17:07.3383557Z compiler,13.3.0
+arm64	env	2026-12-08T13:17:07.3384509Z cflags,gcc -O2 (after)
+arm64	env	2026-12-08T13:17:07.3384715Z kci_impl,neon
+arm64	env	2026-12-08T13:17:07.3384897Z openssl,OpenSSL 3.0.13 30 Jan 2024
+arm64	env	2026-12-08T13:17:07.3385177Z libsodium,1.0.18 (no aes-gcm)
+arm64	env	2026-12-08T13:17:07.3385405Z tsc_ghz,1.0000
+arm64	env	2026-12-08T13:17:07.3385599Z core_ghz,3.1937
+arm64	SHA-256 and PBKDF2 before/after (C3a)	﻿2026-12-08T13:17:07.3417077Z ##[group]Run for i in 1 2 3; do
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3417334Z [36;1mfor i in 1 2 3; do[0m
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3417568Z [36;1m  for side in before after; do[0m
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3417988Z [36;1m    echo "RUN $side $i"; build-study-$side/kci_perf breakdown 3000 | grep -E '^bd,.*(sha256|key_setup)'[0m
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3418409Z [36;1m    build-study-$side/kci_perf kdf $i 3 | grep '^kdf,'[0m
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3418704Z [36;1m  done[0m
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3418870Z [36;1mdone[0m
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3432797Z shell: /usr/bin/bash -e {0}
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3433020Z ##[endgroup]
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:07.3457681Z RUN before 1
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:08.6396939Z bd,neon,key_setup,0,1048,0.000
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:08.6397394Z bd,neon,sha256,64,2837,44.325
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9633838Z kdf,1,0,neon,kci,600000,0.533045
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9634828Z kdf,1,0,neon,openssl,600000,0.138894
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9635289Z kdf,1,1,neon,openssl,600000,0.138212
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9635633Z kdf,1,1,neon,kci,600000,0.533114
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9635959Z kdf,1,2,neon,kci,600000,0.533116
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9636258Z kdf,1,2,neon,openssl,600000,0.138159
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:10.9636531Z RUN after 1
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:12.2541997Z bd,neon,key_setup,0,1035,0.000
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:12.2542385Z bd,neon,sha256,64,524,8.185
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1992406Z kdf,1,0,neon,kci,600000,0.074059
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1992777Z kdf,1,0,neon,openssl,600000,0.138409
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1993027Z kdf,1,1,neon,openssl,600000,0.137550
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1993338Z kdf,1,1,neon,kci,600000,0.074032
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1993586Z kdf,1,2,neon,kci,600000,0.074044
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1993841Z kdf,1,2,neon,openssl,600000,0.137686
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:13.1994061Z RUN before 2
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:14.4923101Z bd,neon,key_setup,0,1048,0.000
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:14.4923470Z bd,neon,sha256,64,2824,44.121
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8040893Z kdf,2,0,neon,openssl,600000,0.138331
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8041284Z kdf,2,0,neon,kci,600000,0.529937
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8041633Z kdf,2,1,neon,openssl,600000,0.137579
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8041904Z kdf,2,1,neon,kci,600000,0.530033
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8042115Z kdf,2,2,neon,kci,600000,0.529927
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8042384Z kdf,2,2,neon,openssl,600000,0.137586
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:16.8042647Z RUN after 2
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:18.0958986Z bd,neon,key_setup,0,1035,0.000
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:18.0959415Z bd,neon,sha256,64,537,8.385
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0405286Z kdf,2,0,neon,openssl,600000,0.138301
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0405674Z kdf,2,0,neon,kci,600000,0.074052
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0405985Z kdf,2,1,neon,openssl,600000,0.137553
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0406318Z kdf,2,1,neon,kci,600000,0.074055
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0406519Z kdf,2,2,neon,kci,600000,0.074066
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0406790Z kdf,2,2,neon,openssl,600000,0.137611
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:19.0407007Z RUN before 3
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:20.3333148Z bd,neon,key_setup,0,1060,0.000
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:20.3333572Z bd,neon,sha256,64,2824,44.119
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6516744Z kdf,3,0,neon,openssl,600000,0.138321
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6517141Z kdf,3,0,neon,kci,600000,0.532071
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6517542Z kdf,3,1,neon,kci,600000,0.531985
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6517902Z kdf,3,1,neon,openssl,600000,0.137592
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6518199Z kdf,3,2,neon,kci,600000,0.532010
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6518421Z kdf,3,2,neon,openssl,600000,0.137520
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:22.6518716Z RUN after 3
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:23.9423382Z bd,neon,key_setup,0,1034,0.000
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:23.9423948Z bd,neon,sha256,64,524,8.181
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:24.8865633Z kdf,3,0,neon,openssl,600000,0.138235
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:24.8866073Z kdf,3,0,neon,kci,600000,0.074072
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:24.8866889Z kdf,3,1,neon,kci,600000,0.074041
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:24.8867098Z kdf,3,1,neon,openssl,600000,0.137447
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:24.8867342Z kdf,3,2,neon,kci,600000,0.074055
+arm64	SHA-256 and PBKDF2 before/after (C3a)	2026-12-08T13:17:24.8867562Z kdf,3,2,neon,openssl,600000,0.137378
+arm64	Post Run actions/checkout@v4	﻿2026-12-08T13:17:24.8953777Z Post job cleanup.
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9496900Z [command]/usr/bin/git version
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9536564Z git version 2.56.1
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9564508Z Temporarily overriding HOME='/home/runner/work/_temp/3a3f2045-3153-4c46-a694-36da618f1c79' before making global git config changes
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9565216Z Adding repository directory to the temporary git global config as a safe directory
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9565818Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/snider-kci-cipher/snider-kci-cipher
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9567746Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9580446Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9745319Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9760883Z http.https://github.com/.extraheader
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9778165Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9800076Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9934399Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+arm64	Post Run actions/checkout@v4	2026-12-08T13:17:24.9961064Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+arm64	Complete job	﻿2026-12-08T13:17:25.0187002Z Cleaning up orphan processes
+arm64	Complete job	2026-12-08T13:17:25.0475556Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
