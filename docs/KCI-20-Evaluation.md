@@ -215,6 +215,16 @@ A battery in the style of NIST SP 800-22 (10 tests: frequency, block frequency, 
 
 The smallest passing round count is 3 for both ciphers. The single R = 5 value is within chance for the 360 statistics in the table (about 0.7 expected outside [0.001, 0.999]); the same key passes at 4 and 6 rounds.
 
+**PractRand** (pre-0.95, `RNG_test stdin32 -tlmax 16GB`; same keystreams; the test stops at its first FAIL):
+
+| Rounds | ChaCha20 | KCI-20, key 1 | KCI-20, key 2 | KCI-20, key 3 |
+|---|---|---|---|---|
+| 1, 2 | FAIL at 128 MB | FAIL at 64–128 MB | FAIL at 128 MB | FAIL at 64–128 MB |
+| 3 | FAIL at 2 GB (BRank) | FAIL at 16 GB (BRank) | FAIL at 2 GB (BRank) | FAIL at 16 GB (BRank) |
+| 4, 5, 6 | 16 GB, no FAIL | 16 GB, no FAIL | 16 GB, no FAIL | 16 GB, no FAIL |
+
+Nothing worse than "unusual" (at most 3 per 16 GB run, as expected by chance) from 4 rounds on. The smallest round count that reaches 16 GB is 4 for both ciphers; at 3 rounds both fail the binary-rank test (a linear-algebra test that 3 ARX rounds do not yet pass), KCI-20 no earlier than ChaCha20 for each key. Full-round (20) runs to 256 GB and TestU01 Crush are pending.
+
 **Reading it.** Full KCI-20, ChaCha20 and AES pass; the control fails; KCI-20 and ChaCha20 both fail at 1–2 rounds and pass from 3. These tests are a sanity check only: they cannot tell a good cipher from a merely well-mixed one (3 rounds already pass, while section 4 shows 3 rounds are not random for a fixed key).
 
 ## 7. Trail bounds (from the design work)
@@ -332,6 +342,8 @@ Written before the runs (the statistics battery had one exploratory run first; t
 | E17-1 | related keys: worst \|z\| of pick equality ≤ 5.0 | met (4.1, 4.2) |
 | E17-2 | related keys: 3-pick prefix rate within ±5 % of 2<sup>−9</sup>; worst key bit ≤ 1.3 × | met (+0.1 %, +0.4 %; 1.14 ×) |
 | E17-3 | related keys: 6-pick prefix hits 192–320 (expected 256) | met (242, 258) |
+| E18-1 | PractRand: smallest round count reaching 16 GB without FAIL equal for both ciphers (or one lower for KCI-20) | met (4 for both) |
+| E18-5 | PractRand at 3 rounds: KCI-20 fails no earlier than ChaCha20 for ≥ 2 of 3 keys | met (3 of 3: 16 GB, 2 GB, 16 GB vs 2 GB) |
 | E18-2 | SmallCrush: smallest passing round count equal for both ciphers (or one lower for KCI-20) | met (3 for both) |
 | A6-1…5 | ARM64: timer ≥ 0.9 GHz; Poly1305 ≥ 35 % of AEAD at 64 KiB; keystream ≥ 60 %; per-call fixed cost ≤ 1 500 cycles; no NEON leak with the control detected | met except A6-2 (Poly1305 27 %) |
 | E20-1…3 | ARM64 kernel: ≥ 20 stack spills; OpenSSL ChaCha20 ≤ 1.8 cycles/byte (gap ≥ 1.9 ×); 4-way within ±15 % of 8-way | E20-1, E20-3 met; E20-2 missed (2.47 cycles/byte, gap 1.55 ×) |
