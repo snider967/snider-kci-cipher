@@ -30,25 +30,27 @@ jobs:
       - name: machine
         run: |
           uname -a; nproc; lscpu | head -20; gcc --version | head -1; (clang --version | head -1) || true
-      - name: build kci_perf (gcc NEON, clang NEON, gcc portable)
+      - name: build kci_perf (gcc NEON 8-way, gcc NEON 4-way)
         run: |
-          for v in gcc:neon clang:neon gcc:portable; do
-            cc=${v%%:*}; k=${v##*:}; b=build-study-$cc-$k; extra=""; [ $k = portable ] && extra="-DKCI_NO_SIMD"
+          for v in gcc:neon:8 gcc:neon4:4; do
+            cc=${v%%:*}; r=${v#*:}; k=${r%%:*}; w=${r##*:}; b=build-study-$cc-$k; extra="-DKCI_NEON_WAYS=$w"
             make -s BUILD=$b CC=$cc CFLAGS="-O2 $extra" $b/libkci.a
             $cc -std=c11 -O2 $extra -Wall -Wextra -Iinclude -Isrc/core \
                 -DKCI_PERF_CFLAGS="\"$cc -O2 $extra (library: make CFLAGS='-O2 $extra')\"" \
                 bench/perf/kci_perf.c $b/libkci.a -ldl -lpthread -lm -o $b/kci_perf
             $b/kci_perf check | tail -1
           done
+      - name: register spills in kci_neon_xor (E-020)
+        run: |
+          for cc in gcc clang; do
+            $cc -std=c11 -O2 -Iinclude -Isrc/core -S src/simd/kci_neon.c -o neon-$cc.s
+            awk '/^kci_neon_xor:/{f=1} f&&/^\t\.size\tkci_neon_xor/{f=0} f' neon-$cc.s > fn-$cc.s
+            echo "spill,$cc,instructions,$(grep -c '^\s' fn-$cc.s),q_stack_access,$(grep -cE '(ldr|str|ldp|stp|ldur|stur)\s+q[0-9]+.*\[(sp|x29)' fn-$cc.s)"
+          done
       - name: env
         run: build-study-gcc-neon/kci_perf env
-      - name: breakdown (A6)
+      - name: speed vs OpenSSL (E-020)
+        run: build-study-gcc-neon/kci_perf speed 1 12 4 | grep -v '^env'
+      - name: breakdown 4-way (E-020)
         run: |
-          for i in 1 2 3; do echo "RUN gcc-neon $i"; build-study-gcc-neon/kci_perf breakdown 20000 | grep -v '^env'; done
-          echo "RUN clang-neon 1"; build-study-clang-neon/kci_perf breakdown 20000 | grep -v '^env'
-          echo "RUN gcc-portable 1"; build-study-gcc-portable/kci_perf breakdown 20000 | grep -v '^env'
-      - name: constant time (dudect, gcc NEON)
-        run: |
-          for t in keysetup block stream512 aead64 aead1k poly1k ctmemcmp memcmp; do
-            build-study-gcc-neon/kci_perf ct $t 1000000 | grep '^ct,'
-          done
+          echo "RUN gcc-neon4 1"; build-study-gcc-neon4/kci_perf breakdown 20000 | grep -v '^env'
