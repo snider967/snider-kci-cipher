@@ -1,7 +1,7 @@
 """Independent Python reader/writer for KCI-20 file format 3 (spec v0.5 section 10), built only on tools/kci_ref.py
 and hashlib. Used by tests/cli_test.sh to cross-check the C CLI. Slow (pure Python); small files only.
 
-  python3 -I tools/kci_file.py dec (--key-file K | --password-file P) IN OUT
+  python3 -I tools/kci_file.py dec (--key-file K | --password-file P) [--raw] IN OUT
   python3 -I tools/kci_file.py enc (--key-file K | --password-file P) [--iterations N] [--raw] IN OUT
 Exit 0 = ok, 2 = authentication failed, 1 = other error.
 """
@@ -46,10 +46,24 @@ def main(argv):
         open(dst, 'wb').write(hdr + body)
         return 0
     if cmd == 'dec':
+        def refuse(why):
+            print(f'kci_file.py: {why}', file=sys.stderr)
+            return 1
         hdr, body = data[:40], data[40:]
-        assert hdr[:4] == MAGIC, 'bad magic'
+        # Same header checks as cli/kci.c (cmd_dec), as explicit tests rather than asserts (python -O strips asserts).
+        if len(hdr) < 40 or hdr[:4] != MAGIC:
+            return refuse('not a KCI-20 format 3 file')
         mode, kdf, it = hdr[4], hdr[5], struct.unpack('<I', hdr[8:12])[0]
         salt, nonce = hdr[12:28], hdr[28:40]
+        if mode not in (0, 1) or kdf not in (0, 1) or hdr[6] or hdr[7] or (kdf == 0 and (it != 0 or salt != bytes(16))):
+            return refuse('unsupported or corrupt header')
+        if kdf == 1 and not 100000 <= it <= 100000000:
+            return refuse('header asks for an iteration count outside the accepted range')
+        if (kdf == 1) != ('--password-file' in args):
+            return refuse('key option does not match the file (password vs key file)')
+        # A raw file only with --raw: flipping the mode byte of an AEAD file must not silently turn off authentication.
+        if mode == 1 and '--raw' not in args:
+            return refuse('raw (unauthenticated) file: pass --raw to accept it')
         k = K.Key(key_from(args, salt, it))
         if mode == 1:
             open(dst, 'wb').write(keystream_xor(k, nonce, body, raw=True))
