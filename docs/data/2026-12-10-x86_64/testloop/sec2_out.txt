@@ -1,0 +1,10 @@
+T1 every-byte flip, 1 chunk              cases    388  failures    0  crashes 0
+T2 every truncation + appends            cases    393  failures    0  crashes 0
+T3 multi-chunk flips                     cases   1679  failures    0  crashes 0
+T4 header fuzz (AEAD + --raw dec)        cases   3000  failures    0  crashes 0
+T5 wrong key, 5 sizes                    cases      5  failures    0  crashes 0
+T6 C<->Python round trips                cases     75  failures    0  crashes 0
+T7 Python rejects flips                  cases    118  failures    0  crashes 0
+T8 fresh salt/prefix/commit per file     cases      4  failures    0  crashes 0
+time 108s
+exit 0

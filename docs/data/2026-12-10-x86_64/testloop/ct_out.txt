@@ -1,0 +1,11 @@
+impl avx2, 1000000 samples per test
+T1 key setup: fixed key vs random keys            fixed 981.5 cyc  other 981.5 cyc  |t| = 0.38
+T2 key setup + AEAD enc 64 B: fixed vs random key fixed 1991.3 cyc  other 1993.2 cyc  |t| = 43.34
+T3 AEAD dec, wrong tag: byte 0 vs byte 15         fixed 1072.8 cyc  other 1072.8 cyc  |t| = 0.39
+T4 kci_ct_memcmp: first vs last byte differs      fixed 61.3 cyc  other 61.3 cyc  |t| = 1.46
+T5 key setup + commitment: fixed vs random key    fixed 2804.9 cyc  other 2806.7 cyc  |t| = 49.63
+T1 key setup: fixed key vs random keys            fixed 1002.2 cyc  other 1002.4 cyc  |t| = 4.58
+T2 key setup + AEAD enc 64 B: fixed vs random key fixed 1981.2 cyc  other 1982.7 cyc  |t| = 45.53
+T3 AEAD dec, wrong tag: byte 0 vs byte 15         fixed 1062.2 cyc  other 1062.2 cyc  |t| = 0.98
+T4 kci_ct_memcmp: first vs last byte differs      fixed 61.8 cyc  other 61.8 cyc  |t| = 2.10
+T5 key setup + commitment: fixed vs random key    fixed 2805.0 cyc  other 2806.7 cyc  |t| = 48.11
