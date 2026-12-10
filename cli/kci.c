@@ -190,7 +190,7 @@ static uint8_t inbuf[CHUNK + KCI_TAG_BYTES], outbuf[CHUNK + KCI_TAG_BYTES];
 
 static int cmd_enc(int argc, char **argv)
 {
-    opts_t o; const char *pos[2];
+    opts_t o; const char *pos[2] = { NULL, NULL };
     if (parse(argc, argv, 2, &o, 2, pos)) return EXIT_ERR;
     o.in = pos[0]; o.out = pos[1];
     if (!o.force && plat_exists(o.out)) return fail("output exists (use -f to overwrite)", o.out);
@@ -278,7 +278,7 @@ out:
 
 static int cmd_dec(int argc, char **argv)
 {
-    opts_t o; const char *pos[2];
+    opts_t o; const char *pos[2] = { NULL, NULL };
     if (parse(argc, argv, 2, &o, 2, pos)) return EXIT_ERR;
     o.in = pos[0]; o.out = pos[1];
     if (!o.force && plat_exists(o.out)) return fail("output exists (use -f to overwrite)", o.out);
@@ -403,7 +403,7 @@ out:
 
 static int cmd_keygen(int argc, char **argv)
 {
-    opts_t o; const char *pos[1];
+    opts_t o; const char *pos[1] = { NULL };
     if (parse(argc, argv, 2, &o, 1, pos)) return EXIT_ERR;
     if (plat_exists(pos[0])) {
         if (!o.force) return fail("key file exists (use -f to overwrite)", pos[0]);
