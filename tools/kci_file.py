@@ -1,4 +1,4 @@
-"""Independent Python reader/writer for KCI-20 file format 3 (spec v0.5 section 10), built only on tools/kci_ref.py
+"""Independent Python reader/writer for KCI-20 file format 4 (spec v0.6 draft section 10), built only on tools/kci_ref.py
 and hashlib. Used by tests/cli_test.sh to cross-check the C CLI. Slow (pure Python); small files only.
 
   python3 -I tools/kci_file.py dec (--key-file K | --password-file P) IN OUT
@@ -10,7 +10,8 @@ import hashlib, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kci_ref as K  # noqa: E402
 
-MAGIC = b'KCI\x03'   # format 3 = KCI-20 v0.5 (D-037); format 2 was v0.4, format 1 v0.3
+MAGIC = b'KCI\x04'   # format 4 = KCI-20 v0.6 (D-052); format 3 was v0.5 (refused, D-055)
+CHUNK = 65536        # AEAD chunk (D-050); header byte 6 = log2(CHUNK)
 
 def keystream_xor(k, nonce, data, raw=False):
     out = bytearray()
@@ -34,32 +35,51 @@ def main(argv):
         raw = '--raw' in args
         pw_mode = '--password-file' in args
         it = int(args[args.index('--iterations') + 1]) if '--iterations' in args else 600000
-        salt = os.urandom(16) if pw_mode else bytes(16)
-        nonce = os.urandom(12)
-        hdr = MAGIC + bytes([1 if raw else 0, 1 if pw_mode else 0, 0, 0]) + struct.pack('<I', it if pw_mode else 0) + salt + nonce
-        k = K.Key(key_from(args, salt, it))
+        salt = os.urandom(16) if (pw_mode or not raw) else bytes(16)
         if raw:
-            body = keystream_xor(k, nonce, data, raw=True)
-        else:
-            ct, tag = K.aead_encrypt(k.block, nonce, data, hdr)
-            body = ct + tag
+            nonce = os.urandom(12)
+            hdr = MAGIC + bytes([1, 1 if pw_mode else 0, 0, 0]) + struct.pack('<I', it if pw_mode else 0) + salt + nonce
+            k = K.Key(key_from(args, salt, it))
+            open(dst, 'wb').write(hdr + keystream_xor(k, nonce, data, raw=True))
+            return 0
+        prefix = os.urandom(7)
+        k = K.Key(K.file_subkey(key_from(args, salt, it), salt))
+        hdr = MAGIC + bytes([0, 1 if pw_mode else 0, 16, 0]) + struct.pack('<I', it if pw_mode else 0) + salt + prefix + bytes(5)
+        hdr += K.commitment(k, prefix)
+        chunks = [data[i:i + CHUNK] for i in range(0, len(data) - len(data) % CHUNK, CHUNK)] + [data[len(data) - len(data) % CHUNK:]]
+        body = b''.join(c + t for c, t in K.chunked_seal(k, prefix, chunks, hdr))
         open(dst, 'wb').write(hdr + body)
         return 0
     if cmd == 'dec':
-        hdr, body = data[:40], data[40:]
-        assert hdr[:4] == MAGIC, 'bad magic'
-        mode, kdf, it = hdr[4], hdr[5], struct.unpack('<I', hdr[8:12])[0]
-        salt, nonce = hdr[12:28], hdr[28:40]
-        k = K.Key(key_from(args, salt, it))
+        assert data[:4] == MAGIC, 'bad magic'
+        mode, kdf, it = data[4], data[5], struct.unpack('<I', data[8:12])[0]
+        salt = data[12:28]
         if mode == 1:
-            open(dst, 'wb').write(keystream_xor(k, nonce, body, raw=True))
+            k = K.Key(key_from(args, salt, it))
+            open(dst, 'wb').write(keystream_xor(k, data[28:40], data[40:], raw=True))
             return 0
-        ct, tag = body[:-16], body[-16:]
-        _, expect = K.aead_encrypt(k.block, nonce, keystream_xor(k, nonce, ct), hdr)
-        if expect != tag:
+        assert data[6] == 16 and data[35:40] == bytes(5), 'bad AEAD header'
+        hdr, body, prefix = data[:72], data[72:], data[28:35]
+        k = K.Key(K.file_subkey(key_from(args, salt, it), salt))
+        def auth_fail():
             print('kci_file.py: authentication failed', file=sys.stderr)
             return 2
-        open(dst, 'wb').write(keystream_xor(k, nonce, ct))
+        if len(hdr) < 72 or K.commitment(k, prefix) != hdr[40:72]:
+            return auth_fail()
+        out, i, rec = b'', 0, CHUNK + 16
+        while True:
+            r = body[i * rec:(i + 1) * rec]
+            last = len(r) < rec
+            if len(r) < 16:
+                return auth_fail()
+            nonce = K.chunk_nonce(prefix, i, 1 if last else 0)
+            pt = keystream_xor(k, nonce, r[:-16])
+            if K.aead_encrypt(k.block, nonce, pt, hdr)[1] != r[-16:]:
+                return auth_fail()
+            out += pt; i += 1
+            if last:
+                break
+        open(dst, 'wb').write(out)
         return 0
     print(__doc__, file=sys.stderr)
     return 1

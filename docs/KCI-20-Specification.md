@@ -1,17 +1,22 @@
 ---
 title: "KCI-20 Specification"
-subtitle: "Version 0.5 — a stream cipher whose key chooses the loops it plays"
+subtitle: "Version 0.6 draft — a stream cipher whose key chooses the loops it plays"
 date: "2026-12-07"
 ---
 
-# KCI-20 Specification, version 0.5
+# KCI-20 Specification, version 0.6 draft
+
+> **Draft status.** v0.6 = file format 4 (chunked AEAD, key commitment, per-file subkey: sections 7.1 and 10) **plus a retuned
+> rotation table that is not chosen yet**. Until the table is adopted, section 4.3 and the test vectors in section 11
+> are still v0.5's, and the library and tool are versioned `0.6.0-dev`. Files written by a `0.6.0-dev` build will not decrypt
+> under the final v0.6.
 
 > **Warning.** KCI-20 is an original cipher. It has had no outside review. It is a research and hobby design: do not use it to
 > protect real data. Use ChaCha20-Poly1305 or AES-GCM for that.
 
 | Item | Value |
 |---|---|
-| Version | 0.5 (file format 3) |
+| Version | 0.6 draft (file format 4; rotation table still v0.5's) |
 | Date | 2026-12-07 |
 | Reference implementation | portable C11 library `libkci` in this repository, plus AVX2 (x86-64) and NEON (AArch64) paths |
 | Independent check | `tools/kci_ref.py` (pure Python; reproduces every test vector in section 11) |
@@ -195,6 +200,31 @@ The RFC 8439 composition with KCI-20 in place of ChaCha20:
 
 Poly1305 is RFC 8439 section 2.5. Its security rests on the keystream being unpredictable, which is what KCI-20 has to deliver.
 
+This composition is **not key-committing**: a ciphertext can be built that verifies under two different keys. Section 7.1 adds a
+commitment for files.
+
+### 7.1 Chunked AEAD, key commitment and file subkey (v0.6)
+
+For long messages (and every format-4 file) the message is split into chunks and each chunk is sealed with section 7 under its own
+nonce (the STREAM construction of Hoang, Reyhanitabar, Rogaway and Vizár, 2015):
+
+```
+chunk nonce i  = prefix (7 bytes) ‖ BE32(i) ‖ last          last = 0x01 on the final chunk, else 0x00
+commitment     = SHA-256("KCI-20 key commitment" ‖ block(key, 0, prefix ‖ FF FF FF FF ‖ 02))     32 bytes
+file subkey    = HMAC-SHA256(key, "KCI-20 file subkey" ‖ salt)                                     32 bytes, salt 16 bytes
+```
+
+- Chunks are numbered from 0. Every chunk uses the same AAD (in format 4: the whole 72-byte header). A reader opens chunks in order
+  and may release each chunk as soon as its tag verifies: a reordered, dropped, duplicated or spliced chunk fails, and so does a
+  stream cut at a chunk boundary (only the final chunk carries the last flag).
+- The flag byte 0x02 never names a chunk, so the commitment block is never a chunk's Poly1305 key block. The commitment is checked,
+  in constant time, before any chunk is opened. Its strength rests on SHA-256 and on block 0 differing between keys; it is not a
+  standard ChaCha20 property, and it is the conservative variant of the "zero padding" fix (Albertini et al. 2020).
+- Never reuse a (key, prefix) pair. Format 4 makes that automatic: each file is encrypted under its own subkey from a fresh random
+  salt, so a prefix collision between two files does not matter. With a password, `key` is the PBKDF2 output of section 6, and the
+  same salt is used for both steps (two different functions).
+- Limits: 2³² chunks per (subkey, prefix); each chunk is a section-7 message (≤ 2³² − 1 blocks).
+
 ## 8. Constant-time requirements
 
 - **Secret:** the key, the deck, the expanded round table, state copies and the one-time key.
@@ -223,23 +253,29 @@ Poly1305 is RFC 8439 section 2.5. Its security rests on the keystream being unpr
 
 ## 10. File format
 
-File format 3, used by the `kci` command-line tool:
+File format 4 (KCI-20 v0.6), used by the `kci` command-line tool:
 
 ```
 offset  size  field
-0       4     magic "KCI\x03"        (format 3 = KCI-20 v0.5; formats 1 and 2 are refused)
+0       4     magic "KCI\x04"        (format 4 = KCI-20 v0.6; formats 1, 2 and 3 are refused with a clear message)
 4       1     mode                   0 = AEAD, 1 = raw
 5       1     kdf id                 0 = raw key, 1 = PBKDF2-HMAC-SHA256
-6       2     reserved               0
+6       1     chunk size             AEAD: 16 (log2 of 65 536); raw: 0
+7       1     reserved               0
 8       4     iterations             LE32 (0 when kdf id = 0)
-12      16    salt                   (zeros when kdf id = 0)
-28      12    nonce
-40      …     ciphertext
-end-16  16    tag                    (AEAD only)
+12      16    salt                   AEAD: always random (file subkey, section 7.1). Raw: random with a password, else zeros
+28      12    AEAD: chunk-nonce prefix (7 bytes) then 5 zero bytes.  Raw: the 12-byte nonce
+40      32    key commitment         (AEAD only; section 7.1, computed with the file subkey)
 ```
 
-In AEAD mode the 40-byte header is the AAD, so changing any header field makes decryption fail. The tool decrypts raw-mode files only
-with an explicit `--raw` flag.
+**AEAD body (from offset 72):** chunks of exactly 65 536 bytes of ciphertext, each followed by its 16-byte tag, then one final chunk of
+0 … 65 535 bytes plus its tag. A file whose length is a multiple of 65 536 therefore ends with an empty final chunk. The whole
+72-byte header is every chunk's AAD, so changing any header field makes decryption fail. The tool checks the commitment first, then
+opens the chunks in order; it writes to a temporary file and replaces the output only after the final chunk verified.
+
+**Raw body (from offset 40):** the section-5 ciphertext, no chunks, no commitment, no tag. The tool decrypts raw-mode files only with
+an explicit `--raw` flag. Because byte 6 must match the mode, relabelling an AEAD file as raw (or the reverse) is refused as a corrupt
+header.
 
 ## 11. Test vectors
 
@@ -299,9 +335,9 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
   more expensive for ChaCha20 and did not lower the cheapest deck. Nothing was measurable at 7 rounds for either cipher. These estimates
   come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3).
 - **AEAD properties (code review):** limits enforced, header authenticated as AAD, no secret-dependent branch or memory index found.
-  Like every Poly1305 AEAD it is not key-committing (relevant to partitioning-oracle attacks if an application offers online
-  decryption of password-encrypted data), and streaming decryption returns plaintext before the tag is checked (the `kci` tool keeps
-  output only after verification).
+  Like every Poly1305 AEAD the section-7 composition is not key-committing (relevant to partitioning-oracle attacks if an application
+  offers online decryption of password-encrypted data), and single-tag streaming decryption returns plaintext before the tag is
+  checked. Format 4 (v0.6 draft) answers both for files: a 32-byte key commitment checked first, and per-chunk tags (section 7.1).
 - **Not done:** outside review, linear and higher-order attacks, multi-bit output masks beyond the four families above, PNB attacks
   that choose the output mask for neutrality as well as bias, optimised multi-differential PNB attacks, and related-key differential
   attacks beyond deck statistics. Until then, treat KCI-20 as unanalysed.
@@ -315,6 +351,7 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
 | 0.3 | Raw mode gets its own constants (closes a mode-downgrade the tool tests found). File format 1. |
 | 0.4 | Six loops retuned so that no 3-round deck start is weaker than ChaCha20 in single-bit bias. File format 2. |
 | 0.5 | ρ1 = 8 and ρ3 = 16 in every loop; loops 0, 4 and 5 retuned, so every start also matches ChaCha20's 3-round SAT trail weights. File format 3. |
+| 0.6 (draft) | File format 4: chunked AEAD (64 KiB chunks, STREAM), 32-byte key commitment, per-file subkey (section 7.1). Rotation table retune with a backward criterion: pending. |
 
 Every version change alters every deck, block and file, so older files cannot be decrypted by newer tools; the file magic says why.
 
@@ -327,3 +364,5 @@ Every version change alters every deck, block and file, so older files cannot be
 - O. Reparaz, J. Balasch and I. Verbauwhede, "Dude, is my code constant time?", DATE 2017.
 - NIST SP 800-22 Rev. 1a, "A Statistical Test Suite for Random and Pseudorandom Number Generators for Cryptographic Applications", 2010.
 - K. Moriarty, B. Kaliski and A. Rusch, RFC 8018, "PKCS #5: Password-Based Cryptography Specification Version 2.1", 2017.
+- V. T. Hoang, R. Reyhanitabar, P. Rogaway and D. Vizár, "Online Authenticated-Encryption and its Nonce-Reuse Misuse-Resistance", CRYPTO 2015.
+- A. Albertini, T. Duong, S. Gueron, S. Kölbl, A. Luykx and S. Schmieg, "How to Abuse and Fix Authenticated Encryption Without Key Commitment", USENIX Security 2022.

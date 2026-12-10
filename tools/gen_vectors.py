@@ -176,6 +176,27 @@ def main():
     w('static const struct kat_aead kat_aeads[] = {'); [w(r) for r in rows]; w('};')
     w(f'static const uint8_t kat_aead_cts[{max(len(cts),1)}] = {carr(cts or bytes(1))};\n')
 
+    # 7b. Chunked AEAD / commitment / file subkey (spec v0.6 draft 7.1): chunk sizes 0..200 bytes stand in for 64 KiB
+    crnd = random.Random(7001)
+    w('struct kat_chunked { uint8_t key[32]; uint8_t salt[16]; uint8_t subkey[32]; uint8_t prefix[7]; uint8_t commit[32];')
+    w('                     uint8_t aad_len; uint8_t nchunks; uint16_t len[3]; uint16_t ct_off; uint8_t tag[3][16]; };')
+    cts = b''; rows = []
+    for aad_len, lens_ in ((0, (0,)), (0, (64, 0)), (17, (1, 63, 65)), (40, (200, 200, 7))):
+        key_ = bytes(crnd.getrandbits(8) for _ in range(32)); salt_ = bytes(crnd.getrandbits(8) for _ in range(16))
+        prefix_ = bytes(crnd.getrandbits(8) for _ in range(7))
+        sub_ = K.file_subkey(key_, salt_); kk = K.Key(sub_)
+        chunks, off = [], 0
+        for ln in lens_: chunks.append(pool_rn[off:off + ln] if off + ln <= 256 else (pool_rn * 2)[off:off + ln]); off += ln
+        sealed = K.chunked_seal(kk, prefix_, chunks, pool_rn[256 - aad_len:])
+        tags = [t for _, t in sealed] + [bytes(16)] * (3 - len(sealed))
+        lens3 = list(lens_) + [0] * (3 - len(lens_))
+        rows.append(f'  {{ {carr(key_)}, {carr(salt_)}, {carr(sub_)}, {carr(prefix_)}, {carr(K.commitment(kk, prefix_))}, {aad_len}, {len(lens_)}, '
+                    f'{{{lens3[0]},{lens3[1]},{lens3[2]}}}, {len(cts)}, {{{",".join(carr(t) for t in tags)}}} }},')
+        cts += b''.join(c for c, _ in sealed)
+    w('/* plaintext = concatenated chunks from (kat_pool_rn x 2)[0..], aad = kat_pool_rn[256 - aad_len .. 256); subkey = HMAC (hashlib) */')
+    w('static const struct kat_chunked kat_chunkeds[] = {'); [w(r) for r in rows]; w('};')
+    w(f'static const uint8_t kat_chunked_cts[{max(len(cts),1)}] = {carr(cts or bytes(1))};\n')
+
     # 8. SHA-256 / HMAC-SHA256 / PBKDF2-HMAC-SHA256, oracle = Python hashlib (+ FIPS / RFC values asserted)
     fips = {b'': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
             b'abc': 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
