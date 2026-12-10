@@ -11,6 +11,8 @@
  *   kci_compare pnbrepeat R r LOGN LOGG SEEDX LIST   pnbsweep on listed instances (chacha / deck index), 2^LOGG neutrality samples,
  *                                    seeds XOR (SEEDX << 40); SEEDX 0, LOGG 12 = E-012/E-013 exactly (E-021 Parts A, B)
  *   kci_compare pnbback R r LOGN P0..P(r-1)   fixed forward prefix, every backward pick tuple swept (E-021 Part C)
+ *   kci_compare backproxy R r LOGN [OD..]   v0.6 backward criterion candidates: key-bit neutrality through the inverse rounds r..R-1
+ *                                    for every backward pick tuple and ChaCha20, prefix-independent (calibrated on E-021 Part C)
  *   kci_compare pnbprefix R r LOGS LOGN TOP NBACK   all 8^r forward prefixes screened, strongest TOP x NBACK backward picks swept (E-013b)
  *   kci_compare dlbias R LOGN DECKS      differential-linear masks (single, adjacent pair, column pair, column parity) at R rounds (E-015)
  *   kci_compare relkey N                 related keys: do 1-/2-bit key flips keep deck picks more often than chance? (B5)
@@ -823,6 +825,72 @@ static void cmd_pnbback(int R, int r, int logn, const int *pfx)
     }
 }
 
+/* v0.6 backward criterion (D-053), candidate proxies. In the PNB attack the attacker inverts rounds R-1..r from
+   y = z - x^ where z = u + x (u = state before the feed-forward); a wrong key bit i in x^ starts the inversion from u + (x_w - x^_w).
+   After a few forward rounds u is close to uniform, so the backward behaviour of a pick tuple can be measured without any forward
+   prefix: u uniform, x_w uniform, flip key bit i, invert, count which round-r bits change. gamma_ij = 1 - 2 P(bit j flips).
+   Proxies per tuple (single path, not the differential bit; Part C decides which, if any, tracks the attack cost):
+     nmax  = max over the 512 bits j of #{key bits i : gamma_ij >= 0.5}
+     nmean = mean over j of the same count
+     n_od  = the count at each OD bit given on the command line (the E-021 Part C prefixes' OD bits)
+     diff  = mean over i, j of P(bit j flips) (backward diffusion; ChaCha-like full diffusion = 0.5)
+   ChaCha20 (same rounds, its rotations, no constants) first, then every tuple; picks outside r..R-1 are 0 and do not enter. */
+static void bp_measure(const sched *S, int R, int r, int logn, uint64_t seed, int nod, const int *ods, int *nmax, double *nmean, int *n_od, double *diff)
+{
+    const long n = 1L << logn;
+    static uint32_t cnt[256][512];
+    #pragma omp parallel for schedule(dynamic, 4)
+    for (int i = 0; i < 256; i++) {
+        uint32_t *c = cnt[i]; memset(c, 0, 512 * sizeof c[0]);
+        uint64_t rs = seed ^ ((uint64_t)(i + 1) * 0x9e3779b97f4a7c15ull);
+        const int w = 4 + i / 32; const uint32_t bit = 1u << (i % 32);
+        for (long k = 0; k < n; k++) {
+            uint32_t a[16], b[16];
+            for (int j = 0; j < 16; j += 2) { uint64_t v = splitmix(&rs); a[j] = (uint32_t)v; a[j + 1] = (uint32_t)(v >> 32); }
+            const uint32_t xw = (uint32_t)splitmix(&rs);
+            memcpy(b, a, 64); b[w] += xw - (xw ^ bit);
+            for (int q = R - 1; q >= r; q--) { pn_inv(a, S, q); pn_inv(b, S, q); }
+            for (int j = 0; j < 16; j++) { uint32_t d = a[j] ^ b[j]; while (d) { c[32 * j + __builtin_ctz(d)]++; d &= d - 1; } }
+        }
+    }
+    int best = 0; double sum = 0, fl = 0;
+    for (int o = 0; o < 512; o++) {
+        int m = 0;
+        for (int i = 0; i < 256; i++) { const double p = cnt[i][o] / (double)n; m += 1.0 - 2.0 * p >= 0.5; fl += p; }
+        if (m > best) best = m;
+        sum += m;
+    }
+    for (int t = 0; t < nod; t++) { int m = 0; for (int i = 0; i < 256; i++) m += 1.0 - 2.0 * cnt[i][ods[t]] / (double)n >= 0.5; n_od[t] = m; }
+    *nmax = best; *nmean = sum / 512.0; *diff = fl / (256.0 * 512.0);
+}
+
+static void cmd_backproxy(int R, int r, int logn, int nod, const int *ods)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    if (R - r < 1 || R - r > 4 || R > KCI_ROUNDS) { fprintf(stderr, "backproxy: need 1 <= R - r <= 4\n"); exit(2); }
+    int nt = 1; for (int i = r; i < R; i++) nt *= 8;
+    printf("pnb.self_check ok\nbackproxy.params R %d r %d logn %d tuples %d ods", R, r, logn, nt);
+    for (int t = 0; t < nod; t++) printf(" %d", ods[t]);
+    printf("\n");
+    int nmax, n_od[16]; double nmean, diff;
+    sched S; sched_chacha(&S);
+    bp_measure(&S, R, r, logn, 0xb0c4, nod, ods, &nmax, &nmean, n_od, &diff);
+    printf("backproxy chacha nmax %d nmean %.2f diff %.4f n_od", nmax, nmean, diff);
+    for (int t = 0; t < nod; t++) printf(" %d", n_od[t]);
+    printf("\n"); fflush(stdout);
+    uint8_t deck[KCI_ROUNDS];
+    for (int t = 0; t < nt; t++) {
+        memset(deck, 0, sizeof deck);
+        for (int i = R - 1, v = t; i >= r; i--, v /= 8) deck[i] = (uint8_t)(v % 8);   /* same numbering as pnbback */
+        sched_from_deck(&S, deck);
+        bp_measure(&S, R, r, logn, 0xb000 + (uint64_t)t, nod, ods, &nmax, &nmean, n_od, &diff);
+        printf("backproxy back%d picks", t); for (int i = r; i < R; i++) printf(" %d", deck[i]);
+        printf(" nmax %d nmean %.2f diff %.4f n_od", nmax, nmean, diff);
+        for (int q = 0; q < nod; q++) printf(" %d", n_od[q]);
+        printf("\n"); fflush(stdout);
+    }
+}
+
 /* E-013b: exhaustive forward-prefix screen. With the deck known, the r-round forward bias eps_d depends only on picks 0..r-1, so all
    8^r prefixes are screened (best ID/OD at 2^LOGS samples per ID), the TOP strongest re-measured at 2^22 with a fresh seed, and for
    each of those NBACK random backward pick tuples (picks r..R-1) get the full pnbsweep procedure at 2^LOGN. Deterministic seeds. */
@@ -1233,10 +1301,14 @@ int main(int argc, char **argv)
         int pfx[KCI_ROUNDS]; for (int i = 0; i < argc - 5; i++) pfx[i] = atoi(argv[5 + i]);
         cmd_pnbback(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), pfx);
     }
+    else if (argc >= 5 && !strcmp(argv[1], "backproxy") && argc - 5 <= 16) {
+        int ods[16]; for (int i = 0; i < argc - 5; i++) ods[i] = atoi(argv[5 + i]) & 511;
+        cmd_backproxy(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), argc - 5, ods);
+    }
     else if (argc >= 7 && !strcmp(argv[1], "pnbtail")) cmd_pnbtail(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]));
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | backproxy R r LOGN [OD..] | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
