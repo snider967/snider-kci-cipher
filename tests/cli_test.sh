@@ -157,6 +157,14 @@ check "C enc (key, 5000 bytes: AVX2 path when available) -> Python dec" '"$KCI" 
 check "Python enc (raw, 5000 bytes) -> C dec" 'pyfile enc --key-file key --raw x5 x5r && "$KCI" dec --raw -k key x5r x5rd 2>/dev/null && cmp -s x5 x5rd'
 cp xc t; flip t 100
 check "Python also rejects a tampered C file" '! pyfile dec --key-file key t tz 2>/dev/null'
+# Python reader header checks (2026-12-10 test loop: it used to decrypt a mode-flipped AEAD file as raw, exit 0)
+cp xc t; flip t 4
+check "Python refuses an AEAD file with the mode byte flipped" '! pyfile dec --key-file key t tz 2>/dev/null && [ ! -e tz ]'
+"$KCI" enc -k key --raw x xr 2>/dev/null
+check "Python refuses a raw file without --raw" '! pyfile dec --key-file key xr tz 2>/dev/null && [ ! -e tz ]'
+check "Python accepts a raw file with --raw" 'pyfile dec --key-file key --raw xr xrd && cmp -s x xrd'
+check "Python refuses a password file opened with a key file" '! pyfile dec --key-file key xcp tz 2>/dev/null && [ ! -e tz ]'
+
 
 # --- command-line surface (added by the 2026-12-10 test loop: these paths had no coverage)
 check "--version prints the version" '"$KCI" --version | grep -q "^kci 0\.6"'

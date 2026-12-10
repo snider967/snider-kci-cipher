@@ -113,14 +113,15 @@ for n in sizes:
     if rc != 0 or open("py_out", "rb").read() != d: fails.append(("Py->Py", n))
 res["T6 C<->Python round trips"] = (len(sizes) * 3, fails, 0)
 
-# T7: Python reference also rejects the T1 flips (spot check every 7th offset)
+# T7: Python reference also rejects flips: every header byte, then every 7th body byte
 fails = []
-for o in range(0, len(c), 7):
+t7 = sorted(set(range(72)) | set(range(72, len(c), 7)))
+for o in t7:
     b = bytearray(c); b[o] ^= 1; open("t", "wb").write(b)
     if os.path.exists("py_out"): os.remove("py_out")
     rc, err = run(PY + ["dec", "--key-file", "k", "t", "py_out"])
     if rc == 0: fails.append(o)
-res["T7 Python rejects flips"] = (len(range(0, len(c), 7)), fails, 0)
+res["T7 Python rejects flips"] = (len(t7), fails, 0)
 
 # T8: same plaintext + key twice -> different salt, prefix, commitment, ciphertext
 enc_c("p300", "ca"); enc_c("p300", "cb")

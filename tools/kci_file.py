@@ -1,7 +1,7 @@
 """Independent Python reader/writer for KCI-20 file format 4 (spec v0.6 draft section 10), built only on tools/kci_ref.py
 and hashlib. Used by tests/cli_test.sh to cross-check the C CLI. Slow (pure Python); small files only.
 
-  python3 -I tools/kci_file.py dec (--key-file K | --password-file P) IN OUT
+  python3 -I tools/kci_file.py dec (--key-file K | --password-file P) [--raw] IN OUT
   python3 -I tools/kci_file.py enc (--key-file K | --password-file P) [--iterations N] [--raw] IN OUT
 Exit 0 = ok, 2 = authentication failed, 1 = other error.
 """
@@ -51,14 +51,28 @@ def main(argv):
         open(dst, 'wb').write(hdr + body)
         return 0
     if cmd == 'dec':
-        assert data[:4] == MAGIC, 'bad magic'
+        def refuse(why):
+            print(f'kci_file.py: {why}', file=sys.stderr)
+            return 1
+        # Same header checks as cli/kci.c (cmd_dec), as explicit tests rather than asserts (python -O strips asserts).
+        if len(data) < 40 or data[:4] != MAGIC:
+            return refuse('not a KCI-20 format 4 file')
         mode, kdf, it = data[4], data[5], struct.unpack('<I', data[8:12])[0]
         salt = data[12:28]
+        if (mode not in (0, 1) or kdf not in (0, 1) or data[7] or data[6] != (16 if mode == 0 else 0)
+                or (mode == 0 and data[35:40] != bytes(5)) or (kdf == 0 and it != 0) or (kdf == 0 and mode == 1 and salt != bytes(16))):
+            return refuse('unsupported or corrupt header')
+        if kdf == 1 and not 100000 <= it <= 100000000:
+            return refuse('header asks for an iteration count outside the accepted range')
+        if (kdf == 1) != ('--password-file' in args):
+            return refuse('key option does not match the file (password vs key file)')
+        # A raw file only with --raw: flipping the mode byte of an AEAD file must not silently turn off authentication.
+        if mode == 1 and '--raw' not in args:
+            return refuse('raw (unauthenticated) file: pass --raw to accept it')
         if mode == 1:
             k = K.Key(key_from(args, salt, it))
             open(dst, 'wb').write(keystream_xor(k, data[28:40], data[40:], raw=True))
             return 0
-        assert data[6] == 16 and data[35:40] == bytes(5), 'bad AEAD header'
         hdr, body, prefix = data[:72], data[72:], data[28:35]
         k = K.Key(K.file_subkey(key_from(args, salt, it), salt))
         def auth_fail():
