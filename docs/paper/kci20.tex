@@ -30,14 +30,21 @@
 \newcommand{\rotl}{\lll}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\KCI}{KCI-20}
+% Author and draft status can be set at build time, e.g.
+%   latexmk -pdf -jobname=out -pdflatex='pdflatex %O "\def\kciauthor{Name}\def\kcidraftdate{2026-12-10}\input{%S}"' kci20.tex
+\providecommand{\kciauthor}{snider967}
+\providecommand{\kcidraftdate}{\today}
+\hypersetup{pdftitle={KCI-20: A Stream Cipher Whose Key Chooses Its Round Functions},pdfauthor={\kciauthor},
+  pdfsubject={Working draft, not for distribution},pdfkeywords={stream cipher, ARX, ChaCha, probabilistic neutral bits}}
 
 \begin{document}
 \title{\KCI: A Stream Cipher Whose Key Chooses Its Round Functions}
 \subtitle{Design, and a Pre-registered Self-evaluation against ChaCha20}
 \titlerunning{\KCI: A Stream Cipher Whose Key Chooses Its Round Functions}
-\author{snider967}
-\authorrunning{snider967}
-\institute{Independent. Code and data: \url{https://github.com/snider967/snider-kci-cipher}}
+\author{\kciauthor}
+\authorrunning{\kciauthor}
+\institute{Independent. Code and data: \url{https://github.com/snider967/snider-kci-cipher}\\[4pt]
+  \textbf{Working draft of \kcidraftdate. Not peer reviewed; please do not distribute.}}
 \maketitle
 
 \begin{abstract}
@@ -61,6 +68,14 @@ In speed, \KCI-Poly1305 is within 0.96--1.10$\times$ of OpenSSL's ChaCha20-Poly1
 than AES-256-GCM without AES instructions. \KCI{} has had no outside review and should not protect real data.
 \keywords{stream cipher \and ARX \and key-dependent round function \and ChaCha \and probabilistic neutral bits \and pre-registration}
 \end{abstract}
+
+\paragraph{Status of this draft.} This draft describes \KCI{} v0.5. A pre-registered re-measurement of the weak-deck
+tail (\cref{sec:tail}) has since confirmed that about 30 of the 41 weak decks are real, but it also showed that each
+per-deck figure is the cost of \emph{one} differential the search happened to pick, so it is an upper bound: with other,
+near-tied differentials some decks are cheaper (one control deck by 22 bits) and a few ``weak'' decks are not weak.
+Version 0.6 is in progress in response: a rotation table retuned with a criterion for the backward direction, accepted
+only if no sampled deck is cheaper than ChaCha20 when each deck takes its cheapest of several differentials, plus a
+chunked, key-committing AEAD file format. The figures below are those of v0.5 and will be re-run on v0.6.
 
 %======================================================================
 \section{Introduction}
@@ -405,7 +420,10 @@ predictions missed: we expected no deck below $2^{138.5}$, because the table sea
 the cost to follow the forward bias (Spearman $\rho\le-0.6$; measured $-0.21$). The backward picks and the neutrality
 they allow matter more than the forward start. With the deck unknown the cheapest deck costs $2^{136.4+18}=2^{154.4}$,
 12.9 bits above ChaCha20. Each figure is a single sweep with 4096-sample neutrality estimates, and the minimum of 256
-noisy estimates is biased low against ChaCha20's one estimate; the 1--5 bit gaps have not been re-measured.
+noisy estimates is biased low against ChaCha20's one estimate. A later re-measurement with fresh search seeds reproduced
+35 of the 41 weak decks within 0.6 bit and left 30 below ChaCha20, but showed that each figure is an upper bound: the
+search picks one of several near-tied differentials, and others can need far fewer key bits (one control deck fell from
+$2^{184.5}$ to $2^{162.0}$).
 
 \subsection{A column-pair output mask (E-019, pre-registered)}\label{sec:pnbmask}
 \Cref{sec:other} shows that at 3 rounds a parity of bit 0 in two words of one column carries 2.5--24 times the bias of
@@ -509,11 +527,12 @@ science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer 
   chosen-IV refinements~\cite{maitra} and related-key differential attacks were not attempted. Our PNB tool uses one
   (ID, OD) pair per instance and 4096 samples per neutrality estimate; published attacks optimise both much further.
 \item \textbf{Key-dependent structure.} At 6 rounds 41 of 256 sampled decks estimate below ChaCha20 (\cref{sec:tail}).
-  They have not been re-measured, and cheaper decks may exist that random sampling misses. The worst 3-round start of
+  A re-measurement found most of them real and each figure only an upper bound, and cheaper decks may exist that
+  random sampling misses. The worst 3-round start of
   all 512 was bounded by the table search, but no such bound exists for the backward direction.
 \item \textbf{AEAD properties.} Like every Poly1305 AEAD, \KCI-Poly1305 is not key-committing, which matters for
   partitioning-oracle attacks~\cite{partitioning} where an application decrypts password-encrypted data online; a key commitment
-  in the file header is a candidate for a later version.
+  in the file header is planned for v0.6.
 \item \textbf{Platforms.} Speed was measured on one x86-64 CPU and cloud ARM64 cores; builds for Cortex-M3 and Cortex-M4 pass the
   test suite under QEMU, which measures neither speed nor constant time.
 \end{itemize}
@@ -523,8 +542,9 @@ science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer 
 
 \KCI{} shows that a stream cipher's key can choose its round functions without giving up constant-time, SIMD-friendly
 implementation: it runs at about ChaCha20-Poly1305's speed on x86-64, within 1.5$\times$ on ARM64, and well ahead of
-AES-GCM on CPUs without AES instructions. Against the reduced-round attacks we could run, it is at least as costly as
-ChaCha20 and, once the attacker must guess the deck, costlier. These are reduced-round comparisons by the designers, using
+AES-GCM on CPUs without AES instructions. Against the reduced-round attacks we could run, most decks are at least as costly as
+ChaCha20, a minority of known decks is a few bits cheaper at 6 rounds, and once the attacker must guess the deck every
+sampled key is costlier. These are reduced-round comparisons by the designers, using
 first-order tools; they are not a security claim for the full cipher. We publish the code, raw data and every prediction
 so that others can check, extend or break the analysis.
 
@@ -550,7 +570,7 @@ Raw stream mode, same key and nonce, first 64 bytes of keystream:
 189a7f75b71b121d0f2668796774c6bcf2d3e3c74a7d13ff82d388369e8be054
 \end{lstlisting}
 AEAD, same key, nonce \texttt{a0a1\dots ab}, AAD \texttt{"KCI-20 v0.5"},
-plaintext
+plaintext\\
 \texttt{"Krark-Clan Ironworks: the key chooses the loops."}:
 \begin{lstlisting}
 ciphertext  9ee4ff8a2b2f4a30f4b6e010b72c12a0f721f75e35aef807978a192e55eae54f
@@ -565,7 +585,7 @@ Every prediction, as written before its run, and its outcome. ``Missed'' include
 Amendments made before a run are listed; the E-012 amendment was made after seeing one result and is marked.
 
 {\footnotesize\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
-\begin{longtable}{@{}p{1.0cm}p{6.3cm}p{3.6cm}@{}}
+\begin{longtable}{@{}p{1.0cm}p{5.9cm}p{3.6cm}@{}}
 \toprule
 \# & Prediction & Outcome\\
 \midrule\endhead
@@ -600,7 +620,7 @@ E11-2 & \KCI, deck known, $R=5$, $r=3$: PNBs within $\pm25\%$ of ChaCha's; time 
 E11-3 & wrong backward pick, correct key: $\eps\approx0$ for every round and deck & met\\
 E11-4 & $r=2$ deck-independent $\eps_d\ge0.1$ & met ($0.987$)\\
 E11-5 & $R=6$, $r=3$: ChaCha $\eps$ measurable at $2^{24}$; \KCI{} PNBs within $\pm25\%$ & missed (both parts)\\
-\multicolumn{3}{l}{\emph{E-012, post hoc (threshold replaced by a PNB-set size sweep after one ChaCha20 result)}}\\
+\multicolumn{3}{@{}l@{}}{\emph{E-012, post hoc (threshold replaced by a PNB-set size sweep after one ChaCha result)}}\\
 E12-1 & ChaCha20 $R=5$ time $\le2^{100}$; $R=6$ measurable, $2^{120}$--$2^{170}$ & $R=5$ missed (136.1; impossible below $\approx2^{128}$); $R=6$ met (141.5)\\
 E12-2 & \KCI{} known deck $R=6$: below ChaCha20 by $\ge5$ bits for most decks & missed, reversed (all 8 decks $\ge$ ChaCha20)\\
 E12-3 & \KCI{} mean $R=6$ time $+3R$ within $\pm10$ bits of ChaCha20 & missed in \KCI's favour (195.2 vs 141.5)\\
