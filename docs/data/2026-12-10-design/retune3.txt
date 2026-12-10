@@ -1,0 +1,116 @@
+# kci_rotsearch retune3 14 (v0.6 candidate search, D-053/D-061), 2026-12-10 15:24-15:30, x86-64 12 threads, gcc 13.3
+# KCI-20 rotation search, mode retune3, N = 2^14; bar = 1.00 x ChaCha's 3-round max|eps| = 0.2072
+# retune from loop 0 on the v0.5 table; rules: 16 rule, rho1 = 8, backward diff >= ChaCha20 at both parities
+  loop 0: v0.5 set {8,13,16,14} fails the backward rule; searching
+  loop 0: candidate 1 {8,13,16,14} fails (backward -0.0066)
+  loop 0: candidate 2 {8,22,16,25} fails (forward 0.3424)
+  loop 0: candidate 3 {8,13,16,14} fails (backward -0.0066)
+  loop 0: candidate 4 {8,18,16,31} fails (backward -0.0142)
+  loop 0: candidate 5 {8,31,16,15} fails (forward 0.6486)
+  loop 0: candidate 6 {8,30,16,15} fails (forward 0.4362)
+  loop 0: candidate 7 {8,13,16,18} fails (backward -0.0008)
+  loop 0: candidate 8 {8,23,16,4} fails (forward 0.5183)
+  loop 0: candidate 9 {8,23,16,10} fails (forward 0.4216)
+  loop 0: candidate 10 {8,9,16,25} fails (forward 0.2396)
+  loop 0: candidate 11 {8,31,16,22} fails (forward 0.6898)
+  loop 0: candidate 12 {8,9,16,23} fails (forward 0.2549)
+  loop 0: candidate 13 {8,6,16,19} fails (backward -0.0053)
+  loop 0: candidate 14 (of the sets meeting the rules) {8,11,16,3} accepted, worst start 0.0748, worst backward margin +0.0065
+  loop 1: kept v0.5 set {8,11,16,25}, worst start 0.1304, worst backward margin +0.0057
+  loop 2: v0.5 set {8,5,16,10} fails the backward rule; searching
+  loop 2: candidate 1 {8,11,16,21} fails (backward -0.0150)
+  loop 2: candidate 2 {8,1,16,2} fails (forward 0.3561)
+  loop 2: candidate 3 {8,28,16,7} fails (forward 0.2311)
+  loop 2: candidate 4 {8,23,16,12} fails (forward 0.4716)
+  loop 2: candidate 5 {8,25,16,29} fails (forward 0.4061)
+  loop 2: candidate 6 (of the sets meeting the rules) {8,13,16,25} accepted, worst start 0.1273, worst backward margin +0.0021
+  loop 3: v0.5 set {8,13,16,2} fails the backward rule; searching
+  loop 3: candidate 1 {8,13,16,2} fails (backward -0.0042)
+  loop 3: candidate 2 (of the sets meeting the rules) {8,11,16,14} accepted, worst start 0.1304, worst backward margin +0.0017
+  loop 4: v0.5 set {8,10,16,1} fails the backward rule; searching
+  loop 4: candidate 1 {8,23,16,14} fails (forward 0.4744)
+  loop 4: candidate 2 {8,31,16,10} fails (forward 0.5990)
+  loop 4: candidate 3 {8,31,16,18} fails (forward 0.5769)
+  loop 4: candidate 4 {8,10,16,1} fails (backward -0.0070)
+  loop 4: candidate 5 {8,5,16,6} fails (backward -0.0070)
+  loop 4: candidate 6 (of the sets meeting the rules) {8,5,16,21} accepted, worst start 0.1666, worst backward margin +0.0000
+  loop 5: v0.5 set {8,3,16,30} fails the backward rule; searching
+  loop 5: candidate 1 {8,10,16,17} fails (backward -0.0016)
+  loop 5: candidate 2 {8,18,16,7} fails (forward 0.2701)
+  loop 5: candidate 3 {8,26,16,1} fails (backward -0.0000)
+  loop 5: candidate 4 {8,15,16,11} fails (forward 0.2126)
+  loop 5: candidate 5 {8,3,16,14} fails (backward -0.0047)
+  loop 5: candidate 6 {8,3,16,30} fails (backward -0.0047)
+  loop 5: candidate 7 (of the sets meeting the rules) {8,13,16,17} accepted, worst start 0.1379, worst backward margin +0.0020
+  loop 6: v0.5 set {8,4,16,25} fails the backward rule; searching
+  loop 6: candidate 1 {8,4,16,25} fails (backward -0.0049)
+  loop 6: candidate 2 {8,15,16,29} fails (forward 0.3805)
+  loop 6: candidate 3 {8,20,16,5} fails (backward -0.0025)
+  loop 6: candidate 4 {8,3,16,26} fails (backward -0.0049)
+  loop 6: candidate 5 {8,25,16,13} fails (forward 0.3125)
+  loop 6: candidate 6 {8,13,16,27} fails (forward 0.2428)
+  loop 6: candidate 7 {8,21,16,22} fails (backward -0.0014)
+  loop 6: candidate 8 {8,25,16,15} fails (forward 0.3236)
+  loop 6: candidate 9 {8,28,16,15} fails (backward -0.0045)
+  loop 6: candidate 10 {8,31,16,26} fails (forward 0.5651)
+  loop 6: candidate 11 {8,9,16,18} fails (forward 0.2535)
+  loop 6: candidate 12 {8,7,16,3} fails (forward 0.2731)
+  loop 6: candidate 13 {8,1,16,20} fails (forward 0.4141)
+  loop 6: candidate 14 {8,29,16,19} fails (forward 0.2194)
+  loop 6: candidate 15 {8,10,16,15} fails (backward -0.0037)
+  loop 6: candidate 16 {8,3,16,15} fails (backward -0.0047)
+  loop 6: candidate 17 {8,28,16,17} fails (backward -0.0002)
+  loop 6: candidate 18 {8,5,16,7} fails (backward -0.0032)
+  loop 6: candidate 19 {8,29,16,20} fails (backward -0.0036)
+  loop 6: candidate 20 {8,29,16,20} fails (backward -0.0036)
+  loop 6: candidate 21 {8,17,16,31} fails (forward 0.3710)
+  loop 6: candidate 22 {8,5,16,29} fails (backward -0.0002)
+  loop 6: candidate 23 (of the sets meeting the rules) {8,13,16,23} accepted, worst start 0.1367, worst backward margin +0.0020
+  loop 7: v0.5 set {8,12,16,1} fails the backward rule; searching
+  loop 7: candidate 1 {8,14,16,29} fails (forward 0.2316)
+  loop 7: candidate 2 {8,14,16,21} fails (forward 0.2386)
+  loop 7: candidate 3 {8,22,16,19} fails (forward 0.2300)
+  loop 7: candidate 4 {8,19,16,18} fails (backward -0.0002)
+  loop 7: candidate 5 {8,17,16,11} fails (forward 0.3167)
+  loop 7: candidate 6 {8,22,16,17} fails (forward 0.2397)
+  loop 7: candidate 7 {8,1,16,30} fails (forward 0.4895)
+  loop 7: candidate 8 {8,6,16,29} fails (forward 0.2300)
+  loop 7: candidate 9 {8,3,16,27} fails (backward -0.0047)
+  loop 7: candidate 10 {8,13,16,19} fails (forward 0.3605)
+  loop 7: candidate 11 {8,29,16,23} fails (backward -0.0036)
+  loop 7: candidate 12 {8,20,16,9} fails (forward 0.2151)
+  loop 7: candidate 13 {8,7,16,6} fails (forward 0.2727)
+  loop 7: candidate 14 {8,4,16,27} fails (forward 0.2332)
+  loop 7: candidate 15 {8,27,16,28} fails (backward -0.0053)
+  loop 7: candidate 16 {8,6,16,31} fails (forward 0.2125)
+  loop 7: candidate 17 {8,28,16,11} fails (forward 0.2406)
+  loop 7: candidate 18 {8,25,16,11} fails (forward 0.2985)
+  loop 7: candidate 19 {8,17,16,6} fails (forward 0.3435)
+  loop 7: candidate 20 {8,17,16,9} fails (forward 0.4363)
+  loop 7: candidate 21 {8,31,16,3} fails (forward 0.5601)
+  loop 7: candidate 22 {8,12,16,21} fails (forward 0.2382)
+  loop 7: candidate 23 {8,12,16,1} fails (backward -0.0005)
+  loop 7: candidate 24 {8,23,16,30} fails (forward 0.5775)
+  loop 7: candidate 25 {8,21,16,26} fails (backward -0.0014)
+  loop 7: candidate 26 (of the sets meeting the rules) {8,13,16,12} accepted, worst start 0.1367, worst backward margin +0.0005
+
+## retuned table
+  {8, 11, 16, 3},
+  {8, 11, 16, 25},
+  {8, 13, 16, 25},
+  {8, 11, 16, 14},
+  {8, 5, 16, 21},
+  {8, 13, 16, 17},
+  {8, 13, 16, 23},
+  {8, 13, 16, 12},
+
+## retuned table, all 512 starts
+  starts above the bar (0.2072): 0 of 512; worst start (1,2,4) = 0.1666
+  histogram of 3-round max|eps|:  0.0-0.1: 446  0.1-0.2: 66  0.2-0.3: 0  0.3-0.4: 0  0.4-0.5: 0  0.5-0.6: 0  0.6-0.7: 0  0.7-1.0: 0
+  worst start containing each loop:  0: 0.138  1: 0.167  2: 0.167  3: 0.138  4: 0.167  5: 0.138  6: 0.137  7: 0.137
+
+## retuned table, backward criterion, all 512 triples
+  parity 3: ChaCha20 diff 0.2990; triples below: 0 of 512; KCI range 0.2990..0.3278, worst triple (4,2,4)
+    below, by loop at positions 1/2/3:  0: 0/0/0  1: 0/0/0  2: 0/0/0  3: 0/0/0  4: 0/0/0  5: 0/0/0  6: 0/0/0  7: 0/0/0
+  parity 4: ChaCha20 diff 0.2990; triples below: 0 of 512; KCI range 0.2990..0.3278, worst triple (4,2,4)
+    below, by loop at positions 1/2/3:  0: 0/0/0  1: 0/0/0  2: 0/0/0  3: 0/0/0  4: 0/0/0  5: 0/0/0  6: 0/0/0  7: 0/0/0
