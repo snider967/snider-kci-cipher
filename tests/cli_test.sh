@@ -158,6 +158,15 @@ check "Python enc (raw, 5000 bytes) -> C dec" 'pyfile enc --key-file key --raw x
 cp xc t; flip t 100
 check "Python also rejects a tampered C file" '! pyfile dec --key-file key t tz 2>/dev/null'
 
+# --- command-line surface (added by the 2026-12-10 test loop: these paths had no coverage)
+check "--version prints the version" '"$KCI" --version | grep -q "^kci 0\.6"'
+check "--help prints usage to stdout, exit 0" '"$KCI" --help | grep -q "^usage:"'
+check "unknown command: usage on stderr, nonzero exit" '! "$KCI" frobnicate >/dev/null 2>err && grep -q "unknown command" err'
+check "unknown option is refused" '! "$KCI" enc --bogus -k key x zz 2>err && grep -q "unknown option" err && [ ! -e zz ]'
+python3 -I -c "print('a' * 5000)" > longpw
+check "over-long password file line is refused" '! "$KCI" enc --password-file longpw -i $MIN x zz 2>err && grep -q "too long" err && [ ! -e zz ]'
+check "bench runs" '"$KCI" bench | grep -q "MB/s"'
+
 check "no temp files left behind" 'no_tmp'
 echo "cli_test: $pass passed, $failn failed"
 [ "$failn" = 0 ]
