@@ -1,4 +1,4 @@
-/* kci: command-line tool for KCI-20 files (file format v1, spec section 10 / D-022).
+/* kci: command-line tool for KCI-20 files (file format 4, spec v0.6 draft section 10; D-050, D-052, D-055..D-059).
  *
  * WARNING: KCI-20 is original, unreviewed cryptography. For research and fun; do not protect real data with it.
  *
@@ -11,15 +11,17 @@
 #include "kci/kci.h"
 #include "platform.h"
 
-#define KCI_VERSION       "0.5.0"
-#define HDR_BYTES         40
-#define FORMAT_VERSION    3      /* "KCI\x03" = KCI-20 v0.5 (D-037); format 2 was v0.4 (D-028), format 1 v0.3 */
+#define KCI_VERSION       "0.6.0-dev"
+#define HDR_BYTES         40     /* common part; raw files have only this */
+#define AEAD_HDR_BYTES    (HDR_BYTES + KCI_COMMIT_BYTES)   /* AEAD files add the key commitment */
+#define CHUNK_LOG2        16     /* AEAD chunk = 64 KiB (D-050) */
+#define FORMAT_VERSION    4      /* "KCI\x04" = KCI-20 v0.6 (D-052); format 3 was v0.5 (D-037, refused per D-055) */
 #define MODE_AEAD         0
 #define MODE_RAW          1
 #define KDF_NONE          0
 #define KDF_PBKDF2        1
 #define KDF_MAX_ITER      100000000u      /* refuse absurd costs from a hostile header */
-#define CHUNK             (64 * 1024)
+#define CHUNK             KCI_CHUNK_BYTES
 #define PW_CAP            1024
 
 enum { EXIT_OK = 0, EXIT_ERR = 1, EXIT_AUTH = 2 };
@@ -195,9 +197,13 @@ static int cmd_enc(int argc, char **argv)
     if (!o.key_file && o.iterations < KCI_KDF_MIN_ITERATIONS) return fail("iteration count below the minimum", NULL);
     if (o.raw) fprintf(stderr, "%s: warning: --raw gives no integrity check; changes to the file will go undetected\n", prog);
 
-    uint8_t hdr[HDR_BYTES] = { 'K', 'C', 'I', FORMAT_VERSION }, key[KCI_KEY_BYTES], tag[KCI_TAG_BYTES];
+    uint8_t hdr[AEAD_HDR_BYTES] = { 'K', 'C', 'I', FORMAT_VERSION }, key[KCI_KEY_BYTES], tag[KCI_TAG_BYTES];
     hdr[4] = o.raw ? MODE_RAW : MODE_AEAD;
-    if (plat_random(hdr + 28, KCI_NONCE_BYTES)) return fail("OS random number generator failed", NULL);
+    hdr[6] = o.raw ? 0 : CHUNK_LOG2;
+    /* raw: a 12-byte nonce; AEAD: a 7-byte chunk-nonce prefix, then 5 zero bytes */
+    if (plat_random(hdr + 28, o.raw ? KCI_NONCE_BYTES : KCI_CHUNK_PREFIX_BYTES)) return fail("OS random number generator failed", NULL);
+    /* AEAD files always get a random salt: it makes the per-file subkey (D-057), also for key files */
+    if (!o.raw && plat_random(hdr + 12, KCI_FILE_SALT_BYTES)) return fail("OS random number generator failed", NULL);
 
     int rc = EXIT_ERR;
     if (o.key_file) {
@@ -214,34 +220,58 @@ static int cmd_enc(int argc, char **argv)
         if (k != KCI_OK) return fail("key derivation refused its parameters", NULL);
     }
 
-    kci_key k; kci_aead_ctx a; kci_stream s; tmpout_t t = { "", NULL };
+    kci_key k; kci_chunked_ctx a; kci_stream s; tmpout_t t = { "", NULL };
+    const size_t hlen = o.raw ? HDR_BYTES : AEAD_HDR_BYTES;
+    memset(&a, 0, sizeof a); memset(&s, 0, sizeof s);
+    if (!o.raw) { uint8_t sub[KCI_KEY_BYTES]; kci_file_subkey(sub, key, hdr + 12); memcpy(key, sub, sizeof key); kci_wipe(sub, sizeof sub); }
     kci_key_setup(&k, key);
     kci_wipe(key, sizeof key);
+    if (!o.raw) kci_chunked_commitment(hdr + HDR_BYTES, &k, hdr + 28);
 
     FILE *in = fopen(o.in, "rb");
     if (!in) { fail("cannot open input", o.in); goto out; }
     if (tmp_open(&t, o.out)) goto out;
-    if (fwrite(hdr, 1, HDR_BYTES, t.f) != HDR_BYTES) { fail("write error", o.out); goto out; }
+    if (fwrite(hdr, 1, hlen, t.f) != hlen) { fail("write error", o.out); goto out; }
 
-    if (o.raw) kci_raw_init(&s, &k, hdr + 28);
-    else       kci_aead_init(&a, &k, hdr + 28, hdr, HDR_BYTES);   /* the header is the AAD */
-    for (;;) {
-        size_t n = fread(inbuf, 1, CHUNK, in);
-        if (n == 0) break;
-        int r = o.raw ? kci_stream_xor(&s, outbuf, inbuf, n) : kci_aead_encrypt_update(&a, outbuf, inbuf, n);
-        if (r != KCI_OK) { fail("input too large for one KCI-20 message (256 GiB limit)", o.in); goto out; }
-        if (fwrite(outbuf, 1, n, t.f) != n) { fail("write error", o.out); goto out; }
+    if (o.raw) {
+        kci_raw_init(&s, &k, hdr + 28);
+        for (;;) {
+            size_t n = fread(inbuf, 1, CHUNK, in);
+            if (n == 0) break;
+            if (kci_stream_xor(&s, outbuf, inbuf, n) != KCI_OK) { fail("input too large for one raw KCI-20 message (256 GiB limit)", o.in); goto out; }
+            if (fwrite(outbuf, 1, n, t.f) != n) { fail("write error", o.out); goto out; }
+        }
+    } else {
+        /* chunks of exactly CHUNK bytes, then a final chunk of 0 .. CHUNK-1 bytes; each is sealed with the header as AAD.
+           One byte of look-ahead tells whether a full chunk is the last data (then an empty final chunk follows). */
+        kci_chunked_init(&a, &k, hdr + 28);
+        size_t have = 0;
+        for (;;) {
+            size_t n = fread(inbuf + have, 1, CHUNK + 1 - have, in);
+            have += n;
+            if (have <= CHUNK) {                                  /* EOF inside this chunk: it is the final one */
+                if (ferror(in)) { fail("read error", o.in); goto out; }
+                if (n != 0 && !feof(in)) continue;
+                if (have == CHUNK) {                              /* a full chunk is never final: seal it, then an empty final */
+                    if (kci_chunked_seal(&a, outbuf, tag, inbuf, CHUNK, hdr, hlen, 0) != KCI_OK) { fail("input too large (2^32 chunks)", o.in); goto out; }
+                    if (fwrite(outbuf, 1, CHUNK, t.f) != CHUNK || fwrite(tag, 1, KCI_TAG_BYTES, t.f) != KCI_TAG_BYTES) { fail("write error", o.out); goto out; }
+                    have = 0;
+                }
+                if (kci_chunked_seal(&a, outbuf, tag, inbuf, have, hdr, hlen, 1) != KCI_OK) { fail("input too large (2^32 chunks)", o.in); goto out; }
+                if (fwrite(outbuf, 1, have, t.f) != have || fwrite(tag, 1, KCI_TAG_BYTES, t.f) != KCI_TAG_BYTES) { fail("write error", o.out); goto out; }
+                break;
+            }
+            if (kci_chunked_seal(&a, outbuf, tag, inbuf, CHUNK, hdr, hlen, 0) != KCI_OK) { fail("input too large (2^32 chunks)", o.in); goto out; }
+            if (fwrite(outbuf, 1, CHUNK, t.f) != CHUNK || fwrite(tag, 1, KCI_TAG_BYTES, t.f) != KCI_TAG_BYTES) { fail("write error", o.out); goto out; }
+            inbuf[0] = inbuf[CHUNK]; have = 1;
+        }
     }
     if (ferror(in)) { fail("read error", o.in); goto out; }
-    if (!o.raw) {
-        kci_aead_encrypt_final(&a, tag);
-        if (fwrite(tag, 1, KCI_TAG_BYTES, t.f) != KCI_TAG_BYTES) { fail("write error", o.out); goto out; }
-    }
     rc = tmp_commit(&t, o.out);
 out:
     if (rc != EXIT_OK && t.f) tmp_discard(&t);
     if (in) fclose(in);
-    kci_key_wipe(&k); kci_wipe(&a, sizeof a); kci_stream_wipe(&s);
+    kci_key_wipe(&k); kci_chunked_wipe(&a); kci_stream_wipe(&s);
     kci_wipe(inbuf, sizeof inbuf); kci_wipe(outbuf, sizeof outbuf);
     return rc;
 }
@@ -253,7 +283,7 @@ static int cmd_dec(int argc, char **argv)
     o.in = pos[0]; o.out = pos[1];
     if (!o.force && plat_exists(o.out)) return fail("output exists (use -f to overwrite)", o.out);
 
-    uint8_t hdr[HDR_BYTES], key[KCI_KEY_BYTES];
+    uint8_t hdr[AEAD_HDR_BYTES], key[KCI_KEY_BYTES];
     FILE *in = fopen(o.in, "rb");
     if (!in) return fail("cannot open input", o.in);
     if (fread(hdr, 1, HDR_BYTES, in) != HDR_BYTES || memcmp(hdr, "KCI", 3) != 0) {
@@ -263,15 +293,21 @@ static int cmd_dec(int argc, char **argv)
         fclose(in);
         return fail(hdr[3] == 1 ? "file was made by KCI-20 v0.3 (format 1), which this version cannot decrypt"
                   : hdr[3] == 2 ? "file was made by KCI-20 v0.4 (format 2), which this version cannot decrypt"
+                  : hdr[3] == 3 ? "file was made by KCI-20 v0.5 (format 3), which this version cannot decrypt"
                                 : "unsupported KCI-20 file format version", o.in);
     }
     const int mode = hdr[4], kdf = hdr[5];
     const uint32_t iter = get32(hdr + 8);
-    int zero_salt = 1;
+    int zero_salt = 1, zero_pad = 1;
     for (int i = 12; i < 28; i++) zero_salt &= hdr[i] == 0;
-    if ((mode != MODE_AEAD && mode != MODE_RAW) || (kdf != KDF_NONE && kdf != KDF_PBKDF2) || hdr[6] || hdr[7] ||
-        (kdf == KDF_NONE && (iter != 0 || !zero_salt))) {
+    for (int i = 28 + KCI_CHUNK_PREFIX_BYTES; i < 40; i++) zero_pad &= hdr[i] == 0;
+    if ((mode != MODE_AEAD && mode != MODE_RAW) || (kdf != KDF_NONE && kdf != KDF_PBKDF2) || hdr[7] ||
+        hdr[6] != (mode == MODE_AEAD ? CHUNK_LOG2 : 0) || (mode == MODE_AEAD && !zero_pad) ||
+        (kdf == KDF_NONE && iter != 0) || (kdf == KDF_NONE && mode == MODE_RAW && !zero_salt)) {
         fclose(in); return fail("unsupported or corrupt header", o.in);
+    }
+    if (mode == MODE_AEAD && fread(hdr + HDR_BYTES, 1, KCI_COMMIT_BYTES, in) != KCI_COMMIT_BYTES) {
+        fclose(in); return fail("file is truncated", o.in);
     }
     if (kdf == KDF_PBKDF2 && (iter < KCI_KDF_MIN_ITERATIONS || iter > KDF_MAX_ITER)) {
         fclose(in); return fail("header asks for an iteration count outside the accepted range", o.in);
@@ -298,9 +334,22 @@ static int cmd_dec(int argc, char **argv)
     }
 
     int rc = EXIT_ERR;
-    kci_key k; kci_aead_ctx a; kci_stream s; tmpout_t t = { "", NULL };
+    kci_key k; kci_chunked_ctx a; kci_stream s; tmpout_t t = { "", NULL };
+    memset(&a, 0, sizeof a); memset(&s, 0, sizeof s);
+    if (mode == MODE_AEAD) { uint8_t sub[KCI_KEY_BYTES]; kci_file_subkey(sub, key, hdr + 12); memcpy(key, sub, sizeof key); kci_wipe(sub, sizeof sub); }
     kci_key_setup(&k, key);
     kci_wipe(key, sizeof key);
+    if (mode == MODE_AEAD) {                                      /* key commitment first (D-049, D-056): wrong key stops here */
+        uint8_t cm[KCI_COMMIT_BYTES];
+        kci_chunked_commitment(cm, &k, hdr + 28);
+        const int bad = kci_ct_memcmp(cm, hdr + HDR_BYTES, KCI_COMMIT_BYTES);
+        kci_wipe(cm, sizeof cm);
+        if (bad) {
+            fprintf(stderr, "%s: authentication failed: wrong key or password, or the file was modified; no output written\n", prog);
+            rc = EXIT_AUTH;
+            goto out;
+        }
+    }
     if (tmp_open(&t, o.out)) goto out;
 
     if (mode == MODE_RAW) {
@@ -312,26 +361,32 @@ static int cmd_dec(int argc, char **argv)
             if (fwrite(outbuf, 1, n, t.f) != n) { fail("write error", o.out); goto out; }
         }
     } else {
-        /* stream through, always holding back the last 16 bytes: they are the tag */
-        size_t have = 0;
-        kci_aead_init(&a, &k, hdr + 28, hdr, HDR_BYTES);
+        /* chunk = CHUNK bytes + tag, except the final one (0 .. CHUNK-1 bytes + tag). A record of full size is never final;
+           the stream must end with a short record, else it was truncated at a chunk boundary. Every chunk is verified before
+           its plaintext is written, and the output only replaces OUT once the final chunk verified. */
+        kci_chunked_init(&a, &k, hdr + 28);
+        const size_t rec = CHUNK + KCI_TAG_BYTES;
         for (;;) {
-            size_t n = fread(inbuf + have, 1, sizeof inbuf - have, in);
-            if (n == 0) break;
-            have += n;
-            if (have > KCI_TAG_BYTES) {
-                size_t body = have - KCI_TAG_BYTES;
-                if (kci_aead_decrypt_update(&a, outbuf, inbuf, body) != KCI_OK) { fail("input too large", o.in); goto out; }
-                if (fwrite(outbuf, 1, body, t.f) != body) { fail("write error", o.out); goto out; }
-                memmove(inbuf, inbuf + body, KCI_TAG_BYTES);
-                have = KCI_TAG_BYTES;
+            size_t have = 0, n;
+            while (have < rec && (n = fread(inbuf + have, 1, rec - have, in)) > 0) have += n;
+            if (ferror(in)) { fail("read error", o.in); goto out; }
+            const int last = have < rec;
+            if (have < KCI_TAG_BYTES) {
+                fprintf(stderr, "%s: authentication failed: the file is truncated; no output written\n", prog);
+                rc = EXIT_AUTH;
+                goto out;
             }
-        }
-        if (have < KCI_TAG_BYTES) { fail("file is truncated", o.in); goto out; }
-        if (kci_aead_decrypt_final(&a, inbuf) != KCI_OK) {
-            fprintf(stderr, "%s: authentication failed: wrong key or password, or the file was modified; no output written\n", prog);
-            rc = EXIT_AUTH;
-            goto out;
+            const size_t body = have - KCI_TAG_BYTES;
+            const int r = kci_chunked_open(&a, outbuf, inbuf, body, inbuf + body, hdr, AEAD_HDR_BYTES, last);
+            if (r == KCI_ERR_LIMIT) { fail("input too large (2^32 chunks)", o.in); goto out; }
+            if (r != KCI_OK) {
+                fprintf(stderr, "%s: authentication failed in chunk %llu: the file was modified, reordered or truncated; no output written\n",
+                        prog, (unsigned long long)a.next);
+                rc = EXIT_AUTH;
+                goto out;
+            }
+            if (body && fwrite(outbuf, 1, body, t.f) != body) { fail("write error", o.out); goto out; }
+            if (last) break;
         }
     }
     if (ferror(in)) { fail("read error", o.in); goto out; }
@@ -339,7 +394,7 @@ static int cmd_dec(int argc, char **argv)
 out:
     if (rc != EXIT_OK && t.f) tmp_discard(&t);
     fclose(in);
-    kci_key_wipe(&k); kci_wipe(&a, sizeof a); kci_stream_wipe(&s);
+    kci_key_wipe(&k); kci_chunked_wipe(&a); kci_stream_wipe(&s);
     kci_wipe(inbuf, sizeof inbuf); kci_wipe(outbuf, sizeof outbuf);
     return rc;
 }

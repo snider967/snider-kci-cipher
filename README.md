@@ -40,6 +40,7 @@ build/kci dec -k my.key secret.kci secret.txt
 build/kci enc secret.txt secret.kci          # prompts for a password (PBKDF2, 600 000 iterations)
 build/kci selftest && build/kci bench
 ```
-Files from v0.5 start with `KCI\x03`; files made by v0.4 (`KCI\x02`) or v0.3 (`KCI\x01`) cannot be decrypted by v0.5
-(new rotation table, specification §4.3).
+This branch builds `0.6.0-dev`: file format 4 (`KCI\x04`: 64 KiB chunks with their own tags, a key commitment and a per-file subkey,
+specification §7.1 and §10). Files from v0.5 (`KCI\x03`) and older are refused with a message saying which version made them. The
+v0.6 rotation table is not chosen yet, so `0.6.0-dev` files will not decrypt under the final v0.6.
 The original 2023 Python versions live in `legacy/python/`. Licensed under the Apache License 2.0 (`LICENSE`).

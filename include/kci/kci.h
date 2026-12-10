@@ -116,6 +116,38 @@ void kci_aead_encrypt_final(kci_aead_ctx *c, uint8_t tag[KCI_TAG_BYTES]);
 int  kci_aead_decrypt_update(kci_aead_ctx *c, uint8_t *pt, const uint8_t *ct, size_t len);
 int  kci_aead_decrypt_final(kci_aead_ctx *c, const uint8_t tag[KCI_TAG_BYTES]);   /* KCI_OK or KCI_ERR_AUTH */
 
+/* Chunked AEAD (spec v0.6 draft 7.1, file format 4; STREAM): a long message is split into chunks, each sealed with its own
+ * tag under nonce = prefix (7 bytes) || BE32(chunk index) || last-chunk flag, so a reader can release every chunk as soon as
+ * it verifies and still detects reordering, dropping and truncation (the final chunk carries the flag). Chunks may have any
+ * length; the file format uses KCI_CHUNK_BYTES. Never reuse a (key, prefix) pair: format 4 uses a fresh subkey per file.
+ * seal/open return KCI_ERR_LIMIT after the final chunk or past 2^32 chunks; open returns KCI_ERR_AUTH (writing nothing,
+ * not advancing) on a bad chunk. The context wipes its key copy after the final chunk; kci_chunked_wipe() wipes it early. */
+#define KCI_CHUNK_BYTES        65536
+#define KCI_CHUNK_PREFIX_BYTES 7
+#define KCI_COMMIT_BYTES       32
+#define KCI_FILE_SALT_BYTES    16
+
+typedef struct {
+    kci_key  key;
+    uint8_t  prefix[KCI_CHUNK_PREFIX_BYTES];
+    uint64_t next;                    /* index of the next chunk */
+    int      finished;                /* the final chunk has been sealed / opened */
+} kci_chunked_ctx;
+
+void kci_chunked_init(kci_chunked_ctx *c, const kci_key *k, const uint8_t prefix[KCI_CHUNK_PREFIX_BYTES]);
+int  kci_chunked_seal(kci_chunked_ctx *c, uint8_t *ct, uint8_t tag[KCI_TAG_BYTES], const uint8_t *pt, size_t len,
+                      const uint8_t *aad, size_t aad_len, int last);
+int  kci_chunked_open(kci_chunked_ctx *c, uint8_t *pt, const uint8_t *ct, size_t len, const uint8_t tag[KCI_TAG_BYTES],
+                      const uint8_t *aad, size_t aad_len, int last);
+void kci_chunked_wipe(kci_chunked_ctx *c);
+
+/* Key commitment (D-049, D-056): SHA-256("KCI-20 key commitment" || block(k, 0, prefix || FF FF FF FF || 02)). Stored in the
+ * format-4 header and compared (constant time) before any chunk is opened, so one file cannot decrypt under two keys. */
+void kci_chunked_commitment(uint8_t out[KCI_COMMIT_BYTES], const kci_key *k, const uint8_t prefix[KCI_CHUNK_PREFIX_BYTES]);
+
+/* Per-file subkey (D-057): HMAC-SHA256(key, "KCI-20 file subkey" || salt). Pass the result to kci_key_setup. */
+void kci_file_subkey(uint8_t sub[KCI_KEY_BYTES], const uint8_t key[KCI_KEY_BYTES], const uint8_t salt[KCI_FILE_SALT_BYTES]);
+
 /* Password -> 32-byte key (then call kci_key_setup, which shuffles the deck).
  * Returns KCI_ERR_PARAM if iterations < KCI_KDF_MIN_ITERATIONS or salt_len < KCI_KDF_MIN_SALT_BYTES. */
 int kci_kdf_password(uint8_t key[KCI_KEY_BYTES], const uint8_t *pw, size_t pw_len,

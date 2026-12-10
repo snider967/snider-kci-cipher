@@ -5,7 +5,7 @@ Run:  python3 -I tools/kci_ref.py          (checks + provisional KAT)
       python3 -I tools/kci_ref.py --search (re-derive the v0.3 loop rotation sets, kept as history; slow, ~1 min)
 The v0.5 rotation table (FROZEN) comes from tools/analysis/kci_rotsearch.c (spec section 4.3, D-027, D-034..D-036).
 """
-import os, random, struct, sys
+import hashlib, hmac, os, random, struct, sys
 
 M = 0xFFFFFFFF
 rotl = lambda x, n: ((x << n) | (x >> (32 - n))) & M
@@ -92,6 +92,22 @@ def aead_encrypt(block_fn, nonce, pt, aad):
     ks = b''.join(block_fn(c, nonce) for c in range(1, 1 + (len(pt) + 63) // 64))
     ct = bytes(a ^ b for a, b in zip(pt, ks))
     return ct, poly1305(otk, aead_mac_data(aad, ct))
+
+# ---------- chunked AEAD, key commitment, file subkey (spec v0.6 draft 7.1, format 4; D-050, D-056..D-058) ----------
+def file_subkey(key, salt):
+    """HMAC-SHA256(key, "KCI-20 file subkey" || salt), via the standard library."""
+    return hmac.new(key, b'KCI-20 file subkey' + salt, hashlib.sha256).digest()
+
+def chunk_nonce(prefix, idx, flag):
+    return prefix + struct.pack('>I', idx) + bytes([flag])
+
+def commitment(k, prefix):
+    """SHA-256("KCI-20 key commitment" || block(key, 0, prefix || FF FF FF FF || 02))."""
+    return hashlib.sha256(b'KCI-20 key commitment' + k.block(0, chunk_nonce(prefix, 0xFFFFFFFF, 2))).digest()
+
+def chunked_seal(k, prefix, chunks, aad):
+    """chunks: list of plaintext chunks (the last one is final). Returns [(ct, tag), ...]."""
+    return [aead_encrypt(k.block, chunk_nonce(prefix, i, 1 if i == len(chunks) - 1 else 0), c, aad) for i, c in enumerate(chunks)]
 
 # ---------- rotation-set search (reproducible, seeded by the loop table) ----------
 def _aval(rots, samples, seed=7):

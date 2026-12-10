@@ -271,6 +271,60 @@ static void test_aead_kats(void) {
     }
 }
 
+/* chunked AEAD (spec v0.6 draft 7.1): subkey, commitment and every chunk against the Python reference, then the STREAM
+   properties: reorder, a dropped final chunk, a flipped last flag, a bad tag (nothing written, no advance), use after final */
+static void test_chunked(void) {
+    uint8_t pool2[512], buf[200], tag[16], sub[32], commit[32];
+    memcpy(pool2, kat_pool_rn, 256); memcpy(pool2 + 256, kat_pool_rn, 256);
+    for (size_t i = 0; i < sizeof kat_chunkeds / sizeof kat_chunkeds[0]; i++) {
+        const struct kat_chunked *v = &kat_chunkeds[i];
+        const uint8_t *aad = v->aad_len ? kat_pool_rn + 256 - v->aad_len : NULL;
+        kci_file_subkey(sub, v->key, v->salt);
+        CHECK(memcmp(sub, v->subkey, 32) == 0, "chunked: file subkey %zu", i);
+        kci_key k; kci_key_setup(&k, sub);
+        kci_chunked_commitment(commit, &k, v->prefix);
+        CHECK(memcmp(commit, v->commit, 32) == 0, "chunked: commitment %zu", i);
+
+        kci_chunked_ctx c; kci_chunked_init(&c, &k, v->prefix);
+        size_t off = 0, cto = v->ct_off;
+        for (int j = 0; j < v->nchunks; j++) {
+            const int last = j == v->nchunks - 1;
+            CHECK(kci_chunked_seal(&c, buf, tag, pool2 + off, v->len[j], aad, v->aad_len, last) == KCI_OK, "chunked: seal %zu/%d", i, j);
+            CHECK(memcmp(buf, kat_chunked_cts + cto, v->len[j]) == 0 && memcmp(tag, v->tag[j], 16) == 0, "chunked: ct/tag %zu/%d", i, j);
+            off += v->len[j]; cto += v->len[j];
+        }
+        CHECK(kci_chunked_seal(&c, buf, tag, pool2, 1, NULL, 0, 0) == KCI_ERR_LIMIT, "chunked: seal after final refused %zu", i);
+
+        kci_chunked_init(&c, &k, v->prefix);
+        off = 0; cto = v->ct_off;
+        for (int j = 0; j < v->nchunks; j++) {
+            const int last = j == v->nchunks - 1;
+            const uint8_t *ct = kat_chunked_cts + cto;
+            if (v->len[j]) {                                             /* bad tag: refused, nothing written, no advance */
+                uint8_t bad[16]; memcpy(bad, v->tag[j], 16); bad[j % 16] ^= 0x40;
+                memset(buf, 0xA5, sizeof buf);
+                CHECK(kci_chunked_open(&c, buf, ct, v->len[j], bad, aad, v->aad_len, last) == KCI_ERR_AUTH && buf[0] == 0xA5,
+                      "chunked: bad tag refused %zu/%d", i, j);
+            }
+            CHECK(kci_chunked_open(&c, buf, ct, v->len[j], v->tag[j], aad, v->aad_len, !last) == KCI_ERR_AUTH,
+                  "chunked: flipped last flag refused %zu/%d", i, j);
+            CHECK(kci_chunked_open(&c, buf, ct, v->len[j], v->tag[j], aad, v->aad_len, last) == KCI_OK &&
+                  memcmp(buf, pool2 + off, v->len[j]) == 0, "chunked: open %zu/%d", i, j);
+            off += v->len[j]; cto += v->len[j];
+        }
+        CHECK(kci_chunked_open(&c, buf, kat_chunked_cts, 0, v->tag[0], NULL, 0, 1) == KCI_ERR_LIMIT, "chunked: open after final refused %zu", i);
+        if (v->nchunks >= 2) {                                           /* chunk 1 presented first: wrong index */
+            kci_chunked_init(&c, &k, v->prefix);
+            CHECK(kci_chunked_open(&c, buf, kat_chunked_cts + v->ct_off + v->len[0], v->len[1], v->tag[1], aad, v->aad_len,
+                                   v->nchunks == 2) == KCI_ERR_AUTH, "chunked: reordered chunk refused %zu", i);
+        }
+        uint8_t p2[7]; memcpy(p2, v->prefix, 7); p2[6] ^= 1;
+        kci_chunked_commitment(sub, &k, p2);
+        CHECK(memcmp(sub, commit, 32) != 0, "chunked: commitment depends on the prefix %zu", i);
+        kci_chunked_wipe(&c); kci_key_wipe(&k);
+    }
+}
+
 /* streaming AEAD in uneven pieces must give the one-shot KATs */
 static void test_aead_streaming(void) {
     static const size_t pieces[] = { 1, 15, 16, 17, 63, 64, 65, 7 };
@@ -611,6 +665,7 @@ int main(void) {
     test_aead_kats();
     test_aead_streaming();
     test_aead_tamper();
+    test_chunked();
     test_aead_oneshot_matches_streaming();
     test_aead_limit_and_ctcmp();
     test_sha256();
