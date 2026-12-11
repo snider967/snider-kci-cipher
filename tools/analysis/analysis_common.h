@@ -31,11 +31,7 @@ static inline void sched_from_table(sched *S, const uint8_t table[KCI_LOOPS][4],
 }
 
 static inline void sched_from_deck(sched *S, const uint8_t deck[KCI_ROUNDS]) {
-    for (int r = 0; r < KCI_ROUNDS; r++) {
-        memcpy(S->rot[r], kci_loop_rot[deck[r]], 4);
-        S->rc[r] = kci_loop_packed[deck[r]] + (uint32_t)(r + 1) * KCI_PHI;
-    }
-    memcpy(S->c, kci_stack_const, sizeof S->c);
+    sched_from_table(S, kci_loop_rot, deck);
 }
 
 static inline void sched_chacha(sched *S) {

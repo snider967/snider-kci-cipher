@@ -1,7 +1,7 @@
 # KCI-20 cross-platform build (tested in CI: Linux, macOS, ctest). The Makefile is the main build.
 # Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
 cmake_minimum_required(VERSION 3.16)
-project(kci VERSION 0.4.0 LANGUAGES C)
+project(kci VERSION 0.5.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -22,14 +22,17 @@ add_library(kci STATIC
     src/util/kci_wipe.c)
 target_include_directories(kci PUBLIC include)
 
+# the Makefile's warning set, for every target
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(kci PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    set(KCI_WARNINGS -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes)
 elseif(MSVC)
-    target_compile_options(kci PRIVATE /W4)
+    set(KCI_WARNINGS /W4)
 endif()
+target_compile_options(kci PRIVATE ${KCI_WARNINGS})
 
 add_executable(kci_cli cli/kci.c cli/platform.c)
 set_target_properties(kci_cli PROPERTIES OUTPUT_NAME kci)
+target_compile_options(kci_cli PRIVATE ${KCI_WARNINGS})
 target_link_libraries(kci_cli PRIVATE kci)
 if(WIN32)
     target_link_libraries(kci_cli PRIVATE bcrypt)
@@ -38,6 +41,7 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     add_executable(test_kci tests/test_kci.c)
+    target_compile_options(test_kci PRIVATE ${KCI_WARNINGS})
     target_link_libraries(test_kci PRIVATE kci)
     add_test(NAME test_kci COMMAND test_kci)
 endif()

@@ -80,6 +80,16 @@ def main():
     w('/* raw mode (kci_raw_init): same key, nonce and plaintext as kat_stream_ct, raw-mode constants */')
     w(f'static const uint8_t kat_raw_ct[{n}] = {carr(ct_raw)};\n')
 
+    # 3c. spec section 11 vectors (kci_ref asserts its own hex first)
+    K.check_spec_vectors()
+    w('/* spec section 11: raw stream (key 00..1f, RFC nonce, counters 1-2) and the AEAD vector */')
+    w(f'static const uint8_t kat_spec_raw128[128] = {carr(K.SPEC11_RAW128)};')
+    w(f'static const uint8_t kat_spec_aead_nonce[12] = {carr(K.SPEC11_AEAD_NONCE)};')
+    w(f'static const uint8_t kat_spec_aead_aad[{len(K.SPEC11_AEAD_AAD)}] = {carr(K.SPEC11_AEAD_AAD)};')
+    w(f'static const uint8_t kat_spec_aead_pt[{len(K.SPEC11_AEAD_PT)}] = {carr(K.SPEC11_AEAD_PT)};')
+    w(f'static const uint8_t kat_spec_aead_ct[{len(K.SPEC11_AEAD_CT)}] = {carr(K.SPEC11_AEAD_CT)};')
+    w(f'static const uint8_t kat_spec_aead_tag[16] = {carr(K.SPEC11_AEAD_TAG)};\n')
+
     # 4. ChaCha-mode kernel cross-check: RFC 8439 2.3.2 block + 300-byte keystream checked against OpenSSL
     rfc_key = bytes(range(32)); rfc_nonce = bytes.fromhex('000000090000004a00000000')
     rfc = chacha_block(rfc_key, 1, rfc_nonce)

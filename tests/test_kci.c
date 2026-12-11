@@ -60,7 +60,7 @@ static void test_block_kats(void) {
         const struct kat_block *v = &kat_blocks[i];
         uint8_t deck[KCI_ROUNDS], out[64];
         kci_key k;
-        kci_shuffle_deck(deck, v->key);
+        kci_deal_deck(deck, v->key);
         CHECK(memcmp(deck, v->deck, KCI_ROUNDS) == 0, "deck mismatch, vector %zu", i);
         kci_key_setup(&k, v->key);
         for (int r = 0; r < KCI_ROUNDS; r++) {
@@ -386,6 +386,28 @@ static void test_aead_oneshot_matches_streaming(void) {
     kci_key_wipe(&k);
 }
 
+/* Spec section 11: raw stream (counters 1-2) and the AEAD vector, key 00..1f. */
+static void test_spec_vectors(void) {
+    static const uint8_t zero[128] = {0};
+    uint8_t key[32], buf[128], tag[16];
+    kci_key k; kci_stream s;
+    for (int i = 0; i < 32; i++) key[i] = (uint8_t)i;
+    kci_key_setup(&k, key);
+    kci_raw_init(&s, &k, kat_blocks[0].nonce);
+    CHECK(kci_stream_xor(&s, buf, zero, sizeof buf) == KCI_OK && memcmp(buf, kat_spec_raw128, sizeof buf) == 0,
+          "spec 11 raw stream");
+    kci_stream_wipe(&s);
+
+    uint8_t ct[sizeof kat_spec_aead_pt], pt[sizeof kat_spec_aead_pt];
+    CHECK(kci_aead_encrypt(ct, tag, kat_spec_aead_pt, sizeof ct, kat_spec_aead_aad, sizeof kat_spec_aead_aad, &k,
+                           kat_spec_aead_nonce) == KCI_OK &&
+          memcmp(ct, kat_spec_aead_ct, sizeof ct) == 0 && memcmp(tag, kat_spec_aead_tag, 16) == 0, "spec 11 AEAD encrypt");
+    CHECK(kci_aead_decrypt(pt, kat_spec_aead_ct, sizeof pt, kat_spec_aead_tag, kat_spec_aead_aad,
+                           sizeof kat_spec_aead_aad, &k, kat_spec_aead_nonce) == KCI_OK &&
+          memcmp(pt, kat_spec_aead_pt, sizeof pt) == 0, "spec 11 AEAD decrypt");
+    kci_key_wipe(&k);
+}
+
 static void test_aead_limit_and_ctcmp(void) {
     kci_key k; uint8_t tag[16] = {0}, b[1] = {0};
     kci_key_setup(&k, kat_stream_key);
@@ -395,6 +417,20 @@ static void test_aead_limit_and_ctcmp(void) {
         CHECK(kci_aead_decrypt(b, b, (size_t)KCI_MAX_MSG_BYTES + 1, tag, NULL, 0, &k, kat_stream_nonce) == KCI_ERR_LIMIT,
               "decrypt over the length limit");
     }
+    /* streaming: the running total is checked; nothing is written past the limit */
+    kci_aead_ctx c; uint8_t in[16] = {0}, out[16];
+    for (int dir = 0; dir < 2; dir++) {
+        kci_aead_init(&c, &k, kat_stream_nonce, NULL, 0);
+        c.len = KCI_MAX_MSG_BYTES - 8;
+        memset(out, 0xa5, sizeof out);
+        int rc = dir ? kci_aead_decrypt_update(&c, out, in, 9) : kci_aead_encrypt_update(&c, out, in, 9);
+        int untouched = 1;
+        for (size_t j = 0; j < sizeof out; j++) untouched &= out[j] == 0xa5;
+        CHECK(rc == KCI_ERR_LIMIT && untouched && c.len == KCI_MAX_MSG_BYTES - 8,
+              "streaming %s update over the length limit", dir ? "decrypt" : "encrypt");
+        kci_wipe(&c, sizeof c);
+    }
+    kci_key_wipe(&k);
     static const uint8_t x[5] = {1,2,3,4,5}, y[5] = {1,2,3,4,6};
     CHECK(kci_ct_memcmp(x, x, 5) == 0 && kci_ct_memcmp(x, y, 5) == -1 && kci_ct_memcmp(x, y, 0) == 0, "kci_ct_memcmp");
 }
@@ -593,6 +629,32 @@ static void test_wipe(void) {
     const uint8_t *p = (const uint8_t *)&k; int nonzero = 0;
     for (size_t i = 0; i < sizeof k; i++) nonzero |= p[i];
     CHECK(nonzero == 0, "kci_key_wipe leaves bytes");
+
+    static const uint8_t aad[7] = {1, 2, 3, 4, 5, 6, 7};
+    kci_stream s; uint8_t b[100] = {0}, ct[100], tag[16] = {0};
+    kci_key_setup(&k, kat_stream_key);
+    kci_raw_init(&s, &k, kat_stream_nonce);
+    kci_stream_xor(&s, b, b, sizeof b);
+    kci_stream_wipe(&s);
+    p = (const uint8_t *)&s; nonzero = 0;
+    for (size_t i = 0; i < sizeof s; i++) nonzero |= p[i];
+    CHECK(nonzero == 0, "kci_stream_wipe leaves bytes");
+
+    /* the final calls wipe the AEAD context: after encrypt, after a good decrypt and after a failed one */
+    for (int f = 0; f < 3; f++) {
+        kci_aead_ctx c;
+        kci_aead_init(&c, &k, kat_stream_nonce, aad, sizeof aad);
+        if (f == 0) { kci_aead_encrypt_update(&c, ct, b, sizeof b); kci_aead_encrypt_final(&c, tag); }
+        else {
+            kci_aead_decrypt_update(&c, b, ct, sizeof b);
+            if (f == 2) tag[0] ^= 1;
+            CHECK(kci_aead_decrypt_final(&c, tag) == (f == 1 ? KCI_OK : KCI_ERR_AUTH), "decrypt_final result (case %d)", f);
+        }
+        p = (const uint8_t *)&c; nonzero = 0;
+        for (size_t i = 0; i < sizeof c; i++) nonzero |= p[i];
+        CHECK(nonzero == 0, "AEAD final leaves context bytes (case %d)", f);
+    }
+    kci_key_wipe(&k);
 }
 
 int main(void) {
@@ -612,6 +674,7 @@ int main(void) {
     test_aead_streaming();
     test_aead_tamper();
     test_aead_oneshot_matches_streaming();
+    test_spec_vectors();
     test_aead_limit_and_ctcmp();
     test_sha256();
     test_hmac_sha256();

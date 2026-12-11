@@ -40,7 +40,7 @@ static void setup(const char *cipher, int rounds, uint64_t seed)
     if (!strcmp(cipher, "chacha")) sched_chacha(&S);
     else if (!strcmp(cipher, "kci")) {
         uint8_t deck[KCI_ROUNDS];
-        kci_shuffle_deck(deck, key);
+        kci_deal_deck(deck, key);
         sched_from_deck(&S, deck);
         for (int i = 0; i < 4; i++) S.c[i] = kci_raw_const[i];
     } else { fprintf(stderr, "cipher must be kci or chacha\n"); exit(2); }

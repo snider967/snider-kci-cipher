@@ -67,14 +67,14 @@ static void key_from_rng(uint8_t key[32], uint64_t *rs)
 static void kci_sched_of_key(sched *S, const uint8_t key[32])
 {
     uint8_t deck[KCI_ROUNDS];
-    kci_shuffle_deck(deck, key);
+    kci_deal_deck(deck, key);
     sched_from_deck(S, deck);
 }
 
 static int deck_of_key_packed(const uint8_t key[32], uint64_t *packed)
 {
     uint8_t deck[KCI_ROUNDS];
-    kci_shuffle_deck(deck, key);
+    kci_deal_deck(deck, key);
     uint64_t p = 0;
     for (int r = 0; r < KCI_ROUNDS; r++) p |= (uint64_t)deck[r] << (3 * r);
     *packed = p;
@@ -422,7 +422,7 @@ static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys, int P)
     for (int k = 0; k < nkeys; k++) {
         uint8_t key[32], deck[KCI_ROUNDS];
         key_from_rng(key, &rs);
-        kci_shuffle_deck(deck, key);
+        kci_deal_deck(deck, key);
         int truth = 0;
         for (int r = 0; r < D; r++) truth |= deck[P + r] << (3 * r);
         sched S; sched_from_deck(&S, deck);
@@ -763,7 +763,7 @@ static void cmd_pnbtail(int R, int r, int logn, int d0, int d1)
     for (int d = 0; d < d1; d++) {
         uint8_t key[32]; key_from_rng(key, &rs);
         if (d < d0) continue;
-        uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+        uint8_t deck[KCI_ROUNDS]; kci_deal_deck(deck, key);
         sched_from_deck(&I.fixed, deck);
         char nm[32]; snprintf(nm, sizeof nm, "kci_deck%d", d);
         printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
@@ -794,7 +794,7 @@ static void cmd_pnbrepeat(int R, int r, int logn, int logg, uint64_t seedx, int 
         if (*end || d < 0 || d > 65535) { fprintf(stderr, "pnbrepeat: bad instance '%s'\n", list[a]); exit(2); }
         uint64_t rs = 0xdec4; uint8_t key[32];
         for (long k = 0; k <= d; k++) key_from_rng(key, &rs);
-        uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+        uint8_t deck[KCI_ROUNDS]; kci_deal_deck(deck, key);
         sched_from_deck(&I.fixed, deck);
         char nm[32]; snprintf(nm, sizeof nm, "kci_deck%ld", d);
         printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
@@ -880,7 +880,7 @@ static void cmd_pnbtopk(int R, int r, int logn, int logg, int k, int nlist, char
             if (*end || d < 0 || d > 65535) { fprintf(stderr, "pnbtopk: bad instance '%s'\n", list[a]); exit(2); }
             uint64_t rs = 0xdec4; uint8_t key[32];
             for (long q = 0; q <= d; q++) key_from_rng(key, &rs);
-            uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+            uint8_t deck[KCI_ROUNDS]; kci_deal_deck(deck, key);
             sched_from_deck(&I.fixed, deck);
             snprintf(nm, sizeof nm, "kci_deck%ld", d); seed = 0x1000 + (uint64_t)d;
             printf("deck %s picks", nm); for (int q = 0; q < R; q++) printf(" %d", deck[q]); printf("\n");
@@ -1136,7 +1136,7 @@ static void cmd_relkey(long n)
                 key_from_rng(key, &rs); memcpy(key2, key, 32);
                 key2[i / 8] ^= (uint8_t)(1u << (i % 8));
                 if (two) key2[((i + 1) % 256) / 8] ^= (uint8_t)(1u << (((i + 1) % 256) % 8));
-                kci_shuffle_deck(d1, key); kci_shuffle_deck(d2, key2);
+                kci_deal_deck(d1, key); kci_deal_deck(d2, key2);
                 int pre = 0; while (pre < KCI_ROUNDS && d1[pre] == d2[pre]) pre++;
                 for (int j = 0; j < KCI_ROUNDS; j++) same[j] += d1[j] == d2[j];
                 p3 += pre >= 3; p6 += pre >= 6;

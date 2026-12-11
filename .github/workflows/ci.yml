@@ -64,6 +64,8 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q gcc-multilib
       - name: 32-bit x86 (gcc -m32)
         run: make BUILD=build-m32 CFLAGS="-O2 -m32" test
+      - name: analysis tools build
+        run: make analysis
       - name: CMake build + ctest
         run: |
           cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
