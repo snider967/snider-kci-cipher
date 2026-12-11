@@ -32,16 +32,15 @@ $(CLI): $(CLI_SRC) cli/platform.h $(LIB)
 	$(CC) $(CPPFLAGS) $(WARN) $(CFLAGS) $(CLI_SRC) $(LIB) -o $@
 
 test: $(TEST) $(CLI)
-	./$(TEST)
-	sh tests/cli_test.sh ./$(CLI)
+	$(TEST)
+	sh tests/cli_test.sh $(CLI)
 
 cli-test: $(CLI)
-	sh tests/cli_test.sh ./$(CLI)
+	sh tests/cli_test.sh $(CLI)
 
 # AddressSanitizer + UndefinedBehaviorSanitizer build in its own directory
 sanitize:
-	$(MAKE) BUILD=build-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
-	        LDFLAGS="-fsanitize=address,undefined" test
+	$(MAKE) BUILD=build-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" test
 
 # Security-analysis tools (spec section 12). Not part of `make test`.
 # OpenMP is optional: without it the tools run single-threaded.

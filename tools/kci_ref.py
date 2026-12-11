@@ -1,7 +1,8 @@
 """KCI-20 reference sketch, spec v0.5 (see the KCI-20 specification).
 
-Spec check only. KATs come from the portable C path. Experimental, unreviewed cipher.
-Run:  python3 -I tools/kci_ref.py          (checks + provisional KAT)
+Independent check of the spec: reproduces every section 11 test vector (asserted below), and tools/gen_vectors.py builds
+tests/kat_vectors.h from it. Experimental, unreviewed cipher.
+Run:  python3 -I tools/kci_ref.py          (checks + section 11 vectors)
       python3 -I tools/kci_ref.py --search (re-derive the v0.3 loop rotation sets, kept as history; slow, ~1 min)
 The v0.5 rotation table (FROZEN) comes from tools/analysis/kci_rotsearch.c (spec section 4.3, D-027, D-034..D-036).
 """
@@ -22,7 +23,7 @@ STACK_CONST = struct.unpack('<4I', b'KCI 256-bit loop')   # AEAD mode: MAC key b
 RAW_CONST   = struct.unpack('<4I', b'KCI 256-bit raw!')   # raw mode keystream (domain separation since v0.3, D-024)
 DECK_CONST  = struct.unpack('<4I', b'KCI shuffle deck')   # key setup (domain separation)
 CHACHA_CONST = struct.unpack('<4I', b'expand 32-byte k')  # cross-check build only
-SETUP_SCHED = [r % 8 for r in range(20)]                  # fixed public schedule used only to shuffle the deck
+SETUP_SCHED = [r % 8 for r in range(20)]                  # fixed public schedule used only to deal the deck
 
 def rc(r, s):
     return (PACKED[s] + (r + 1) * PHI) & M
@@ -49,7 +50,7 @@ def core(const, key, ctr, nonce, rots, rcs):
     s = list(const) + list(struct.unpack('<8I', key)) + [ctr] + list(struct.unpack('<3I', nonce))
     return [(a + b) & M for a, b in zip(perm(s, rots, rcs), s)]
 
-def shuffle_deck(key):
+def deal_deck(key):
     """Key setup: the secret loop schedule s_0..s_19 (3 bits each from words 0 and 1)."""
     w = core(DECK_CONST, key, 0, bytes(12), [LOOP_ROT[s] for s in SETUP_SCHED],
              [rc(r, s) for r, s in enumerate(SETUP_SCHED)])
@@ -58,7 +59,7 @@ def shuffle_deck(key):
 class Key:
     def __init__(self, key):
         self.key = key
-        self.deck = shuffle_deck(key)
+        self.deck = deal_deck(key)
         self.rots = [LOOP_ROT[s] for s in self.deck]
         self.rcs = [rc(r, s) for r, s in enumerate(self.deck)]
     def block(self, ctr, nonce):
@@ -131,6 +132,32 @@ FROZEN = [(8, 13, 16, 14), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2),
           (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)]
 LOOP_ROT = FROZEN
 
+# Spec section 11 test vectors (the hex is copied from the spec; check_spec_vectors() recomputes and asserts it)
+SPEC11_KEY = bytes(range(32))
+SPEC11_NONCE = bytes.fromhex('000000090000004a00000000')
+SPEC11_DECK = [5, 6, 4, 3, 0, 5, 2, 1, 7, 5, 6, 7, 5, 4, 2, 7, 5, 7, 7, 0]
+SPEC11_BLOCK1 = bytes.fromhex('b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c'
+                              '4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e')
+SPEC11_RAW128 = bytes.fromhex('9752f724cc0dbcda8e1083edec32153fc7c38a54bf98ccffb7d73cc0f13a91b3'
+                              '189a7f75b71b121d0f2668796774c6bcf2d3e3c74a7d13ff82d388369e8be054'
+                              '3447c9cfe6cd6c0c01eb8e8a714e0ea4235c6c4c48f733b68a94c5ac57ecb2d5'
+                              'cf81fc7e4c562854ebe3bb6a0dfe6b016b02ef2f5b2a979f3971b9545e590806')
+SPEC11_AEAD_NONCE = bytes.fromhex('a0a1a2a3a4a5a6a7a8a9aaab')
+SPEC11_AEAD_AAD = b'KCI-20 v0.5'
+SPEC11_AEAD_PT = b'Krark-Clan Ironworks: the key chooses the loops.'
+SPEC11_AEAD_CT = bytes.fromhex('9ee4ff8a2b2f4a30f4b6e010b72c12a0f721f75e35aef807978a192e55eae54f'
+                               'a2ea738a038be48cfb5b93b832501c6e')
+SPEC11_AEAD_TAG = bytes.fromhex('5f9aa2068e1fde3178524ff424cf2fee')
+
+def check_spec_vectors():
+    """Recompute the section 11 vectors; raises AssertionError on any mismatch."""
+    k = Key(SPEC11_KEY)
+    assert k.deck == SPEC11_DECK, 'section 11 deck'
+    assert k.block(1, SPEC11_NONCE) == SPEC11_BLOCK1, 'section 11 block'
+    assert k.block_raw(1, SPEC11_NONCE) + k.block_raw(2, SPEC11_NONCE) == SPEC11_RAW128, 'section 11 raw stream'
+    ct, tag = aead_encrypt(k.block, SPEC11_AEAD_NONCE, SPEC11_AEAD_PT, SPEC11_AEAD_AAD)
+    assert (ct, tag) == (SPEC11_AEAD_CT, SPEC11_AEAD_TAG), 'section 11 AEAD'
+
 if __name__ == '__main__':
     if '--search' in sys.argv:
         found = search_rotations()
@@ -151,7 +178,7 @@ if __name__ == '__main__':
     rnd = random.Random(3)
     counts = [0] * 8
     for _ in range(2000):
-        for s in shuffle_deck(bytes(rnd.getrandbits(8) for _ in range(32))): counts[s] += 1
+        for s in deal_deck(bytes(rnd.getrandbits(8) for _ in range(32))): counts[s] += 1
     print('loop pick counts over 2000 keys (ideal 5000 each):', counts)
     for R in (2, 3, 4, 20):
         tot = n = 0; mn = 512
@@ -166,5 +193,7 @@ if __name__ == '__main__':
         print(f'rounds={R:2}: mean flipped bits {tot/n:6.1f}/512 (ideal 256), min {mn}')
     k = Key(key)
     print('deck for key 00..1f:', k.deck)
-    print('provisional KCI-20 block, key 00..1f, nonce 000000090000004a00000000, ctr 1:')
+    print('KCI-20 block, key 00..1f, nonce 000000090000004a00000000, ctr 1:')
     print(k.block(1, nonce).hex())
+    check_spec_vectors()
+    print('section 11 vectors (deck, block, raw stream, AEAD): all match')

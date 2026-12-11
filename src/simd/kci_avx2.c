@@ -82,7 +82,7 @@ AVX2_FN static void make_sched(avx2_sched *S, const kci_key *k)
         o[3] = _mm256_permute2x128_si256(u3, u7, 0x20); o[7] = _mm256_permute2x128_si256(u3, u7, 0x31); \
     } while (0)
 
-/* Full-width wipe: kci_wipe goes byte by byte, which costs ~4 500 cycles for the 4.5 KB schedule (more than a 512-byte group). */
+/* Full-width wipe of 32-byte vectors, inlined into the kernel (kci_wipe is a library call: memset plus a compiler barrier). */
 AVX2_FN static void wipe256(void *p, size_t n32)
 {
     volatile __m256i *v = (volatile __m256i *)p;
@@ -137,7 +137,7 @@ AVX2_FN void kci_avx2_xor(uint8_t *out, const uint8_t *in, size_t len,
                 _mm256_storeu_si256((__m256i *)(out + 64 * j + 32), XOR(b, hi[j]));
             }
             len -= 512;
-            if (len == 0) break;
+            if (len == 0) { wipe256(lo, 8); wipe256(hi, 8); break; }
             ctr += 8; in += 512; out += 512;
             continue;
         }

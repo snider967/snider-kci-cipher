@@ -72,7 +72,7 @@ typedef struct {
     uint64_t           aad_len, len;
 } kci_aead_ctx;
 
-/* Key setup: shuffle the deck and expand it (spec 4.2). Constant-time in the key. */
+/* Key setup: deal the deck and expand it (spec 4.2). Constant-time in the key. */
 void kci_key_setup(kci_key *k, const uint8_t key[KCI_KEY_BYTES]);
 
 /* One 64-byte keystream block for (key, counter, nonce) (spec 4.3-4.5). */
@@ -116,7 +116,7 @@ void kci_aead_encrypt_final(kci_aead_ctx *c, uint8_t tag[KCI_TAG_BYTES]);
 int  kci_aead_decrypt_update(kci_aead_ctx *c, uint8_t *pt, const uint8_t *ct, size_t len);
 int  kci_aead_decrypt_final(kci_aead_ctx *c, const uint8_t tag[KCI_TAG_BYTES]);   /* KCI_OK or KCI_ERR_AUTH */
 
-/* Password -> 32-byte key (then call kci_key_setup, which shuffles the deck).
+/* Password -> 32-byte key (then call kci_key_setup, which deals the deck).
  * Returns KCI_ERR_PARAM if iterations < KCI_KDF_MIN_ITERATIONS or salt_len < KCI_KDF_MIN_SALT_BYTES. */
 int kci_kdf_password(uint8_t key[KCI_KEY_BYTES], const uint8_t *pw, size_t pw_len,
                      const uint8_t *salt, size_t salt_len, uint32_t iterations);

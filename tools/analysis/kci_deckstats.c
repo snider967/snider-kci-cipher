@@ -59,7 +59,7 @@ int main(int argc, char **argv) {
     long runs[KCI_ROUNDS + 1] = {0}, dist[9] = {0};
     for (long i = 0; i < nkeys; i++) {
         rand_key(key, &seed);
-        kci_shuffle_deck(d, key);
+        kci_deal_deck(d, key);
         for (int r = 0; r < KCI_ROUNDS; r++) pos[r][d[r]]++;
         for (int r = 0; r + 1 < KCI_ROUNDS; r++) pair[r][d[r] * 8 + d[r + 1]]++;
         runs[longest_run(d)]++;
@@ -111,8 +111,8 @@ int main(int argc, char **argv) {
             rand_key(key, &s2);
             memcpy(key2, key, 32);
             key2[b / 8] ^= (uint8_t)(1u << (b % 8));
-            kci_shuffle_deck(d, key);
-            kci_shuffle_deck(d2, key2);
+            kci_deal_deck(d, key);
+            kci_deal_deck(d2, key2);
             int e = equal_positions(d, d2);
             sum += e; hist[e]++;
         }
@@ -132,12 +132,12 @@ int main(int argc, char **argv) {
     /* 3. structured keys */
     printf("\n## 3. Structured keys\n");
     uint8_t decks[600][KCI_ROUNDS]; int nd = 0;
-    memset(key, 0, 32); kci_shuffle_deck(decks[nd++], key);
-    memset(key, 0xff, 32); kci_shuffle_deck(decks[nd++], key);
-    for (int b = 0; b < 256; b++) { memset(key, 0, 32); key[b / 8] = (uint8_t)(1u << (b % 8)); kci_shuffle_deck(decks[nd++], key); }
-    for (int v = 1; v < 255; v++) { memset(key, v, 32); kci_shuffle_deck(decks[nd++], key); }
+    memset(key, 0, 32); kci_deal_deck(decks[nd++], key);
+    memset(key, 0xff, 32); kci_deal_deck(decks[nd++], key);
+    for (int b = 0; b < 256; b++) { memset(key, 0, 32); key[b / 8] = (uint8_t)(1u << (b % 8)); kci_deal_deck(decks[nd++], key); }
+    for (int v = 1; v < 255; v++) { memset(key, v, 32); kci_deal_deck(decks[nd++], key); }
     for (int i = 0; i < 32; i++) key[i] = (uint8_t)i;
-    kci_shuffle_deck(decks[nd++], key);
+    kci_deal_deck(decks[nd++], key);
     printf("  zero key deck:   "); for (int r = 0; r < KCI_ROUNDS; r++) printf(" %d", decks[0][r]); printf("\n");
     printf("  0xff.. key deck: "); for (int r = 0; r < KCI_ROUNDS; r++) printf(" %d", decks[1][r]); printf("\n");
     printf("  00 01 .. 1f deck:"); for (int r = 0; r < KCI_ROUNDS; r++) printf(" %d", decks[nd - 1][r]); printf("\n");

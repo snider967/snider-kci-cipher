@@ -1,4 +1,4 @@
-/* kci: command-line tool for KCI-20 files (file format v1, spec section 10 / D-022).
+/* kci: command-line tool for KCI-20 files (file format 3, spec section 10).
  *
  * WARNING: KCI-20 is original, unreviewed cryptography. For research and fun; do not protect real data with it.
  *
@@ -109,7 +109,7 @@ static int read_key_file(const char *path, uint8_t key[KCI_KEY_BYTES])
     size_t n = fread(key, 1, KCI_KEY_BYTES, f);
     size_t m = fread(&extra, 1, 1, f);
     fclose(f);
-    if (n != KCI_KEY_BYTES || m != 0) { memset(key, 0, KCI_KEY_BYTES); return fail("key file must be exactly 32 bytes", path); }
+    if (n != KCI_KEY_BYTES || m != 0) { kci_wipe(key, KCI_KEY_BYTES); return fail("key file must be exactly 32 bytes", path); }
     return EXIT_OK;
 }
 
