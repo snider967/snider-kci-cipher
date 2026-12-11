@@ -5,6 +5,7 @@
 #     macOS minutes count 10x there)
 #   - every job has a short timeout; superseded runs are cancelled
 #   - no schedules, no caches, no uploaded artifacts or packages, no third-party actions, no secrets
+# Compiler warnings are errors here (-Werror on top of the Makefile's warning set); generated files must be up to date.
 # macOS runs in macos.yml (main and manual runs only): GitHub's macOS arm64 runners are often not acquired for 15+ minutes.
 # Copyright 2026 snider967. Licensed under the Apache License, Version 2.0.
 name: ci
@@ -46,12 +47,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: make test
-        run: make CC=${{ matrix.cc }} test
+      - name: make test (warnings are errors)
+        run: make CC=${{ matrix.cc }} CFLAGS="-O2 -Werror" test
       - name: make sanitize (ASan + UBSan)
         run: make CC=${{ matrix.cc }} sanitize
       - name: portable paths (no SIMD, no __int128)
-        run: make CC=${{ matrix.cc }} BUILD=build-portable CFLAGS="-O2 -DKCI_NO_SIMD -DKCI_NO_INT128" test
+        run: make CC=${{ matrix.cc }} BUILD=build-portable CFLAGS="-O2 -Werror -DKCI_NO_SIMD -DKCI_NO_INT128" test
 
   variants:
     needs: cost-guard
@@ -63,7 +64,12 @@ jobs:
       - name: install 32-bit toolchain
         run: sudo apt-get update -q && sudo apt-get install -y -q gcc-multilib
       - name: 32-bit x86 (gcc -m32)
-        run: make BUILD=build-m32 CFLAGS="-O2 -m32" test
+        run: make BUILD=build-m32 CFLAGS="-O2 -Werror -m32" test
+      - name: spec section 11 vectors and generated test vectors are current
+        run: |
+          python3 -I tools/kci_ref.py
+          make vectors
+          git diff --exit-code tests/kat_vectors.h
       - name: analysis tools build
         run: make analysis
       - name: CMake build + ctest
