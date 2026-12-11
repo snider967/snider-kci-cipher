@@ -27,8 +27,8 @@ jobs:
     name: test (macos-arm64-clang)
     steps:
       - uses: actions/checkout@v4
-      - name: make test
-        run: make CC=clang test
+      - name: make test (warnings are errors)
+        run: make CC=clang CFLAGS="-O2 -Werror" test
       - name: make sanitize (ASan + UBSan)
         run: make CC=clang sanitize
       - name: portable paths (no SIMD, no __int128)
