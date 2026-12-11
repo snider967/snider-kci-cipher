@@ -1,0 +1,14 @@
+date,2026-12-11T08:59:05-04:00
+kernel,6.8.0-155-generic
+loadavg_start,1.74 1.18 0.82 1/1467 179367
+git_new,f38fa75e85d06bbaaacfa987ddc089f8629f0854 + working tree
+git_old,f38fa75e85d06bbaaacfa987ddc089f8629f0854
+runs,5
+experiment,none
+title,Code-quality review: AVX2 keystream wipe on the whole-group exit
+rounds,60
+batch_ms,4
+ct_n,5000000
+newflags,
+loadavg_end,1.92 1.82 1.42 1/1412 181628
+date_end,2026-12-11T09:12:01-04:00
