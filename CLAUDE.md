@@ -12,3 +12,12 @@ Local markdown under `.scratch/` (git-ignored; the repo is public). See `docs/ag
 ### Domain docs
 
 Single-context: `GLOSSARY.md` at the root; the spec is normative. See `docs/agents/domain.md`.
+
+## GBrain Configuration (configured by /setup-gbrain)
+- Mode: local-stdio
+- Engine: pglite
+- Config file: ~/.gbrain/config.json (mode 0600)
+- Setup date: 2026-12-14
+- MCP registered: Claude Code
+- Artifacts sync: full
+- Current repo policy: read-write
