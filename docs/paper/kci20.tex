@@ -431,7 +431,7 @@ noisy estimates is biased low against ChaCha20's one estimate. A later re-measur
 35 of the 41 weak decks within 0.6 bit, all below ChaCha20; 6 rose by 3.4--55 bits because the fresh search chose
 another differential. We give each cost a 95\% interval from the sampling error of its final bias ($2^{24}$ samples) and
 test the 41 against ChaCha20 ($2^{141.5}$, interval $141.2$--$141.8$) with Holm and Benjamini--Hochberg corrections (E-022,
-analysis pre-registered, \texttt{tools/analysis/pnb\_ci.py}): 30 stay significantly cheaper under Holm, 31 under
+analysis pre-registered, \texttt{tools/analysis/pnb\_ci.py}): 30 stay significantly cheaper under Holm and under
 Benjamini--Hochberg. These intervals cover only the bias measurement; the search's choice of differential and PNB set is the
 larger uncertainty, and ChaCha20 was searched with a single seed. Each figure is therefore an upper bound on the cost of the
 attack, never a lower bound on any attack: the search picks one of several near-tied differentials, and others can need far
@@ -677,8 +677,8 @@ E19-4 & no deck more than 5 bits below ChaCha20's new cost & missed as written (
 E19-5 & deck unknown: unmeasurable & met\\
 E22-1 & cost interval half-width $\le0.6$ bit within 10 bits of ChaCha20 & \textbf{missed} (0.92, 0.64)\\
 E22-2 & 10--20 of the 41 weak decks survive Holm & \textbf{missed} (30)\\
-E22-3 & Benjamini--Hochberg count $\ge$ Holm count and $\le25$ & \textbf{missed} (31)\\
-E22-4 & mean re-run shift over the 41 in $(0,+3]$ bits & met (+2.94; median 0)\\
+E22-3 & Benjamini--Hochberg count $\ge$ Holm count and $\le25$ & \textbf{missed} (30)\\
+E22-4 & mean re-run shift over the 41 in $(0,+3]$ bits & met (+2.94; median $-0.01$)\\
 \bottomrule
 \end{longtable}}
 

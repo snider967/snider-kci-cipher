@@ -87,13 +87,23 @@ class CliOnCommittedData(unittest.TestCase):
         self.assertLessEqual(holm_n, bh_n)
         self.assertLessEqual(bh_n, raw)
 
+    def test_e022_published_figures(self):
+        # Regression pin, not an independent check: the figures E-022 reports in docs/KCI-20-Evaluation.md and the paper,
+        # from the pre-registered method (costs recomputed from confirm_eps, delta-method SEs). A change here changes the docs.
+        self.assertEqual(self.v["stage2.chacha"], ["141.5", "ci95", "141.21", "141.84"])
+        self.assertEqual(self.v["stage2.holm_0.05"], ["30"])
+        self.assertEqual(self.v["stage2.bh_0.05"], ["30"])
+        self.assertEqual(self.v["stage2.shift_mean"], ["+2.94", "median", "-0.01"])
+        self.assertEqual(self.v["stage1.max_ci_halfwidth_within_10_bits"][0], "0.92")
+        self.assertEqual(self.v["stage2.max_ci_halfwidth_within_10_bits"][0], "0.64")
+
 
 class V06cIsFrozen(unittest.TestCase):
     """D-062: the v0.6 candidate table is frozen before its held-out evaluation. Every copy must equal the frozen record."""
 
     @classmethod
     def setUpClass(cls):
-        rec = dict(line.split(None, 1) for line in open(os.path.join(ROOT, "docs", "data", "v06c-frozen.txt"))
+        rec = dict(line.split(None, 1) for line in open(os.path.join(ROOT, "docs", "data", "v06c-frozen.txt"), encoding="utf-8")
                    if line.strip() and not line.startswith("#"))
         cls.table, cls.sha = rec["table"].strip(), rec["sha256"].strip()
 
@@ -103,14 +113,14 @@ class V06cIsFrozen(unittest.TestCase):
 
     def test_c_copy(self):
         import re
-        src = open(os.path.join(ROOT, "tools", "analysis", "analysis_common.h")).read()
+        src = open(os.path.join(ROOT, "tools", "analysis", "analysis_common.h"), encoding="utf-8").read()
         body = re.search(r"kci_table_v06c\[KCI_LOOPS\]\[4\] = \{(.*?)\};", src, re.S).group(1)
         sets = re.findall(r"\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\}", body)
         self.assertEqual(";".join(",".join(s) for s in sets), self.table)
 
     def test_python_copy(self):
         import re
-        src = open(os.path.join(ROOT, "tools", "analysis", "kci_trails.py")).read()
+        src = open(os.path.join(ROOT, "tools", "analysis", "kci_trails.py"), encoding="utf-8").read()
         body = re.search(r"'v06c': \[(.*?)\],\n", src).group(1)
         sets = re.findall(r"\((\d+), (\d+), (\d+), (\d+)\)", body)
         self.assertEqual(";".join(",".join(s) for s in sets), self.table)
