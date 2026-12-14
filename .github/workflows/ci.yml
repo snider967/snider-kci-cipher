@@ -72,6 +72,8 @@ jobs:
           git diff --exit-code tests/kat_vectors.h
       - name: analysis tools build
         run: make analysis
+      - name: analysis tests (PNB statistics, frozen v06c table)
+        run: make analysis-test
       - name: CMake build + ctest
         run: |
           cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
