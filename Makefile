@@ -14,7 +14,7 @@ TEST    := $(BUILD)/test_kci
 CLI     := $(BUILD)/kci
 CLI_SRC := cli/kci.c cli/platform.c
 
-.PHONY: all test cli-test sanitize vectors analysis clean
+.PHONY: all test cli-test sanitize vectors analysis analysis-test clean
 
 all: $(LIB) $(TEST) $(CLI)
 
@@ -47,6 +47,10 @@ sanitize:
 OMP ?= -fopenmp
 ANWARN := -std=c11 -Wall -Wextra -Wpedantic   # no -Wconversion: these are statistics tools full of doubles
 analysis: $(BUILD)/kci_diffbias $(BUILD)/kci_deckstats $(BUILD)/kci_rotsearch $(BUILD)/kci_compare $(BUILD)/kci_keystream
+
+# Python analysis tests (statistics of the PNB costs, the frozen v06c table); stdlib only
+analysis-test:
+	python3 -I -m unittest discover -s tests/analysis
 
 # keystream for external batteries (PractRand stdin); TESTU01=<prefix> also builds kci_testu01 against a local TestU01 install
 TESTU01 ?=

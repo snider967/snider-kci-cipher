@@ -408,9 +408,9 @@ if r3best and r4back:
 r6 = swp_row(6, 3)
 if r6 and r6['meas'] and r6['cha']:
     w(f'| PNB key recovery, 6 rounds (log2 time; post-hoc optimised) | deck known: {min(r6["meas"]):.1f}–{max(r6["meas"]):.1f}; '
-      f'deck unknown: ≥ {min(r6["meas"]) + 18:.1f} | {r6["cha"]:.1f} | **level for the weakest deck, ahead for most; the deck adds 3 bits per round** (section 5.2) |')
+      f'deck unknown: ≥ {min(r6["meas"]) + 18:.1f} | {r6["cha"]:.1f} | **level for the weakest deck, ahead for most; in this attack each inverted round costs a 3-bit pick guess** (section 5.2; a cost estimate for the attack we ran, not a bound on all attacks) |')
 w(f'| Rounds before the statistical battery passes | {min(r for r in (1, 2, 3, 4) if ST[("kci", r)].get("overall") == "PASS")} | {min(r for r in (1, 2, 3, 4) if ST[("chacha", r)].get("overall") == "PASS")} | level |')
-w('| 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level |')
+w('| 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start | 12 / 6 | level for single trails; says nothing about clustering or hulls (section 7) |')
 w(f'| Forgeries accepted (AEAD) | {tamper and kv(tamper, "tamper.forgeries_accepted")} of {int(kv(tamper, "tamper.forgeries_tried")):,} | — | as required |')
 if SP:
     r16 = ratio(KCI_AE, SP, CHA_AE, SP, 16); r1m = ratio(KCI_AE, SP, CHA_AE, SP, 1 << 20)

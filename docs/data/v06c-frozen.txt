@@ -1,0 +1,6 @@
+# KCI-20 v0.6 candidate rotation table v06c, frozen 2026-12-14 (decision D-062) before its held-out evaluation.
+# Source: kci_rotsearch retune3, 2026-12-10 (docs/data/2026-12-10-design/retune3.txt), at commit a15535b.
+# Loops 0-7, each (rho1, rho2, rho3, rho4). Do not edit: a retune is a new table with a new name and a new held-out set.
+# tests/analysis/test_pnb_ci.py checks that analysis_common.h and kci_trails.py carry exactly this table.
+table 8,11,16,3;8,11,16,25;8,13,16,25;8,11,16,14;8,5,16,21;8,13,16,17;8,13,16,23;8,13,16,12
+sha256 8eec16c784e10ff2900dced850c65226ff53ed177677703b62ea89fa173e17af

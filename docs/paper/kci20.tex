@@ -60,7 +60,7 @@ Measured with fixed seeds: decks are uniform and a one-bit key change re-deals 1
 distinguisher tuned to one deck does not carry over to other keys, unlike ChaCha20's; but wherever 3-round output is
 visible the first three picks can be recovered, so that advantage is worth about 9 bits there. Our main new result
 concerns probabilistic-neutral-bit (PNB) key recovery: a wrong pick in any inverted round destroys the backward bias,
-so an attacker pays 3 bits per round of the deck it needs. With the deck known, 41 of 256 sampled decks estimate a few
+so the attack we ran pays 3 bits per inverted round, an estimate for that strategy rather than a bound on all attacks. With the deck known, 41 of 256 sampled decks estimate a few
 bits cheaper than ChaCha20 at 6 rounds (cheapest $2^{136.4}$ against $2^{141.5}$) while the median deck costs $2^{176.8}$;
 with the deck unknown, the cheapest sampled key costs $2^{154.4}$. We also report how a pre-registered but crude estimate first suggested the
 opposite, and how an optimised re-analysis, labelled post hoc, overturned it.
@@ -70,7 +70,8 @@ than AES-256-GCM without AES instructions. \KCI{} has had no outside review and 
 \end{abstract}
 
 \paragraph{Status of this draft.} This draft describes \KCI{} v0.5. A pre-registered re-measurement of the weak-deck
-tail (\cref{sec:tail}) has since confirmed that about 30 of the 41 weak decks are real, but it also showed that each
+tail (\cref{sec:tail}) has since confirmed that 30 of the 41 weak decks stay significantly below ChaCha20 after a Holm
+correction (35 by point estimate), but it also showed that each
 per-deck figure is the cost of \emph{one} differential the search happened to pick, so it is an upper bound: with other,
 near-tied differentials some decks are cheaper (one control deck by 22 bits) and a few ``weak'' decks are not weak.
 Version 0.6 is in progress in response: a rotation table retuned with a criterion for the backward direction, accepted
@@ -350,9 +351,15 @@ all of them.
 
 \paragraph{A wrong pick kills the bias.} In every configuration ($R=5,6$; $r=2,3$), for every deck and every inverted
 round, a single wrong pick with the correct key gave $|\eps|\le0.0021$ against a noise limit of 0.0059, where the correct
-pick gives up to 0.99. So an attacker must guess the picks of every round it inverts: 3 bits per round. It must also guess
+pick gives up to 0.99. So this attack must guess the picks of every round it inverts: 3 bits per round. It must also guess
 the forward picks, because its differential is deck-specific, unless it uses a bias common to all decks; at $r=2$ one
 exists ($\eps_d=0.987$ over random decks), at $r=3$ none was found.
+
+\paragraph{Scope of the 3 bits.} This is the cost of exhaustively guessing each inverted pick inside one single-differential
+PNB attack, not a lower bound for every attacker. Because the deck is derived from the master key, three cheaper routes
+remain untested: recovering key and deck jointly rather than as independent guesses; recovering part of the deck, as
+\cref{sec:deckrec} does for the first picks at 3 rounds; and combining evidence across candidate decks, by scoring all eight
+picks of a round with a weaker statistic or by using differentials biased for many decks at once (\cref{sec:other}).
 
 \subsection{Optimised comparison (E-012, post hoc)}\label{sec:pnb-sweep}
 E-011 fixed the PNB threshold at $\gamma\ge0.5$, as pre-registered. That turned out to be a poor choice: the final
@@ -421,9 +428,14 @@ the cost to follow the forward bias (Spearman $\rho\le-0.6$; measured $-0.21$). 
 they allow matter more than the forward start. With the deck unknown the cheapest deck costs $2^{136.4+18}=2^{154.4}$,
 12.9 bits above ChaCha20. Each figure is a single sweep with 4096-sample neutrality estimates, and the minimum of 256
 noisy estimates is biased low against ChaCha20's one estimate. A later re-measurement with fresh search seeds reproduced
-35 of the 41 weak decks within 0.6 bit and left 30 below ChaCha20, but showed that each figure is an upper bound: the
-search picks one of several near-tied differentials, and others can need far fewer key bits (one control deck fell from
-$2^{184.5}$ to $2^{162.0}$).
+35 of the 41 weak decks within 0.6 bit, all below ChaCha20; 6 rose by 3.4--55 bits because the fresh search chose
+another differential. We give each cost a 95\% interval from the sampling error of its final bias ($2^{24}$ samples) and
+test the 41 against ChaCha20 ($2^{141.5}$, interval $141.2$--$141.8$) with Holm and Benjamini--Hochberg corrections (E-022,
+analysis pre-registered, \texttt{tools/analysis/pnb\_ci.py}): 30 stay significantly cheaper under Holm, 31 under
+Benjamini--Hochberg. These intervals cover only the bias measurement; the search's choice of differential and PNB set is the
+larger uncertainty, and ChaCha20 was searched with a single seed. Each figure is therefore an upper bound on the cost of the
+attack, never a lower bound on any attack: the search picks one of several near-tied differentials, and others can need far
+fewer key bits (one control deck fell from $2^{184.5}$ to $2^{162.0}$).
 
 \subsection{A column-pair output mask (E-019, pre-registered)}\label{sec:pnbmask}
 \Cref{sec:other} shows that at 3 rounds a parity of bit 0 in two words of one column carries 2.5--24 times the bias of
@@ -454,7 +466,11 @@ measurable at $2^{24}$ samples for ChaCha20, the eight decks or unknown decks.
 three picks stay the same with probability $2^{-9}$, as for independent keys (worst key bit $1.14\times$), and 6-pick
 prefixes match at the independent rate (E-017).
 SAT models bound every 3-round deck start at minimum differential weight 12 and linear weight 6, ChaCha20's values, by
-construction of the table (\cref{sec:rationale}). In $2\,237\,143$ forgery attempts against the AEAD mode (every single-bit flip of
+construction of the table (\cref{sec:rationale}). Within the model (XOR differences, Lipmaa--Moriai and Wall\'en for
+modular addition, independent additions) this proves that no single 3-round characteristic has probability above $2^{-12}$
+and no single linear trail correlation above $2^{-6}$. It does not bound differentials or linear hulls, which sum over many
+trails and which differential-linear and PNB attacks exploit, nor the effect of a fixed key and deck on the independence
+assumption; the 4-round figures stopped at a time limit and are lower bounds on the trail minimum. In $2\,237\,143$ forgery attempts against the AEAD mode (every single-bit flip of
 ciphertext, tag, AAD and nonce, truncation and extension, and a key one bit away, over 2000 random messages) none was accepted.
 
 %======================================================================
@@ -490,7 +506,10 @@ dudect-style tests~\cite{dudect} (Welch $t$, $10^6$ measurements; fixed key and 
 random class spans many decks) gave
 $\max|t| = 0.98$--$1.51$ for AEAD on 64\,B, 1\,KiB and 1500\,B messages, against a leak threshold of 4.5; a deliberately
 leaky \texttt{memcmp} control gave $|t|=8092$. On ARM64 (NEON paths: key setup, block, stream, Poly1305, AEAD) every
-target gave $\max|t|\le2.35$, the control $22\,019$.
+target gave $\max|t|\le2.35$, the control $22\,019$. Key setup was also timed on x86-64 ($5\cdot10^6$ measurements,
+$\max|t|=2.66$ AVX2 build, $1.77$ portable). These results hold for gcc builds on one Intel i7-9700 (WSL2) and one
+Neoverse-V3; clang, MSVC and Apple builds, other CPUs and the Cortex-M builds were not timed, and a compiler can introduce
+branches into branch-free C. Finding no leak is evidence for those builds, not a proof.
 
 %======================================================================
 \section{Discussion}\label{sec:discussion}
@@ -499,7 +518,7 @@ target gave $\max|t|\le2.35$, the control $22\,019$.
 distinguisher and reusing it on every key. The measurements support that, with limits. A deck-tuned distinguisher does
 not transfer (\cref{sec:port}), and PNB key recovery must guess every pick it inverts and, unless it can use a
 deck-independent bias, every pick it runs forward too. At 6 rounds that puts every sampled \KCI{} key at least 12.9 bits
-above ChaCha20 in our tool, and most keys much further. The limits: the first picks leak where 3-round output is
+above ChaCha20 in our tool, and most keys much further; these are costs of attacks we found, not lower bounds. The limits: the first picks leak where 3-round output is
 visible (\cref{sec:deckrec}), at $r=2$ a deck-independent bias exists and at $r=3$ a small multi-bit one, so the cost
 added is a few bits per round rather than the 60 bits of the whole deck.
 
@@ -526,6 +545,9 @@ science~\cite{nosek}, suits self-evaluations of new ciphers, where the designer 
   by forward bias; linear approximations of the kind used against ChaCha by Coutinho and Souza Neto~\cite{coutinho},
   chosen-IV refinements~\cite{maitra} and related-key differential attacks were not attempted. Our PNB tool uses one
   (ID, OD) pair per instance and 4096 samples per neutrality estimate; published attacks optimise both much further.
+\item \textbf{Upper bounds only.} Every attack cost here is an estimate for an attack we implemented, compared with the
+  same attack on ChaCha20, not with the strongest published ChaCha attacks (for example bit puncturing). None is a lower
+  bound on what an attacker needs.
 \item \textbf{Key-dependent structure.} At 6 rounds 41 of 256 sampled decks estimate below ChaCha20 (\cref{sec:tail}).
   A re-measurement found most of them real and each figure only an upper bound, and cheaper decks may exist that
   random sampling misses. The worst 3-round start of
@@ -653,6 +675,10 @@ E19-2 & ChaCha20 $R=6$ cost improves by 2--10 bits & missed (44.5 bits worse)\\
 E19-3 & deck median change within $\pm5$ bits of ChaCha20's & missed ($-0.45$ vs $+44.5$)\\
 E19-4 & no deck more than 5 bits below ChaCha20's new cost & missed as written (169.3 vs 186.0)\\
 E19-5 & deck unknown: unmeasurable & met\\
+E22-1 & cost interval half-width $\le0.6$ bit within 10 bits of ChaCha20 & \textbf{missed} (0.92, 0.64)\\
+E22-2 & 10--20 of the 41 weak decks survive Holm & \textbf{missed} (30)\\
+E22-3 & Benjamini--Hochberg count $\ge$ Holm count and $\le25$ & \textbf{missed} (31)\\
+E22-4 & mean re-run shift over the 41 in $(0,+3]$ bits & met (+2.94; median 0)\\
 \bottomrule
 \end{longtable}}
 
