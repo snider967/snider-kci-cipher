@@ -172,3 +172,19 @@ reworded to the measured margin.
 Claude (AI assistant) drafted the predictions and their reasons. The owner accepted them, the 0.2-bit / 12-of-13
 calibration gate and the 6-round secondary measurement as written. E24-2 and E24-6 rest on a weak prior; they are
 recorded as guesses, not derived bounds.
+
+## Amendment 1 (2026-12-14): C1 used during development
+
+Approved by the owner on 2026-12-14. Written before any of C2–C14 was run.
+
+The engine (`tools/analysis/puncture.py`, commit 9f0f853 on branch `e024-tool`) was built and debugged against C1,
+the paper's Example 1. Its unit tests check C1's two intermediate states and its final value. So C1 is not a blind
+check of the tool.
+
+What changes: nothing in the gate, the targets or the predictions. E24-1 is still scored as registered (at least 12 of
+C1–C13 within 0.2 bits). The Stage 1 report adds one line: the result on the 12 blind targets C2–C13 on their own,
+with C1 marked as a development target.
+
+Also recorded before the blind runs: at C1's final state the tool keeps 9,024 non-zero coefficients, of which 128 are
+above 2^−16, against the paper's 768. The registered quantity is log2 ρ², which agrees (−6.170 against −6.17), so the
+count is reported but not scored.
