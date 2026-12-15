@@ -2,6 +2,7 @@
 - Regenerate `tests/kat_vectors.h` with `make vectors`.
 - Regenerate the docs PDFs from docs/*.md with `python3 -I tools/docs/build_pdf.py`.
 - Compare library changes before and after with `sh bench/perf/ab_poly1305.sh TAG BASE`.
+- After changing `src/`, `include/`, `cli/` or `tools/kci_file.py`, run the `verify-kci` skill (`.claude/skills/verify-kci/`) before saying the change works. Before landing a change to `src/core/kci_stream.c`, the SIMD sizes or `kci_simd_*` helpers in `src/core/kci_internal.h`, or the `kci_avx2_xor` / `kci_neon_xor` contract, also run `verify-kci-stream` (`sh tests/formal/run.sh`). Each skill's SKILL.md has the steps; on a branch cut before they existed, read them from main.
 
 ## Agent skills
 
