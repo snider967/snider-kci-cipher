@@ -11,10 +11,11 @@
  *   kci_compare pnbrepeat R r LOGN LOGG SEEDX LIST   pnbsweep on listed instances (chacha / deck index), 2^LOGG neutrality samples,
  *                                    seeds XOR (SEEDX << 40); SEEDX 0, LOGG 12 = E-012/E-013 exactly (E-021 Parts A, B)
  *   kci_compare pnbback R r LOGN P0..P(r-1)   fixed forward prefix, every backward pick tuple swept (E-021 Part C)
- *   kci_compare [--table v05|v06c] [--seedx S] pnbtopk R r LOGN LOGG K LIST   per instance: pnbsweep for each of the K strongest
+ *   kci_compare [--table v05|v06c|SPEC] [--seedx S] pnbtopk R r LOGN LOGG K LIST   per instance: pnbsweep for each of the K strongest
  *                                    (ID, OD) pairs, cheapest kept (v0.6 acceptance sweep, D-060; candidate 0 = pnbrepeat's pick).
  *                                    --table deals the decks and builds the schedules with that rotation table (default v05 = the
- *                                    library's); --seedx S (1..15) XORs S << 40 into every search and sweep seed, a repeat search
+ *                                    library's; SPEC = an explicit table "a,b,c,d;..." of 8 loops, each rotation 1..31, for the
+ *                                    v06d search, tools/analysis/v06d_search.py); --seedx S (1..15) XORs S << 40 into every search and sweep seed, a repeat search
  *                                    as in pnbrepeat (E-023); S 0 or absent = the original seeds, output unchanged
  *   kci_compare backproxy R r LOGN [OD..]   v0.6 backward criterion candidates: key-bit neutrality through the inverse rounds r..R-1
  *                                    for every backward pick tuple and ChaCha20, prefix-independent (calibrated on E-021 Part C)
@@ -1367,15 +1368,31 @@ static void cmd_tamper(int n)
     printf("tamper.forgeries_accepted %ld\n", accepted);
 }
 
+/* An explicit table "a,b,c,d;...": exactly KCI_LOOPS groups of 4 rotations, each 1..31. 1 on success. */
+static int parse_table(const char *s, uint8_t t[KCI_LOOPS][4]) {
+    for (int l = 0; l < KCI_LOOPS; l++)
+        for (int j = 0; j < 4; j++) {
+            char *end; long v = strtol(s, &end, 10);
+            if (end == s || v < 1 || v > 31) return 0;
+            t[l][j] = (uint8_t)v;
+            char want = j < 3 ? ',' : (l < KCI_LOOPS - 1 ? ';' : '\0');
+            if (*end != want) return 0;
+            s = end + (want != '\0');
+        }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     const char *tname = "v05"; const uint8_t (*table)[4] = kci_loop_rot;
+    static uint8_t explicit_table[KCI_LOOPS][4];
     uint64_t seedx = 0; int flags = 0;
     while (argc >= 3 && (!strcmp(argv[1], "--table") || !strcmp(argv[1], "--seedx"))) {
         if (!strcmp(argv[1], "--table")) {
             tname = argv[2];
             if (!strcmp(tname, "v06c")) table = kci_table_v06c;
-            else if (strcmp(tname, "v05")) { fprintf(stderr, "kci_compare: --table v05 | v06c\n"); return 2; }
+            else if (parse_table(tname, explicit_table)) table = (const uint8_t (*)[4])explicit_table;
+            else if (strcmp(tname, "v05")) { fprintf(stderr, "kci_compare: --table v05 | v06c | a,b,c,d;... (8 loops of 4, each 1..31)\n"); return 2; }
         } else {
             char *end; seedx = strtoull(argv[2], &end, 10);
             if (*end || seedx > 15) { fprintf(stderr, "kci_compare: --seedx 0..15\n"); return 2; }
@@ -1406,6 +1423,6 @@ int main(int argc, char **argv)
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | [--table v05|v06c] pnbtopk R r LOGN LOGG K LIST | backproxy R r LOGN [OD..] | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | [--table v05|v06c|SPEC] pnbtopk R r LOGN LOGG K LIST | backproxy R r LOGN [OD..] | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
