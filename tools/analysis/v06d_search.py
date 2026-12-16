@@ -12,7 +12,7 @@ heuristic: the pruned search takes the same steps as scoring every deck.
 
 Every deck run is appended to the log (JSON lines) before it is used, so a stopped search resumes where it left off
 and the log is the complete record. The search stops at a local optimum (no candidate of the incumbent beats it) or at
-the budget. Stage 2 (full settings) and the stop rule against ChaCha20 are separate steps.
+the budget. Stage 2 (full settings) and the stop rule against ChaCha20 are in v06d_confirm.py.
 
     python3 -I tools/analysis/v06d_search.py --log FILE [--hours H] [--max-candidates N] [--binary PATH]
 """
@@ -49,9 +49,9 @@ def neighbours(table):
     return out
 
 
-def run_deck(binary, table, deck):
-    """Screen cost of one deck under `table` (math.inf if unmeasurable)."""
-    out = subprocess.run([binary, "--table", spec(table), "--seedx", SEEDX, "pnbtopk", *SETTINGS, str(deck)],
+def run_deck(binary, table, deck, settings=SETTINGS, seedx=SEEDX):
+    """Cost of one deck under `table` (math.inf if unmeasurable); screen settings unless told otherwise."""
+    out = subprocess.run([binary, "--table", spec(table), "--seedx", seedx, "pnbtopk", *settings, str(deck)],
                          capture_output=True, text=True, check=True).stdout
     m = re.search(rf"^topk kci_deck{deck} min (\S+)", out, re.M)
     if not m:
