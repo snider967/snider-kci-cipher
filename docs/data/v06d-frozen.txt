@@ -1,0 +1,8 @@
+# KCI-20 v0.6 candidate rotation table v06d, frozen 2026-12-16 (decision D-070) before its held-out evaluation (E-025).
+# Source: the v06d search (D-067 to D-069). Stage 1 (tools/analysis/v06d_search.py, commit 3a6ee2c) accepted it at step 4;
+# stage 2 (tools/analysis/v06d_confirm.py, commit c6311f0) chose it as the best of five: worst of 32 tuning decks
+# (keys 6000-6031) 144.8 at pnbtopk 6 3 24 12 8, against ChaCha20 141.1.
+# Loops 0-7, each (rho1, rho2, rho3, rho4). Do not edit: a retune is a new table with a new name and a new held-out set.
+# tests/analysis/test_pnb_ci.py checks that analysis_common.h and kci_trails.py carry exactly this table.
+table 8,11,16,3;8,25,16,25;8,13,16,10;8,11,16,14;8,5,16,21;8,13,16,17;8,13,16,23;8,13,16,31
+sha256 e6e06e4039dc0255d8d494fef262895ac23755c6b9182673d6eb43ca38f7ea8e

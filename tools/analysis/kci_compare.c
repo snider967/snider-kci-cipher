@@ -11,7 +11,7 @@
  *   kci_compare pnbrepeat R r LOGN LOGG SEEDX LIST   pnbsweep on listed instances (chacha / deck index), 2^LOGG neutrality samples,
  *                                    seeds XOR (SEEDX << 40); SEEDX 0, LOGG 12 = E-012/E-013 exactly (E-021 Parts A, B)
  *   kci_compare pnbback R r LOGN P0..P(r-1)   fixed forward prefix, every backward pick tuple swept (E-021 Part C)
- *   kci_compare [--table v05|v06c|SPEC] [--seedx S] pnbtopk R r LOGN LOGG K LIST   per instance: pnbsweep for each of the K strongest
+ *   kci_compare [--table v05|v06c|v06d|SPEC] [--seedx S] pnbtopk R r LOGN LOGG K LIST   per instance: pnbsweep for each of the K strongest
  *                                    (ID, OD) pairs, cheapest kept (v0.6 acceptance sweep, D-060; candidate 0 = pnbrepeat's pick).
  *                                    --table deals the decks and builds the schedules with that rotation table (default v05 = the
  *                                    library's; SPEC = an explicit table "a,b,c,d;..." of 8 loops, each rotation 1..31, for the
@@ -1391,8 +1391,9 @@ int main(int argc, char **argv)
         if (!strcmp(argv[1], "--table")) {
             tname = argv[2];
             if (!strcmp(tname, "v06c")) table = kci_table_v06c;
+            else if (!strcmp(tname, "v06d")) table = kci_table_v06d;
             else if (parse_table(tname, explicit_table)) table = (const uint8_t (*)[4])explicit_table;
-            else if (strcmp(tname, "v05")) { fprintf(stderr, "kci_compare: --table v05 | v06c | a,b,c,d;... (8 loops of 4, each 1..31)\n"); return 2; }
+            else if (strcmp(tname, "v05")) { fprintf(stderr, "kci_compare: --table v05 | v06c | v06d | a,b,c,d;... (8 loops of 4, each 1..31)\n"); return 2; }
         } else {
             char *end; seedx = strtoull(argv[2], &end, 10);
             if (*end || seedx > 15) { fprintf(stderr, "kci_compare: --seedx 0..15\n"); return 2; }
@@ -1423,6 +1424,6 @@ int main(int argc, char **argv)
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | [--table v05|v06c|SPEC] pnbtopk R r LOGN LOGG K LIST | backproxy R r LOGN [OD..] | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | [--table v05|v06c|v06d|SPEC] pnbtopk R r LOGN LOGG K LIST | backproxy R r LOGN [OD..] | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }

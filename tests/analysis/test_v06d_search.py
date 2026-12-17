@@ -131,6 +131,14 @@ class ExplicitTable(unittest.TestCase):
         self.assertEqual(named, explicit)
         self.assertRegex(named, r"topk kci_deck5017 min \d")
 
+    def test_named_v06d_equals_its_frozen_record(self):
+        rec = dict(l.split(None, 1) for l in open(os.path.join(ROOT, "docs", "data", "v06d-frozen.txt"), encoding="utf-8")
+                   if l.strip() and not l.startswith("#"))
+        spec = rec["table"].strip()
+        named = self.run_table("v06d").replace("pnbtopk.table v06d", "")
+        self.assertEqual(named, self.run_table(spec).replace(f"pnbtopk.table {spec}", ""))
+        self.assertNotEqual(named, self.run_table("v06c").replace("pnbtopk.table v06c", ""))
+
     def test_explicit_table_is_used(self):
         other = vs.spec(vs.neighbours(vs.parse(vs.V06C))[5])
         self.assertNotEqual(self.run_table(other).replace(other, ""), self.run_table(vs.V06C).replace(vs.V06C, ""))

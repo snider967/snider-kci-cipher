@@ -44,7 +44,7 @@ class BlockError(Exception):
 class Block:
     """One block file: topk results {instance: (cost or CENS, cand or None)}, sweeps from pnb_ci.parse, and logn."""
 
-    def __init__(self, path, R, seedx, instances):
+    def __init__(self, path, R, seedx, instances, table="v06c"):
         self.path = path
         lines = open(path, encoding="utf-8").read().splitlines()
         if not any(l.startswith("# done") for l in lines):
@@ -57,8 +57,8 @@ class Block:
         want = {"R": str(R), "r": "3", "logn": "24", "k": "8"}
         if got != want:
             raise BlockError(f"{path}: parameters {got}, registered {want}")
-        if "pnbtopk.table v06c" not in lines:
-            raise BlockError(f"{path}: table is not v06c")
+        if f"pnbtopk.table {table}" not in lines:
+            raise BlockError(f"{path}: table is not {table}")
         sx = [l.split()[1] for l in lines if l.startswith("pnbtopk.seedx")]
         if sx != [str(seedx)]:
             raise BlockError(f"{path}: seedx {sx}, registered {seedx}")
@@ -81,23 +81,24 @@ class Block:
         return None if c is None else self.sweeps.get(f"{name}_c{c}")
 
 
-def load(d, name, R, seedx, instances):
+def load(d, name, R, seedx, instances, table="v06c"):
     path = os.path.join(d, name + ".txt")
-    return Block(path, R, seedx, instances) if os.path.exists(path) else None
+    return Block(path, R, seedx, instances, table) if os.path.exists(path) else None
 
 
 def fmt(c):
     return "unmeasurable" if c == CENS else f"{c:.1f}"
 
 
-def score_config(d, cfg, out):
-    """Score one configuration; returns a dict of facts the predictions use, or None for any missing block."""
-    R, idx, seeds = CONFIGS[cfg]
+def score_config(d, cfg, out, configs=CONFIGS, prefix="e023", table="v06c"):
+    """Score one configuration; returns a dict of facts the predictions use (with "missing" naming any absent block).
+    configs, prefix and table let a later held-out experiment (E-025) reuse these rules with its own blocks."""
+    R, idx, seeds = configs[cfg]
     decks = [f"kci_deck{i}" for i in idx]
-    chacha = [load(d, f"e023-{cfg}-chacha-s{s}", R, s, ["chacha"]) for s in CHACHA_SEEDS]
-    search = [load(d, f"e023-{cfg}-s{s}", R, s, decks) for s in seeds]
-    missing = [f"e023-{cfg}-chacha-s{s}" for s, b in zip(CHACHA_SEEDS, chacha) if b is None]
-    missing += [f"e023-{cfg}-s{s}" for s, b in zip(seeds, search) if b is None]
+    chacha = [load(d, f"{prefix}-{cfg}-chacha-s{s}", R, s, ["chacha"], table) for s in CHACHA_SEEDS]
+    search = [load(d, f"{prefix}-{cfg}-s{s}", R, s, decks, table) for s in seeds]
+    missing = [f"{prefix}-{cfg}-chacha-s{s}" for s, b in zip(CHACHA_SEEDS, chacha) if b is None]
+    missing += [f"{prefix}-{cfg}-s{s}" for s, b in zip(seeds, search) if b is None]
     facts = {"missing": missing}
 
     if all(b is not None for b in chacha):

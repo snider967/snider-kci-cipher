@@ -40,6 +40,12 @@ static const uint8_t kci_table_v06c[KCI_LOOPS][4] = {
     {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 12},
 };
 
+/* v0.6 candidate rotation table v06d (the v06d search, D-067 to D-070; docs/data/v06d-frozen.txt). Analysis only until adopted. */
+static const uint8_t kci_table_v06d[KCI_LOOPS][4] = {
+    {8, 11, 16,  3}, {8, 25, 16, 25}, {8, 13, 16, 10}, {8, 11, 16, 14},
+    {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 31},
+};
+
 /* Deal a deck (spec 4.2) under any rotation table: the setup block runs the public schedule s_r = r mod 8 of that table, so a
  * new table also changes which deck a key gets. With kci_loop_rot this equals kci_deal_deck (checked by deal_table_check).
  * Not constant-time: analysis only. */
