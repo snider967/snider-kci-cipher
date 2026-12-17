@@ -98,12 +98,13 @@ class CliOnCommittedData(unittest.TestCase):
         self.assertEqual(self.v["stage2.max_ci_halfwidth_within_10_bits"][0], "0.64")
 
 
-class V06cIsFrozen(unittest.TestCase):
-    """D-062: the v0.6 candidate table is frozen before its held-out evaluation. Every copy must equal the frozen record."""
+class FrozenTable:
+    """A frozen candidate table (D-062 for v06c, D-070 for v06d): every copy must equal the frozen record."""
+    NAME = None
 
     @classmethod
     def setUpClass(cls):
-        rec = dict(line.split(None, 1) for line in open(os.path.join(ROOT, "docs", "data", "v06c-frozen.txt"), encoding="utf-8")
+        rec = dict(line.split(None, 1) for line in open(os.path.join(ROOT, "docs", "data", f"{cls.NAME}-frozen.txt"), encoding="utf-8")
                    if line.strip() and not line.startswith("#"))
         cls.table, cls.sha = rec["table"].strip(), rec["sha256"].strip()
 
@@ -114,16 +115,27 @@ class V06cIsFrozen(unittest.TestCase):
     def test_c_copy(self):
         import re
         src = open(os.path.join(ROOT, "tools", "analysis", "analysis_common.h"), encoding="utf-8").read()
-        body = re.search(r"kci_table_v06c\[KCI_LOOPS\]\[4\] = \{(.*?)\};", src, re.S).group(1)
+        body = re.search(rf"kci_table_{self.NAME}\[KCI_LOOPS\]\[4\] = \{{(.*?)\}};", src, re.S).group(1)
         sets = re.findall(r"\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\}", body)
         self.assertEqual(";".join(",".join(s) for s in sets), self.table)
 
     def test_python_copy(self):
         import re
         src = open(os.path.join(ROOT, "tools", "analysis", "kci_trails.py"), encoding="utf-8").read()
-        body = re.search(r"'v06c': \[(.*?)\],\n", src).group(1)
+        body = re.search(rf"'{self.NAME}': \[(.*?)\],\n", src).group(1)
         sets = re.findall(r"\((\d+), (\d+), (\d+), (\d+)\)", body)
         self.assertEqual(";".join(",".join(s) for s in sets), self.table)
+
+
+class V06cIsFrozen(FrozenTable, unittest.TestCase):
+    NAME = "v06c"
+
+
+class V06dIsFrozen(FrozenTable, unittest.TestCase):
+    NAME = "v06d"
+
+    def test_pinned_digest(self):   # the record itself must not change after D-070
+        self.assertEqual(self.sha, "e6e06e4039dc0255d8d494fef262895ac23755c6b9182673d6eb43ca38f7ea8e")
 
 
 if __name__ == "__main__":

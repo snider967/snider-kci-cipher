@@ -17,7 +17,7 @@ Usage (from the repo root, with the project venv: `.venv/bin/python -I tools/ana
   --kind lin                       linear trails (Wallen) instead of differential; weight w means |correlation| 2^-w
   best ROUNDS DECK [--input full|nonce] [--max W] [--timeout S] [--start W] [--check]
                                    minimum trail weight; DECK = chacha | LOOPS (v0.5 table, e.g. 3 or 3,3,7; cycled)
-                                   | v03:LOOPS | v04:LOOPS | d034:LOOPS (older tables) | v06c:LOOPS (v0.6 candidate)
+                                   | v03:LOOPS | v04:LOOPS | d034:LOOPS (older tables) | v06c:LOOPS | v06d:LOOPS (v0.6 candidates)
   table ROUNDS [DECK ...] [--input ...] [--timeout S] [--jobs N] [--check]
                                    the same for several decks in parallel (default: ChaCha and each v0.5 loop on every round)
   --input nonce limits the input difference to the counter and nonce words (S12-S15), all an attacker controls.
@@ -161,8 +161,9 @@ OTHER_TABLES = {
     'v04': kci_ref.FROZEN_V04,
     'd034': [(16, 3, 24, 27), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2), (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)],
     'd035': kci_ref.FROZEN,
-    # v0.6 candidate from `kci_rotsearch retune3` (D-061), 2026-12-10; not adopted
+    # v0.6 candidates: v06c from `kci_rotsearch retune3` (D-061, failed E-023), v06d from the v06d search (D-070); not adopted
     'v06c': [(8, 11, 16, 3), (8, 11, 16, 25), (8, 13, 16, 25), (8, 11, 16, 14), (8, 5, 16, 21), (8, 13, 16, 17), (8, 13, 16, 23), (8, 13, 16, 12)],
+    'v06d': [(8, 11, 16, 3), (8, 25, 16, 25), (8, 13, 16, 10), (8, 11, 16, 14), (8, 5, 16, 21), (8, 13, 16, 17), (8, 13, 16, 23), (8, 13, 16, 31)],
 }
 
 
