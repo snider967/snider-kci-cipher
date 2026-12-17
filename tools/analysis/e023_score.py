@@ -123,7 +123,8 @@ def score_config(d, cfg, out, configs=CONFIGS, prefix="e023", table="v06c"):
     ref, lo_ref, hi_ref = facts["ref"], facts["ref_min"], facts["ref_max"]
     below = [r for r in rows if r[1] < ref]
     n = len(rows)
-    facts.update(n=n, below=len(below), cheapest=min((r[1] for r in rows), default=CENS))
+    facts.update(n=n, below=len(below), cheapest=min((r[1] for r in rows), default=CENS),
+                 within3=sum(r[1] < ref + 3 for r in rows))   # not printed here; E-025's E25-6 uses it
     out(f"{cfg}.decks {n} measurable {len(measured)} unmeasurable {n - len(measured)}")
     out(f"{cfg}.below_reference {len(below)} below_min {sum(r[1] < lo_ref for r in rows)} "
         f"below_max {sum(r[1] < hi_ref for r in rows)}")
