@@ -293,11 +293,13 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
   16 GB from 4 rounds up, like ChaCha20.
 - **Related keys:** keys differing in 1 or 2 bits share their first 3 picks no more often than independent keys (2⁻⁹).
 - **Key recovery (PNB):** in a probabilistic-neutral-bit attack every inverted round needs its exact pick (a wrong pick removes the bias
-  entirely), so the deck adds 3 bits per round. With the deck known, 41 of 256 sampled decks estimate a few bits cheaper than ChaCha20
-  at 6 rounds (cheapest about 2¹³⁶ against 2¹⁴¹·⁵; not yet re-measured, so part of the gap may be noise), the median deck costs about
-  2¹⁷⁷; with the deck unknown the cheapest sampled key costs about 2¹⁵⁴. A column-pair output mask chosen by forward bias made the attack
+  entirely), so this attack pays a 3-bit pick guess per inverted round: a cost estimate for this strategy, not a guarantee (joint
+  key-and-deck, partial-deck and cross-deck attacks were not tested). With the deck known, 41 of 256 sampled decks estimate a few bits
+  cheaper than ChaCha20 at 6 rounds (cheapest about 2¹³⁶ against 2¹⁴¹·⁵; on re-measurement 30 of them stay significantly below after
+  correction for multiple comparisons), the median deck costs about 2¹⁷⁷; with the deck unknown the cheapest sampled key costs about 2¹⁵⁴. A column-pair output mask chosen by forward bias made the attack
   more expensive for ChaCha20 and did not lower the cheapest deck. Nothing was measurable at 7 rounds for either cipher. These estimates
-  come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3).
+  come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3). The first v0.6 table candidate (v06c),
+  frozen and tested on 64 held-out keys under a stronger attack (8 differentials per deck), still had 3 decks below ChaCha20 (E-023).
 - **AEAD properties (code review):** limits enforced, header authenticated as AAD, no secret-dependent branch or memory index found.
   Like every Poly1305 AEAD it is not key-committing (relevant to partitioning-oracle attacks if an application offers online
   decryption of password-encrypted data), and streaming decryption returns plaintext before the tag is checked (the `kci` tool keeps
