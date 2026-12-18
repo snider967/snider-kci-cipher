@@ -1,0 +1,61 @@
+a.chacha s1 141.1 s2 141.1 s3 141.2 s4 141.2 s5 141.1
+a.reference median 141.1 min 141.1 max 141.2 spread 0.1
+a.decks 64 measurable 64 unmeasurable 0
+a.below_reference 4 below_min 4 below_max 4
+a.cheapest 140.3 margin -0.8
+a.measured_cost min 140.3 median 157.7 max 199.8
+a.searches_measurable_both 64 only_one 0
+a.search_move median 0.4 max 35.5 over3 17 of 64
+a.near_reference 7
+a.near kci_deck7033 cost 140.3 search 1 exact 140.28 ci95 140.25 140.31 searches 140.3 140.3 p 6.08e-15 holm 4.25e-14
+a.near kci_deck7054 cost 140.4 search 1 exact 140.39 ci95 140.34 140.44 searches 140.4 140.4 p 1.36e-11 holm 8.13e-11
+a.near kci_deck7031 cost 140.6 search 1 exact 140.58 ci95 140.51 140.68 searches 140.6 140.6 p 1.34e-06 holm 6.69e-06
+a.near kci_deck7002 cost 140.7 search 2 exact 140.74 ci95 140.63 140.87 searches 140.8 140.7 p 7.65e-04 holm 3.06e-03
+a.near kci_deck7056 cost 141.3 search 1 exact 141.25 ci95 141.04 141.54 searches 141.3 141.4 p 7.55e-01 holm 1.00e+00
+a.near kci_deck7030 cost 141.8 search 1 exact 141.76 ci95 141.42 142.23 searches 141.8 153.2 p 9.97e-01 holm 1.00e+00
+a.near kci_deck7028 cost 142.0 search 1 exact 142.03 ci95 141.62 142.59 searches 142.0 142.2 p 1.00e+00 holm 1.00e+00
+b.chacha s1 136.1 s2 136.1 s3 136.1 s4 136.1 s5 136.1
+b.reference median 136.1 min 136.1 max 136.1 spread 0.0
+b.decks 32 measurable 32 unmeasurable 0
+b.below_reference 0 below_min 0 below_max 0
+b.cheapest 136.1 margin +0.0
+b.measured_cost min 136.1 median 136.9 max 139.6
+b.upper95_fraction_below 0.0894
+b.near_reference 17
+b.near kci_deck7026 cost 136.1 search 1 exact 136.11 ci95 136.11 136.11 searches 136.1 p 0.00e+00 holm 0.00e+00
+b.near kci_deck7027 cost 136.3 search 1 exact 136.28 ci95 136.28 136.28 searches 136.3 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7013 cost 136.4 search 1 exact 136.42 ci95 136.41 136.42 searches 136.4 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7016 cost 136.4 search 1 exact 136.39 ci95 136.39 136.39 searches 136.4 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7002 cost 136.5 search 1 exact 136.54 ci95 136.54 136.54 searches 136.5 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7007 cost 136.5 search 1 exact 136.54 ci95 136.54 136.55 searches 136.5 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7019 cost 136.5 search 1 exact 136.50 ci95 136.50 136.51 searches 136.5 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7000 cost 136.6 search 1 exact 136.64 ci95 136.64 136.65 searches 136.6 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7004 cost 136.6 search 1 exact 136.55 ci95 136.55 136.56 searches 136.6 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7020 cost 136.6 search 1 exact 136.64 ci95 136.64 136.65 searches 136.6 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7009 cost 136.7 search 1 exact 136.67 ci95 136.66 136.67 searches 136.7 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7012 cost 136.7 search 1 exact 136.70 ci95 136.70 136.71 searches 136.7 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7030 cost 136.7 search 1 exact 136.66 ci95 136.65 136.67 searches 136.7 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7031 cost 136.7 search 1 exact 136.73 ci95 136.72 136.74 searches 136.7 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7008 cost 136.8 search 1 exact 136.81 ci95 136.80 136.82 searches 136.8 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7024 cost 136.8 search 1 exact 136.75 ci95 136.74 136.76 searches 136.8 p 1.00e+00 holm 1.00e+00
+b.near kci_deck7025 cost 136.9 search 1 exact 136.94 ci95 136.93 136.95 searches 136.9 p 1.00e+00 holm 1.00e+00
+c.chacha s1 141.1 s2 141.1 s3 141.2 s4 141.2 s5 141.1
+c.reference median 141.1 min 141.1 max 141.2 spread 0.1
+c.decks 32 measurable 32 unmeasurable 0
+c.below_reference 2 below_min 2 below_max 2
+c.cheapest 140.6 margin -0.5
+c.measured_cost min 140.6 median 154.2 max 199.9
+c.near_reference 3
+c.near kci_deck7031 cost 140.6 search 1 exact 140.60 ci95 140.52 140.70 searches 140.6 p 3.02e-06 holm 9.06e-06
+c.near kci_deck7002 cost 140.7 search 1 exact 140.74 ci95 140.63 140.87 searches 140.7 p 7.71e-04 holm 1.54e-03
+c.near kci_deck7030 cost 141.5 search 1 exact 141.54 ci95 141.25 141.92 searches 141.5 p 9.78e-01 holm 9.78e-01
+a.within3_of_reference 9 of 64
+a.search_s2_only below_reference 4 of 64 cheapest 140.3
+a.search_s3_only below_reference 4 of 64 cheapest 140.3
+E25-1 FAIL: 4 of 64 below 141.1
+E25-2 PASS: spread 0.1 (<= 2.0)
+E25-3 PASS: cheapest 140.3, tuning worst 144.8
+E25-4 FAIL: cheapest 140.3, needs >= 142.1
+E25-5 PASS: 0 of 32 below 136.1
+E25-6 PASS: 9 of 64 within 3 bits, v06c had 15 of 64
+E25-7 FAIL: 2 of 32 below 141.1
