@@ -20,10 +20,10 @@ FAR_SWEEP = (100, 0.010000)   # only used for decks far from the reference, wher
 UNMEAS = None
 
 
-def write_block(d, name, R, seedx, costs, done=True, table="v06c"):
+def write_block(d, name, R, seedx, costs, done=True, table="v06c", k=8):
     """costs: {instance: printed cost or UNMEAS}; a cost of 136.4 or 141.5 gets the matching real sweep line."""
     lines = [f"# E-023 {name}: synthetic", "pnb.self_check ok",
-             f"pnbtopk.params R {R} r 3 logn 24 neutrality_samples 4096 k 8 search_samples 262144 instances {len(costs)}",
+             f"pnbtopk.params R {R} r 3 logn 24 neutrality_samples 4096 k {k} search_samples 262144 instances {len(costs)}",
              f"pnbtopk.table {table}", f"pnbtopk.seedx {seedx}"]
     for inst, c in costs.items():
         if c is UNMEAS:

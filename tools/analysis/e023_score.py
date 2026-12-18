@@ -44,7 +44,7 @@ class BlockError(Exception):
 class Block:
     """One block file: topk results {instance: (cost or CENS, cand or None)}, sweeps from pnb_ci.parse, and logn."""
 
-    def __init__(self, path, R, seedx, instances, table="v06c"):
+    def __init__(self, path, R, seedx, instances, table="v06c", k=8):
         self.path = path
         lines = open(path, encoding="utf-8").read().splitlines()
         if not any(l.startswith("# done") for l in lines):
@@ -54,7 +54,7 @@ class Block:
             raise BlockError(f"{path}: expected one pnbtopk.params line")
         p = params[0]
         got = {k: p[p.index(k) + 1] for k in ("R", "r", "logn", "k")}
-        want = {"R": str(R), "r": "3", "logn": "24", "k": "8"}
+        want = {"R": str(R), "r": "3", "logn": "24", "k": str(k)}
         if got != want:
             raise BlockError(f"{path}: parameters {got}, registered {want}")
         if f"pnbtopk.table {table}" not in lines:
@@ -81,9 +81,9 @@ class Block:
         return None if c is None else self.sweeps.get(f"{name}_c{c}")
 
 
-def load(d, name, R, seedx, instances, table="v06c"):
+def load(d, name, R, seedx, instances, table="v06c", k=8):
     path = os.path.join(d, name + ".txt")
-    return Block(path, R, seedx, instances, table) if os.path.exists(path) else None
+    return Block(path, R, seedx, instances, table, k) if os.path.exists(path) else None
 
 
 def fmt(c):
@@ -92,11 +92,13 @@ def fmt(c):
 
 def score_config(d, cfg, out, configs=CONFIGS, prefix="e023", table="v06c"):
     """Score one configuration; returns a dict of facts the predictions use (with "missing" naming any absent block).
-    configs, prefix and table let a later held-out experiment (E-025) reuse these rules with its own blocks."""
-    R, idx, seeds = configs[cfg]
+    configs, prefix and table let a later held-out experiment (E-025) reuse these rules with its own blocks; a config may
+    give a fourth value, K (differentials per deck, default 8)."""
+    R, idx, seeds, *opt = configs[cfg]
+    K = opt[0] if opt else 8
     decks = [f"kci_deck{i}" for i in idx]
-    chacha = [load(d, f"{prefix}-{cfg}-chacha-s{s}", R, s, ["chacha"], table) for s in CHACHA_SEEDS]
-    search = [load(d, f"{prefix}-{cfg}-s{s}", R, s, decks, table) for s in seeds]
+    chacha = [load(d, f"{prefix}-{cfg}-chacha-s{s}", R, s, ["chacha"], table, K) for s in CHACHA_SEEDS]
+    search = [load(d, f"{prefix}-{cfg}-s{s}", R, s, decks, table, K) for s in seeds]
     missing = [f"{prefix}-{cfg}-chacha-s{s}" for s, b in zip(CHACHA_SEEDS, chacha) if b is None]
     missing += [f"{prefix}-{cfg}-s{s}" for s, b in zip(seeds, search) if b is None]
     facts = {"missing": missing}
@@ -123,7 +125,8 @@ def score_config(d, cfg, out, configs=CONFIGS, prefix="e023", table="v06c"):
     ref, lo_ref, hi_ref = facts["ref"], facts["ref_min"], facts["ref_max"]
     below = [r for r in rows if r[1] < ref]
     n = len(rows)
-    facts.update(n=n, below=len(below), cheapest=min((r[1] for r in rows), default=CENS))
+    facts.update(n=n, below=len(below), cheapest=min((r[1] for r in rows), default=CENS),
+                 within3=sum(r[1] < ref + 3 for r in rows), rows=rows)   # not printed here; E-025 uses them
     out(f"{cfg}.decks {n} measurable {len(measured)} unmeasurable {n - len(measured)}")
     out(f"{cfg}.below_reference {len(below)} below_min {sum(r[1] < lo_ref for r in rows)} "
         f"below_max {sum(r[1] < hi_ref for r in rows)}")
