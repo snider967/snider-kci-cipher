@@ -29,15 +29,19 @@ class Fixture:
             write_block(d, f"e025-a-chacha-s{s}", 6, s, {"chacha": c}, table="v06d")
         for s, c in enumerate(self.CHACHA_B, 1):
             write_block(d, f"e025-b-chacha-s{s}", 5, s, {"chacha": c}, table="v06d")
+        for s, c in enumerate(self.CHACHA_A, 1):
+            write_block(d, f"e025-c-chacha-s{s}", 6, s, {"chacha": c}, table="v06d", k=16)
         self.a1 = decks(7000, 7063, lambda i: 143.0 + i % 10)
         self.a2 = {k: c + 1 for k, c in self.a1.items()}
         self.b1 = decks(7000, 7031, lambda i: 160.0)
+        self.c1 = decks(7000, 7031, lambda i: 150.0)
         self.write()
 
     def write(self):
-        write_block(self.d, "e025-a-s1", 6, 1, self.a1, table="v06d")
-        write_block(self.d, "e025-a-s2", 6, 2, self.a2, table="v06d")
-        write_block(self.d, "e025-b-s1", 5, 1, self.b1, table="v06d")
+        write_block(self.d, "e025-a-s2", 6, 2, self.a1, table="v06d")
+        write_block(self.d, "e025-a-s3", 6, 3, self.a2, table="v06d")
+        write_block(self.d, "e025-b-s2", 5, 2, self.b1, table="v06d")
+        write_block(self.d, "e025-c-s4", 6, 4, self.c1, table="v06d", k=16)
 
 
 def run(d):
@@ -65,7 +69,7 @@ class Scoring(unittest.TestCase):
 
     def test_all_pass(self):
         out, v = self.verdicts()
-        self.assertEqual(v, {f"E25-{i}": "PASS" for i in range(1, 7)})
+        self.assertEqual(v, {f"E25-{i}": "PASS" for i in range(1, 8)})
         self.assertIn("a.within3_of_reference 14 of 64", out)
         self.assertIn("a.reference median 141.3", out)
 
@@ -106,8 +110,27 @@ class Scoring(unittest.TestCase):
         self.fx.write()
         self.assertEqual(self.verdicts()[1]["E25-5"], "FAIL")
 
+    def test_each_search_reported_on_its_own(self):
+        self.fx.a2["kci_deck7040"] = 141.2   # below only in the second search (seed 3)
+        self.fx.write()
+        out, _ = self.verdicts()
+        self.assertIn("a.search_s2_only below_reference 0 of 64 cheapest 143.0", out)
+        self.assertIn("a.search_s3_only below_reference 1 of 64 cheapest 141.2", out)
+
+    def test_config_c_below_fails_e25_7(self):
+        self.fx.c1["kci_deck7003"] = 141.2
+        self.fx.write()
+        _, v = self.verdicts()
+        self.assertEqual((v["E25-7"], v["E25-1"]), ("FAIL", "PASS"))
+
+    def test_config_c_needs_k16_blocks(self):
+        write_block(self.tmp.name, "e025-c-s4", 6, 4, self.fx.c1, table="v06d")   # K 8: the tuning attack
+        r, _ = run(self.tmp.name)
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("parameters", r.stderr)
+
     def test_missing_second_search(self):
-        os.remove(os.path.join(self.tmp.name, "e025-a-s2.txt"))
+        os.remove(os.path.join(self.tmp.name, "e025-a-s3.txt"))
         _, v = self.verdicts()
         self.assertEqual({k: v[k] for k in ("E25-1", "E25-3", "E25-4", "E25-6")}, dict.fromkeys(("E25-1", "E25-3", "E25-4", "E25-6"), "NOT SCORED"))
         self.assertEqual((v["E25-2"], v["E25-5"]), ("PASS", "PASS"))
@@ -127,7 +150,7 @@ class RefusesWrongBlocks(unittest.TestCase):
         self.assertIn(needle, r.stderr)
 
     def test_v06c_block_refused(self):
-        write_block(self.tmp.name, "e025-a-s1", 6, 1, self.fx.a1, table="v06c")
+        write_block(self.tmp.name, "e025-a-s2", 6, 2, self.fx.a1, table="v06c")
         self.assertRefused("v06d")
 
     def test_tuning_or_old_decks_refused(self):
@@ -137,7 +160,7 @@ class RefusesWrongBlocks(unittest.TestCase):
         self.assertRefused("instances differ")
 
     def test_wrong_seed(self):
-        write_block(self.tmp.name, "e025-a-s2", 6, 1, self.fx.a2, table="v06d")
+        write_block(self.tmp.name, "e025-a-s3", 6, 1, self.fx.a2, table="v06d")   # the tuning seed under a held-out name
         self.assertRefused("seedx")
 
 

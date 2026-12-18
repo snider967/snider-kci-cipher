@@ -1372,6 +1372,7 @@ static void cmd_tamper(int n)
 static int parse_table(const char *s, uint8_t t[KCI_LOOPS][4]) {
     for (int l = 0; l < KCI_LOOPS; l++)
         for (int j = 0; j < 4; j++) {
+            if (*s < '0' || *s > '9') return 0;   /* strtol would also take spaces and a sign */
             char *end; long v = strtol(s, &end, 10);
             if (end == s || v < 1 || v > 31) return 0;
             t[l][j] = (uint8_t)v;
