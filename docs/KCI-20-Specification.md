@@ -300,6 +300,7 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
   more expensive for ChaCha20 and did not lower the cheapest deck. Nothing was measurable at 7 rounds for either cipher. These estimates
   come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3). The first v0.6 table candidate (v06c),
   frozen and tested on 64 held-out keys under a stronger attack (8 differentials per deck), still had 3 decks below ChaCha20 (E-023).
+  A second candidate (v06d), frozen and tested the same way on 64 other keys, had 4 (E-025).
 - **AEAD properties (code review):** limits enforced, header authenticated as AAD, no secret-dependent branch or memory index found.
   Like every Poly1305 AEAD it is not key-committing (relevant to partitioning-oracle attacks if an application offers online
   decryption of password-encrypted data), and streaming decryption returns plaintext before the tag is checked (the `kci` tool keeps
