@@ -171,7 +171,7 @@ OTHER_TABLES = {
 
 
 def parse_deck(spec, rounds):
-    """chacha | LOOPS (v0.5 table) | v03:LOOPS | v04:LOOPS | d034:LOOPS | d035:LOOPS (LOOPS comma-separated, cycled over the rounds)."""
+    """chacha | LOOPS (current table, kci_ref.FROZEN = v0.6) | v03:LOOPS | v04:LOOPS | d034:LOOPS | d035:LOOPS (LOOPS comma-separated, cycled over the rounds)."""
     if spec == 'chacha':
         return [CHACHA_ROT] * rounds, 'ChaCha'
     table, prefix = kci_ref.FROZEN, ''
@@ -467,7 +467,7 @@ def cmd_selftest(_):
         print(f'Wallen encoding, n = {n}: {bad} mismatches out of {1 << (3 * n)}')
         if bad:
             return 1
-    # 3. sampled trails on the real rounds (ChaCha and every v0.5 loop)
+    # 3. sampled trails on the real rounds (ChaCha and every loop of the current table)
     fails = 0
     for kind, round_list in (('diff', (1, 2)), ('lin', (1,))):
         for rounds in round_list:
