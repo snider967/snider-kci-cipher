@@ -1,0 +1,35 @@
+chacha s1 141.1 s2 141.1 s3 141.2 s4 141.2 s5 141.1
+reference median 141.1 min 141.1 max 141.2
+deck 5014 table v06c control 141.0 recorded 141.0 keep_backward 140.8 145.3 141.0 141.8 184.2 184.4 142.3 141.3 keep_forward 141.5 142.8 141.9 140.6 146.4 145.5 140.9 141.0
+deck 5017 table v06c control 140.6 recorded 140.6 keep_backward 161.3 170.3 146.7 169.4 140.7 140.3 142.0 183.5 keep_forward 145.0 140.8 146.6 145.2 141.2 149.3 141.3 145.9
+deck 5060 table v06c control 140.5 recorded 140.5 keep_backward 176.3 140.0 178.1 165.4 175.7 157.8 178.3 140.3 keep_forward 148.8 183.1 153.5 170.3 145.8 153.3 177.5 157.1
+deck 7002 table v06d control 140.9 recorded 140.7 keep_backward 176.4 176.6 145.7 154.2 176.6 166.5 140.7 150.1 keep_forward 138.7 144.9 149.7 142.8 177.2 140.4 141.4 140.2
+deck 7031 table v06d control 140.5 recorded 140.6 keep_backward 161.0 162.5 140.6 141.4 140.8 142.9 161.6 169.2 keep_forward 145.4 145.2 150.6 140.9 140.9 154.5 152.8 141.3
+deck 7033 table v06d control 140.3 recorded 140.3 keep_backward 142.7 166.0 140.3 139.6 141.7 175.1 140.6 176.1 keep_forward 153.7 149.7 150.3 146.1 140.6 149.9 142.1 142.0
+deck 7054 table v06d control 140.5 recorded 140.4 keep_backward 198.2 140.0 142.0 196.5 140.6 141.4 154.2 164.5 keep_forward 149.7 149.3 140.6 141.1 140.9 143.8 148.6 140.7
+keep_backward.replays 56 below_reference_plus_1 21 below_reference 14 median 152.1 min 139.6
+keep_forward.replays 56 below_reference_plus_1 21 below_reference 13 median 145.2 min 138.7
+deck_medians 5014 keep_backward 142.1 keep_forward 141.7 lower keep_forward
+deck_medians 5017 keep_backward 154.0 keep_forward 145.1 lower keep_forward
+deck_medians 5060 keep_backward 170.6 keep_forward 155.3 lower keep_forward
+deck_medians 7002 keep_backward 160.3 keep_forward 142.1 lower keep_forward
+deck_medians 7031 keep_backward 151.9 keep_forward 145.3 lower keep_forward
+deck_medians 7033 keep_backward 142.2 keep_forward 147.9 lower keep_backward
+deck_medians 7054 keep_backward 148.1 keep_forward 142.4 lower keep_forward
+decks_with_keep_backward_lower 1 of 7
+v06c.keep_backward median 152.2 held_out_single_search_median 150.1
+v06c.keep_forward median 145.7 held_out_single_search_median 150.1
+v06d.keep_backward median 152.1 held_out_single_search_median 164.1
+v06d.keep_forward median 144.4 held_out_single_search_median 164.1
+theta 0.3895 p 0.0485 pairs 448 perms 50000 perm_seed 27027
+control 5014 cost 141.0 recorded 141.0 within_1_bit yes
+control 5017 cost 140.6 recorded 140.6 within_1_bit yes
+control 5060 cost 140.5 recorded 140.5 within_1_bit yes
+control 7002 cost 140.9 recorded 140.7 within_1_bit yes
+control 7031 cost 140.5 recorded 140.6 within_1_bit yes
+control 7033 cost 140.3 recorded 140.3 within_1_bit yes
+control 7054 cost 140.5 recorded 140.4 within_1_bit yes
+E27-1 FAIL: theta 0.3895 p 0.0485 (> 0.5 and p < 0.05)
+E27-2 PASS: below reference + 1: keep_backward 21 of 56, keep_forward 21 of 56 (each fewer than half)
+E27-3 FAIL: below reference + 1: keep_backward 21, keep_forward 21 (more in keep_backward)
+E27-4 PASS: 7 of 7 controls within 1 bit (>= 6)
