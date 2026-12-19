@@ -16,7 +16,10 @@
  *                                    --table deals the decks and builds the schedules with that rotation table (default v05 = the
  *                                    library's; SPEC = an explicit table "a,b,c,d;..." of 8 loops, each rotation 1..31, for the
  *                                    v06d search, tools/analysis/v06d_search.py); --seedx S (1..15) XORs S << 40 into every search and sweep seed, a repeat search
- *                                    as in pnbrepeat (E-023); S 0 or absent = the original seeds, output unchanged
+ *                                    as in pnbrepeat (E-023); S 0 or absent = the original seeds, output unchanged.
+ *                                    A LIST entry is `chacha`, a key index (its dealt deck), or pPPPPPP[@D] (E-027): the picks of
+ *                                    rounds 1..R given directly, named kci_picksPPPPPP; with @D it uses key index D's seeds, so the
+ *                                    picks of deck D with @D repeat that deck's run exactly, and without it seeds no key index uses
  *   kci_compare backproxy R r LOGN [OD..]   v0.6 backward criterion candidates: key-bit neutrality through the inverse rounds r..R-1
  *                                    for every backward pick tuple and ChaCha20, prefix-independent (calibrated on E-021 Part C)
  *   kci_compare pnbprefix R r LOGS LOGN TOP NBACK   all 8^r forward prefixes screened, strongest TOP x NBACK backward picks swept (E-013b)
@@ -884,6 +887,18 @@ static void cmd_pnbtopk(int R, int r, int logn, int logg, int k, int nlist, char
         pn_inst I; memset(&I, 0, sizeof I);
         char nm[48]; uint64_t seed;
         if (!strcmp(list[a], "chacha")) { I.chacha = 1; sched_chacha(&I.fixed); snprintf(nm, sizeof nm, "chacha"); seed = 0xc4a ^ x; }
+        else if (list[a][0] == 'p') {   /* E-027: the picks of rounds 1..R given directly, pPPPPPP[@D]; later picks do not enter */
+            const char *s = list[a] + 1; uint8_t deck[KCI_ROUNDS]; memset(deck, 0, sizeof deck);
+            int n = 0; uint64_t v = 0; long d = -1;
+            while (n < R && n < 12 && s[n] >= '0' && s[n] <= '7') { deck[n] = (uint8_t)(s[n] - '0'); v = v * 8 + (uint64_t)deck[n]; n++; }
+            if (s[n] == '@') { char *end; d = strtol(s + n + 1, &end, 10); if (!s[n + 1] || *end || d < 0 || d > 65535) n = -1; }
+            else if (s[n]) n = -1;
+            if (n != R) { fprintf(stderr, "pnbtopk: bad picks '%s' (p, then R picks 0..7, R <= 12, then optionally @D)\n", list[a]); exit(2); }
+            sched_from_table(&I.fixed, table, deck);
+            snprintf(nm, sizeof nm, "kci_picks%.*s", R, s);
+            seed = (0x1000 + (d >= 0 ? (uint64_t)d : 0x10000 + v)) ^ x;   /* @D: key index D's seeds; else seeds no key index uses */
+            printf("deck %s picks", nm); for (int q = 0; q < R; q++) printf(" %d", deck[q]); printf("\n");
+        }
         else {
             char *end; const long d = strtol(list[a], &end, 10);
             if (*end || d < 0 || d > 65535) { fprintf(stderr, "pnbtopk: bad instance '%s'\n", list[a]); exit(2); }
