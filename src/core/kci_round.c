@@ -4,18 +4,19 @@
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "kci_internal.h"
 
-/* Loop rotation sets (rho1, rho2, rho3, rho4). Spec v0.5 section 4.3, D-018, D-027, D-034..D-036: rho1 = 8 and rho3 = 16 for every loop.
- * v0.5: tools/analysis/kci_rotsearch.c (`retune`, `retune2`); every 3-loop deck start is no weaker than ChaCha at 3 rounds in both
- * the single-bit bias and the SAT trail bounds (12 differential, 6 linear). Loops 0, 4, 5 changed from v0.4. */
+/* Loop rotation sets (rho1, rho2, rho3, rho4). Spec v0.6 section 4.3; D-018, D-027, D-034..D-036, D-067..D-070, D-076: rho1 = 8 and
+ * rho3 = 16 for every loop. v0.6 (table v06d): a local search on the 6-round PNB attack cost (tools/analysis/v06d_search.py,
+ * v06d_confirm.py), frozen in docs/data/v06d-frozen.txt (D-070), evaluated on 64 held-out keys (E-025) and adopted on that
+ * record (D-076). The v0.5 table is kept as kci_table_v05 in tools/analysis/analysis_common.h. */
 const uint8_t kci_loop_rot[KCI_LOOPS][4] = {
-    { 8, 13, 16, 14},   /* 0: KCI, Trawler, Myr x2, Mox Opal                         (v0.5, D-035) */
-    { 8, 11, 16, 25},   /* 1: KCI, Trawler, Spine, Mind Stone, Chromatic Star, Mox  (kept from v0.3) */
-    { 8,  5, 16, 10},   /* 2: KCI, Trawler, Myr, Chromatic Star x2, Mox             (kept from v0.3) */
-    { 8, 13, 16,  2},   /* 3: KCI, Trawler, Myr, Chromatic Star, Mox */
-    { 8, 10, 16,  1},   /* 4: KCI, Trawler x2, Myr, Mox                              (v0.5, D-034) */
-    { 8,  3, 16, 30},   /* 5: KCI, Trawler x2, Spine, Ichor Wellspring, Mox x2       (v0.5, D-034) */
-    { 8,  4, 16, 25},   /* 6: KCI, Trawler, Myr, Chromatic Sphere x2, Mox */
-    { 8, 12, 16,  1},   /* 7: KCI, Trawler, Myr, Pyrite Spellbomb, Mox */
+    { 8, 11, 16,  3},   /* 0: KCI, Trawler, Myr x2, Mox Opal                           (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8, 25, 16, 25},   /* 1: KCI, Trawler, Spine, Mind Stone, Chromatic Star, Mox     (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8, 13, 16, 10},   /* 2: KCI, Trawler, Myr, Chromatic Star x2, Mox                (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8, 11, 16, 14},   /* 3: KCI, Trawler, Myr, Chromatic Star, Mox                   (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8,  5, 16, 21},   /* 4: KCI, Trawler x2, Myr, Mox                                (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8, 13, 16, 17},   /* 5: KCI, Trawler x2, Spine, Ichor Wellspring, Mox x2         (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8, 13, 16, 23},   /* 6: KCI, Trawler, Myr, Chromatic Sphere x2, Mox              (v0.6, v06d search, D-067 to D-070, D-076) */
+    { 8, 13, 16, 31},   /* 7: KCI, Trawler, Myr, Pyrite Spellbomb, Mox                 (v0.6, v06d search, D-067 to D-070, D-076) */
 };
 
 /* packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24 (loop model of the 2023 Python cipher) */

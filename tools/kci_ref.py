@@ -1,10 +1,11 @@
-"""KCI-20 reference sketch, spec v0.5 (see the KCI-20 specification).
+"""KCI-20 reference sketch, spec v0.6 (see the KCI-20 specification).
 
 Independent check of the spec: reproduces every section 11 test vector (asserted below), and tools/gen_vectors.py builds
 tests/kat_vectors.h from it. Experimental, unreviewed cipher.
 Run:  python3 -I tools/kci_ref.py          (checks + section 11 vectors)
       python3 -I tools/kci_ref.py --search (re-derive the v0.3 loop rotation sets, kept as history; slow, ~1 min)
-The v0.5 rotation table (FROZEN) comes from tools/analysis/kci_rotsearch.c (spec section 4.3, D-027, D-034..D-036).
+The v0.6 rotation table (FROZEN, table v06d) comes from the v06d search (tools/analysis/v06d_search.py, v06d_confirm.py; spec
+section 4.3, D-067..D-070, D-076); the v0.5 table is kept as FROZEN_V05 (tools/analysis/kci_rotsearch.c, D-027, D-034..D-036).
 """
 import os, random, struct, sys
 
@@ -17,7 +18,7 @@ VEC = [(0,5,2,3,5,2,2), (1,10,10,0,10,6,4), (1,9,6,3,9,5,4), (1,7,7,0,8,5,3),
 PACKED = [sum(x << (4 * i) for i, x in enumerate(v)) for v in VEC]
 PHI = 0x9E3779B9
 
-# Rotation sets per loop: LOOP_ROT = FROZEN below (v0.5: output of tools/analysis/kci_rotsearch.c; rho1 = 8, rho3 = 16)
+# Rotation sets per loop: LOOP_ROT = FROZEN below (v0.6: table v06d, docs/data/v06d-frozen.txt; rho1 = 8, rho3 = 16)
 
 STACK_CONST = struct.unpack('<4I', b'KCI 256-bit loop')   # AEAD mode: MAC key block + message keystream
 RAW_CONST   = struct.unpack('<4I', b'KCI 256-bit raw!')   # raw mode keystream (domain separation since v0.3, D-024)
@@ -127,27 +128,31 @@ FROZEN_V03 = [(24, 4, 8, 13), (8, 11, 16, 25), (8, 5, 16, 10), (16, 3, 24, 31),
 FROZEN_V04 = [(16, 3, 24, 27), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2),
               (8, 14, 24, 17), (8, 3, 16, 14), (8, 4, 16, 25), (8, 12, 16, 1)]
 # v0.5 table (D-034..D-036): rho1 = 8, rho3 = 16 for every loop; every 3-loop start at ChaCha's 3-round bias and trail weights.
-# Loops 0, 4, 5 changed from v0.4.
-FROZEN = [(8, 13, 16, 14), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2),
-          (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)]
+# Loops 0, 4, 5 changed from v0.4. Replaced in v0.6; kept for the analysis tools (`kci_compare --table v05`, kci_trails.py).
+FROZEN_V05 = [(8, 13, 16, 14), (8, 11, 16, 25), (8, 5, 16, 10), (8, 13, 16, 2),
+              (8, 10, 16, 1), (8, 3, 16, 30), (8, 4, 16, 25), (8, 12, 16, 1)]
+# v0.6 table, v06d (D-067..D-070, D-076): chosen by a local search on the 6-round PNB attack cost (tools/analysis/v06d_search.py,
+# v06d_confirm.py), frozen in docs/data/v06d-frozen.txt before its held-out evaluation (E-025). Every loop changed from v0.5.
+FROZEN = [(8, 11, 16, 3), (8, 25, 16, 25), (8, 13, 16, 10), (8, 11, 16, 14),
+          (8, 5, 16, 21), (8, 13, 16, 17), (8, 13, 16, 23), (8, 13, 16, 31)]
 LOOP_ROT = FROZEN
 
 # Spec section 11 test vectors (the hex is copied from the spec; check_spec_vectors() recomputes and asserts it)
 SPEC11_KEY = bytes(range(32))
 SPEC11_NONCE = bytes.fromhex('000000090000004a00000000')
-SPEC11_DECK = [5, 6, 4, 3, 0, 5, 2, 1, 7, 5, 6, 7, 5, 4, 2, 7, 5, 7, 7, 0]
-SPEC11_BLOCK1 = bytes.fromhex('b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c'
-                              '4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e')
-SPEC11_RAW128 = bytes.fromhex('9752f724cc0dbcda8e1083edec32153fc7c38a54bf98ccffb7d73cc0f13a91b3'
-                              '189a7f75b71b121d0f2668796774c6bcf2d3e3c74a7d13ff82d388369e8be054'
-                              '3447c9cfe6cd6c0c01eb8e8a714e0ea4235c6c4c48f733b68a94c5ac57ecb2d5'
-                              'cf81fc7e4c562854ebe3bb6a0dfe6b016b02ef2f5b2a979f3971b9545e590806')
+SPEC11_DECK = [5, 0, 1, 6, 6, 0, 7, 3, 3, 6, 4, 1, 2, 4, 3, 1, 6, 0, 7, 2]
+SPEC11_BLOCK1 = bytes.fromhex('f9d2cf51230547d92c141edcd771db0cc4af2c4f6760eddebe45c93003d9c444'
+                              '5ad11ef60206dde30b4b25ba78564ffa88fb4588c63aebb87ac3b14b870f7e98')
+SPEC11_RAW128 = bytes.fromhex('17197886223d4c4072e6860dce5fb128484af1c3f1859c39582813c2c9052085'
+                              '259a1f2f0a5f2e0ead0875f84b46ee771c87a2624785d19a0f2cfe11cd3fa55f'
+                              '9de95588a19b0cd831ad9435bd77ed8e1ec2c73b06db9fbe6d589884b0129ee3'
+                              '4982296312a059e5aa4cfd61c924c092698bb835168a5ba769f2181a0aacbe07')
 SPEC11_AEAD_NONCE = bytes.fromhex('a0a1a2a3a4a5a6a7a8a9aaab')
-SPEC11_AEAD_AAD = b'KCI-20 v0.5'
+SPEC11_AEAD_AAD = b'KCI-20 v0.6'
 SPEC11_AEAD_PT = b'Krark-Clan Ironworks: the key chooses the loops.'
-SPEC11_AEAD_CT = bytes.fromhex('9ee4ff8a2b2f4a30f4b6e010b72c12a0f721f75e35aef807978a192e55eae54f'
-                               'a2ea738a038be48cfb5b93b832501c6e')
-SPEC11_AEAD_TAG = bytes.fromhex('5f9aa2068e1fde3178524ff424cf2fee')
+SPEC11_AEAD_CT = bytes.fromhex('3a9a870193151e0fa787915f624da904789479997d0cf04eed626ca5e30919e9'
+                               '2dcb46237c94afff306e399b838f8fdf')
+SPEC11_AEAD_TAG = bytes.fromhex('c89d4a9fa2a8415d8a6e71791b207c25')
 
 def check_spec_vectors():
     """Recompute the section 11 vectors; raises AssertionError on any mismatch."""

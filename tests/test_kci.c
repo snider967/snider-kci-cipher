@@ -1,4 +1,4 @@
-/* KCI-20 unit tests and known-answer tests (spec v0.5).
+/* KCI-20 unit tests and known-answer tests (spec v0.6).
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include <stdio.h>
 #include <string.h>
@@ -29,7 +29,7 @@ static void chacha_mode_key(kci_key *k, const uint8_t key[32]) {
 
 static void test_tables(void) {
     CHECK(memcmp(kci_loop_rot, kat_loop_rot, sizeof kat_loop_rot) == 0, "loop rotation table != Python FROZEN");
-    for (int j = 0; j < KCI_LOOPS; j++)   /* spec v0.5 rule; the SIMD paths need whole-byte d rotations */
+    for (int j = 0; j < KCI_LOOPS; j++)   /* spec v0.5 rule, kept in v0.6; the SIMD paths need whole-byte d rotations */
         CHECK(kci_loop_rot[j][0] == 8 && kci_loop_rot[j][2] == 16, "loop %d: rho1 != 8 or rho3 != 16", j);
     CHECK(memcmp(kci_loop_packed, kat_loop_packed, sizeof kat_loop_packed) == 0, "packed loop table != Python");
     uint8_t b[16];
