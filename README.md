@@ -2,7 +2,7 @@
 This is a passion project merging my two interests, MtG and Cryptography. Within the code provided here, there are the fundemental building blocks to construct a Krark-Clan Ironworks simulator.
 That being said the real purpose of this cipher is to attempt to construct a working, fast and secure cipher by using 'n' iterations of infinite loops.  
 
-## KCI-20 (C rewrite, spec v0.5)
+## KCI-20 (C rewrite, spec v0.6)
 The C rewrite turns the idea into **KCI-20**, a new stream cipher whose key chooses which of 8
 Krark-Clan Ironworks loops each of its 20 rounds plays.
 
@@ -40,7 +40,7 @@ build/kci dec -k my.key secret.kci secret.txt
 build/kci enc secret.txt secret.kci          # prompts for a password (PBKDF2, 600 000 iterations)
 build/kci selftest && build/kci bench
 ```
-Files from v0.5 and v0.6 start with `KCI\x03`; files made by v0.4 (`KCI\x02`) or v0.3 (`KCI\x01`) cannot be decrypted by them
-(new rotation table, specification §4.3). v0.6 changes the rotation table again but keeps format 3 until file format 4 lands,
-so a file made by v0.5 fails authentication under v0.6 instead of being refused by its magic.
+Files start with `KCI\x04`: file format 4 (64 KiB chunks with their own tags, a key commitment and a per-file subkey,
+specification §7.1 and §10). Files from v0.5 (`KCI\x03`) and older cannot be decrypted by v0.6 (new rotation table, specification
+§4.3); the tool refuses them with a message saying which version made them.
 The original 2023 Python versions live in `legacy/python/`. Licensed under the Apache License 2.0 (`LICENSE`).

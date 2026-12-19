@@ -1,12 +1,13 @@
 # Key-file round trip
 
 A user encrypts a file with a key file and gets the identical file back by decrypting with the same key. The encrypted
-file is the plaintext plus 56 bytes and starts with the format-3 header.
+file is the plaintext plus a 72-byte header and a 16-byte tag per chunk, and starts with the format-4 header.
 
 ## Sub-features
 
-- `kf-enc` encrypts; output size is input + 56 bytes (40-byte header + 16-byte tag).
-- `kf-header` new files start with `4b 43 49 03` (`KCI`, format 3 = KCI-20 v0.5).
+- `kf-enc` encrypts; output size is input + 72 bytes (40-byte header + 32-byte key commitment) + 16 bytes per 64 KiB chunk,
+  the short final chunk included (an input that fills its chunks exactly gets an empty final chunk).
+- `kf-header` new files start with `4b 43 49 04` (`KCI`, format 4 = KCI-20 v0.6).
 - `kf-dec` decrypts to a byte-identical file with mode 0600.
 - `kf-no-clobber` refuses to write over an existing output without `-f`.
 
@@ -19,7 +20,7 @@ file is the plaintext plus 56 bytes and starts with the format-3 header.
 Preconditions: launch and doctor are green.
 
 - **Encrypt.** Run `kci enc -k key plain.bin plain.kci` on 200,000 random bytes (more than three 64 KiB chunks).
-  Exit 0; `plain.kci` is 200,056 bytes and starts with `4b434903`.
+  Exit 0; `plain.kci` is 200,136 bytes (3 full chunks + a 3,392-byte final chunk = 4 tags) and starts with `4b434904`.
 - **Decrypt.** Run `kci dec -k key plain.kci plain.out`. Exit 0; `cmp plain.bin plain.out` is equal; mode 600.
 - **No clobber.** Run the same `dec` again. Exit 1; nothing overwritten.
 - **Automated.** `verify.sh run roundtrip-keyfile`: 6 checks, with SHA-256 of all three files in the transcript.

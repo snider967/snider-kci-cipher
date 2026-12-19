@@ -371,10 +371,10 @@ A review of every secret-dependent operation (key setup: the dealing block, deck
 
 - **Limits** (about 2<sup>32</sup> random-nonce messages per key, specification section 5) are enforced by the library. The password mode draws a fresh salt per file, so every file has its own key.
 - **The file header is the AAD**, so the KDF id, iteration count, salt and nonce cannot be changed without detection; fewer than 100 000 iterations are refused on decryption.
-- **Unverified plaintext.** The library's streaming decryption returns plaintext before the tag is checked, as one-pass streaming APIs do (libsodium, OpenSSL). The `kci` tool writes to a temporary file and keeps it only after the tag verifies; if the process is killed midway, unauthenticated plaintext can remain in that temporary file.
-- **Not key-committing.** Like every Poly1305 AEAD, one ciphertext can be built to decrypt validly under two chosen keys. With an online decryption oracle this enables partitioning-oracle attacks on password-based encryption (Len, Grubbs and Ristenpart, USENIX Security 2021). The `kci` tool is offline; applications built on the library could expose such an oracle.
+- **Unverified plaintext.** The library's one-shot streaming decryption (specification section 7) returns plaintext before the tag is checked, as one-pass streaming APIs do (libsodium, OpenSSL). File format 4 (v0.6) uses the chunked mode of section 7.1 instead: the `kci` tool verifies each 64 KiB chunk before writing it to a temporary file and keeps that file only after the final chunk verifies, so if the process is killed midway only verified plaintext can remain in the temporary file.
+- **Key commitment.** Like every Poly1305 AEAD, the section-7 mode is not key-committing: one ciphertext can be built to decrypt validly under two chosen keys, and with an online decryption oracle this enables partitioning-oracle attacks on password-based encryption (Len, Grubbs and Ristenpart, USENIX Security 2021). File format 4 stores a 32-byte key commitment (section 7.1) and checks it, in constant time, before any chunk is opened. The `kci` tool is offline; applications built on the plain library AEAD could still expose such an oracle.
 
-Two format changes that would address the last two points (a key commitment stored in the header; chunked AEAD with a tag per chunk) are design proposals for a later version, not adopted.
+The two format changes that address the last two points (a key commitment stored in the header; chunked AEAD with a tag per chunk) were design proposals until v0.6; file format 4 adopts both (D-049, D-050, D-056), with a per-file subkey (D-057) so that a nonce-prefix collision between two files does not matter.
 
 ## 9. Predictions and how they came out
 

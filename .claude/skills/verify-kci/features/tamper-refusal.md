@@ -5,8 +5,8 @@ temp file.
 
 ## Sub-features
 
-- `tamper-header` a flipped bit in the header (offset 5) is refused.
-- `tamper-body` a flipped bit in the body (offsets 40, 1000) is refused.
+- `tamper-header` a flipped bit in the header (offset 5) or in the key commitment (offset 40) is refused.
+- `tamper-body` a flipped bit in the body (offset 1000) is refused.
 - `tamper-tag` a flipped bit in the last tag byte is refused.
 - `wrong-key` another key: exit 2 (authentication failure).
 - `truncated` a file cut to 100 bytes is refused.
