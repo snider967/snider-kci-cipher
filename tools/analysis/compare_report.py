@@ -599,9 +599,9 @@ w('\n**Reading it.** Full KCI-20, ChaCha20 and AES pass; the control fails; KCI-
 
 w('## 7. Trail bounds (from the design work)\n')
 w('SAT models of the round function (`tools/analysis/kci_trails.py`) bound the minimum weight of any differential and linear trail. At 3 rounds '
-  'every one of the 512 possible deck starts has minimum differential weight 12 and linear weight 6, exactly ChaCha20\'s values; the v0.5 '
-  'rotation table was chosen so that no start is lighter. 4-round and nonce-only 2-round lower bounds are level with ChaCha20 (time-limited '
-  'runs). KCI-20 is level here by construction.\n')
+  'for the v0.5 rotation table, every one of the 512 possible deck starts has minimum differential weight 12 and linear weight 6, exactly '
+  'ChaCha20\'s values; that table was chosen so that no start is lighter, and its 4-round and nonce-only 2-round lower bounds are level with '
+  'ChaCha20 (time-limited runs). The v0.6 table (v06d) was chosen on estimated 6-round PNB cost and has not been run through these bounds.\n')
 
 w('## 8. Speed\n')
 if SP:

@@ -315,23 +315,25 @@ tag         c89d4a9fa2a8415d8a6e71791b207c25
 ## 12. Security analysis summary
 
 All results come from the tools in `tools/analysis/`. Details, data and comparisons are in the [evaluation report](KCI-20-Evaluation.md).
+Items marked † were measured on the v0.5 rotation table and have not been re-run on the v0.6 table (v06d); the held-out
+key-recovery results (E-023, E-025) and their follow-ups (E-026, E-027) are for the v0.6 candidate tables (evaluation report, section 1).
 
-- **Rounds to randomness:** the same as ChaCha20. Single-bit differential bias is gone after 4 of 20 rounds for every deck tested, as it is for ChaCha.
+- **Rounds to randomness†:** the same as ChaCha20. Single-bit differential bias is gone after 4 of 20 rounds for every deck tested, as it is for ChaCha.
   Differential-linear biases with multi-bit output masks (single bits, adjacent pairs, column pairs, column parities; 2²⁴ samples) are
   also gone after 4 rounds for ChaCha20, 8 known decks and unknown decks.
-- **Trail bounds (SAT):** at 3 rounds, every deck start has minimum trail weight 12 (differential) and 6 (linear), equal to ChaCha20.
+- **Trail bounds (SAT)†:** at 3 rounds, every deck start has minimum trail weight 12 (differential) and 6 (linear), equal to ChaCha20.
   4-round and 2-round nonce-only lower bounds are level with ChaCha (time-limited runs).
-- **Deck quality:** decks are uniform, and keys that differ in one bit get unrelated decks (17.5 of 20 rounds change on average, as for independent decks).
-- **Key diffusion:** a one-bit key change leaves no measurable single-bit bias after 3 rounds; ChaCha20 needs 4. The key changes the round function, not only the state.
-- **Distinguisher portability:** a 3-round single-bit distinguisher found for one deck falls to the noise floor on other keys, while ChaCha20's
+- **Deck quality†:** decks are uniform, and keys that differ in one bit get unrelated decks (17.5 of 20 rounds change on average, as for independent decks).
+- **Key diffusion†:** a one-bit key change leaves no measurable single-bit bias after 3 rounds; ChaCha20 needs 4. The key changes the round function, not only the state.
+- **Distinguisher portability†:** a 3-round single-bit distinguisher found for one deck falls to the noise floor on other keys, while ChaCha20's
   works on every key. With the deck unknown, no 3-round single-bit bias was found, but a column-pair output mask keeps a small
   deck-independent bias at 3 rounds (0.050, against 0.508 for ChaCha20); it is gone at 4 rounds.
-- **Deck recovery:** where 3-round output is visible, the first three picks (9 deck bits) can be recovered for most keys, after which a
+- **Deck recovery†:** where 3-round output is visible, the first three picks (9 deck bits) can be recovered for most keys, after which a
   deck-specific distinguisher applies; so deck secrecy is not a security margin at reduced rounds. At 4 rounds nothing was recovered.
-- **Statistical tests:** the keystream passes a NIST SP 800-22-style battery and TestU01 SmallCrush from 3 rounds up, and PractRand to
+- **Statistical tests†:** the keystream passes a NIST SP 800-22-style battery and TestU01 SmallCrush from 3 rounds up, and PractRand to
   16 GB from 4 rounds up, like ChaCha20.
-- **Related keys:** keys differing in 1 or 2 bits share their first 3 picks no more often than independent keys (2⁻⁹).
-- **Key recovery (PNB):** in a probabilistic-neutral-bit attack every inverted round needs its exact pick (a wrong pick removes the bias
+- **Related keys†:** keys differing in 1 or 2 bits share their first 3 picks no more often than independent keys (2⁻⁹).
+- **Key recovery (PNB; the 256-deck figures †):** in a probabilistic-neutral-bit attack every inverted round needs its exact pick (a wrong pick removes the bias
   entirely), so this attack pays a 3-bit pick guess per inverted round: a cost estimate for this strategy, not a guarantee (joint
   key-and-deck, partial-deck and cross-deck attacks were not tested). With the deck known, 41 of 256 sampled decks estimate a few bits
   cheaper than ChaCha20 at 6 rounds (cheapest about 2¹³⁶ against 2¹⁴¹·⁵; on re-measurement 30 of them stay significantly below after
