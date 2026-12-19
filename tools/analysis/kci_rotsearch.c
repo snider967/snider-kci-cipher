@@ -20,6 +20,8 @@
  *                   backward criterion selected by E-022: every backward triple's `diff` no weaker than ChaCha20's, at both parities.
  *          verify3: the backward criterion of the v0.5 table (all 512 triples, both parities).
  *          verify: checks of the v0.5 table (= the D-035 output, D-036); verify-v04: the same checks of the v0.4 table.
+ *          verify-v06d: the same checks of the library's table (kci_loop_rot = v0.6, the frozen v06d), printing every start's
+ *                   3-round max|eps| before the summary (E-028, the v0.6 table's turn through the v0.5 bias bar).
  *          starts: 3-round bias of all 512 starts of the v0.3 table; search: run the search and print the new table;
  *          tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
  *          which allows for the estimation noise when deciding whether to keep a v0.3 set.
@@ -54,12 +56,13 @@ static int valid(const uint8_t p[4]) {
 /* D-034, the 16 rule: the byte rotations rho1/rho3 must include 16 (8/24 pairs give 3-round trails of weight 10, Session 03) */
 static int has16(const uint8_t p[4]) { return p[0] == 16 || p[2] == 16; }
 
-/* all 512 starts: distribution, worst, worst per loop */
-static void table_starts(const uint8_t table[KCI_LOOPS][4], int logn, double t, int worst_start[3]) {
+/* all 512 starts: distribution, worst, worst per loop; each_start also prints every start's value (E-028) */
+static void table_starts(const uint8_t table[KCI_LOOPS][4], int logn, double t, int worst_start[3], int each_start) {
     double worst = 0, per_loop[KCI_LOOPS] = {0};
     int wa = 0, wb = 0, wc = 0, over = 0, hist[8] = {0};
     for (int a = 0; a < 8; a++) for (int b = 0; b < 8; b++) for (int c = 0; c < 8; c++) {
         double e = bias_start(table, a, b, c, 3, logn);
+        if (each_start) printf("  start (%d,%d,%d) 3-round max|eps| = %.4f%s\n", a, b, c, e, e > t ? "  ABOVE the bar" : "");
         if (e > t) over++;
         int h = (int)(e / 0.1); hist[h > 7 ? 7 : h]++;
         if (e > worst) { worst = e; wa = a; wb = b; wc = c; }
@@ -239,7 +242,7 @@ static int retune(const uint8_t base[KCI_LOOPS][4], const char *base_name, int f
     printf("\n## retuned table\n");
     for (int s = 0; s < KCI_LOOPS; s++) printf("  {%d, %d, %d, %d},\n", table[s][0], table[s][1], table[s][2], table[s][3]);
     printf("\n## retuned table, all 512 starts\n");
-    table_starts((const uint8_t (*)[4])table, logn, t, NULL);
+    table_starts((const uint8_t (*)[4])table, logn, t, NULL, 0);
     if (back_rule) { printf("\n## retuned table, backward criterion, all 512 triples\n"); table_back((const uint8_t (*)[4])table); }
     return 0;
 }
@@ -254,7 +257,7 @@ int main(int argc, char **argv) {
 
     if (strcmp(mode, "starts") == 0) {
         printf("\n## v0.3 table, all 512 starts\n");
-        table_starts(V03, logn, t, NULL);
+        table_starts(V03, logn, t, NULL, 0);
         return 0;
     }
     if (strcmp(mode, "search") == 0) {
@@ -288,16 +291,16 @@ int main(int argc, char **argv) {
         printf("\n## new table\n");
         for (int s = 0; s < KCI_LOOPS; s++) printf("  {%d, %d, %d, %d},\n", table[s][0], table[s][1], table[s][2], table[s][3]);
         printf("\n## new table, all 512 starts\n");
-        table_starts((const uint8_t (*)[4])table, logn, t, NULL);
+        table_starts((const uint8_t (*)[4])table, logn, t, NULL, 0);
         return 0;
     }
-    if (strcmp(mode, "verify") == 0 || strcmp(mode, "verify-v04") == 0) {
-        const int old = strcmp(mode, "verify-v04") == 0;
-        const uint8_t (*T)[4] = old ? V04 : V05;
-        const char *name = old ? "v0.4" : "v0.5";
+    if (strcmp(mode, "verify") == 0 || strcmp(mode, "verify-v04") == 0 || strcmp(mode, "verify-v06d") == 0) {
+        const int old = strcmp(mode, "verify-v04") == 0, lib = strcmp(mode, "verify-v06d") == 0;
+        const uint8_t (*T)[4] = lib ? kci_loop_rot : old ? V04 : V05;
+        const char *name = lib ? "v0.6 (v06d, the library's kci_loop_rot)" : old ? "v0.4" : "v0.5";
         printf("\n## %s table, all 512 starts\n", name);
         int ws[3];
-        table_starts(T, logn, t, ws);
+        table_starts(T, logn, t, ws, lib);
         printf("\n## worst start (%d,%d,%d) at 4 rounds, N = 2^%d\n", ws[0], ws[1], ws[2], logn + 6);
         printf("  r=4 max|eps| = %.4f (threshold %.4f); ChaCha r=4 = %.4f\n", bias_start(T, ws[0], ws[1], ws[2], 4, logn + 6),
                6.0 / sqrt((double)(1L << (logn + 6))), chacha_bias(4, logn + 6));
@@ -322,6 +325,6 @@ int main(int argc, char **argv) {
         back_rule = 1;
         return retune(V05, "v0.5", 0, 1, logn, t);
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|retune|retune2|retune3|verify3 [log2_samples [tolerance]]\n");
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|verify-v06d|retune|retune2|retune3|verify3 [log2_samples [tolerance]]\n");
     return 2;
 }

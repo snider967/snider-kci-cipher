@@ -1,0 +1,23 @@
+# E-028 A' v05: kci_rotsearch verify 18
+# started 2026-12-19T21:15Z, x86_64, 8 threads, gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, commit e9f97d4
+# KCI-20 rotation search, mode verify, N = 2^18; bar = 1.00 x ChaCha's 3-round max|eps| = 0.1973
+
+## v0.5 table, all 512 starts
+  starts above the bar (0.1973): 0 of 512; worst start (5,0,5) = 0.1905
+  histogram of 3-round max|eps|:  0.0-0.1: 457  0.1-0.2: 55  0.2-0.3: 0  0.3-0.4: 0  0.4-0.5: 0  0.5-0.6: 0  0.6-0.7: 0  0.7-1.0: 0
+  worst start containing each loop:  0: 0.190  1: 0.166  2: 0.178  3: 0.166  4: 0.143  5: 0.190  6: 0.178  7: 0.178
+
+## worst start (5,0,5) at 4 rounds, N = 2^24
+  r=4 max|eps| = 0.0010 (threshold 0.0015); ChaCha r=4 = 0.0011
+
+## v0.5 constant decks, 4 rounds (N = 2^18)
+  loop 0 x20: r=4 max|eps| = 0.0086 (threshold 0.0117)
+  loop 1 x20: r=4 max|eps| = 0.0090 (threshold 0.0117)
+  loop 2 x20: r=4 max|eps| = 0.0085 (threshold 0.0117)
+  loop 3 x20: r=4 max|eps| = 0.0080 (threshold 0.0117)
+  loop 4 x20: r=4 max|eps| = 0.0078 (threshold 0.0117)
+  loop 5 x20: r=4 max|eps| = 0.0085 (threshold 0.0117)
+  loop 6 x20: r=4 max|eps| = 0.0092 (threshold 0.0117)
+  loop 7 x20: r=4 max|eps| = 0.0081 (threshold 0.0117)
+  chacha:      r=4 max|eps| = 0.0096
+# done 2026-12-19T21:36Z
