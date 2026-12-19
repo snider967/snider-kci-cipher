@@ -52,7 +52,8 @@ void kci_chunked_init(kci_chunked_ctx *c, const kci_key *k, const uint8_t prefix
 
 static int chunk_ok(const kci_chunked_ctx *c, size_t len)
 {
-    return !c->finished && c->next <= 0xFFFFFFFFu && (uint64_t)len <= KCI_MAX_MSG_BYTES;
+    /* a chunk is one section-7 message; where size_t cannot reach the limit (32-bit targets) the length test folds away */
+    return !c->finished && c->next <= 0xFFFFFFFFu && (SIZE_MAX <= KCI_MAX_MSG_BYTES || len <= (size_t)KCI_MAX_MSG_BYTES);
 }
 
 int kci_chunked_seal(kci_chunked_ctx *c, uint8_t *ct, uint8_t tag[KCI_TAG_BYTES], const uint8_t *pt, size_t len,
