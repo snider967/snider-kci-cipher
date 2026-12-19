@@ -13,6 +13,7 @@ add_library(kci STATIC
     src/core/kci_stream.c
     src/core/kci_poly1305.c
     src/core/kci_aead.c
+    src/core/kci_chunked.c
     src/core/kci_sha256.c
     src/simd/kci_avx2.c
     src/simd/kci_neon.c

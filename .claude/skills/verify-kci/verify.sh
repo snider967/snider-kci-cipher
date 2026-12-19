@@ -56,8 +56,9 @@ f_roundtrip_keyfile() {
     head -c 200000 /dev/urandom > plain.bin   # > 3 chunks of 64 KiB
     step "encrypt with a key file" "$KCI" enc -k key plain.bin plain.kci; rc=$?
     expect "enc exits 0" '[ $rc = 0 ]'
-    expect "ciphertext = plaintext + 56 bytes (header + tag)" '[ "$(size plain.kci)" = $(( $(size plain.bin) + 56 )) ]'
-    expect "file starts with magic KCI and format 3" '[ "$(head -c 4 plain.kci | od -An -tx1 | tr -d " ")" = 4b434903 ]'
+    n=$(size plain.bin)   # format 4: 72-byte header, then 16-byte tag per 64 KiB chunk plus the short final chunk
+    expect "ciphertext = plaintext + 72-byte header + 16 bytes per chunk" '[ "$(size plain.kci)" = $(( n + 72 + 16 * (n / 65536 + 1) )) ]'
+    expect "file starts with magic KCI and format 4" '[ "$(head -c 4 plain.kci | od -An -tx1 | tr -d " ")" = 4b434904 ]'
     step "decrypt with the same key file" "$KCI" dec -k key plain.kci plain.out; rc=$?
     expect "dec exits 0 and output equals the original" '[ $rc = 0 ] && cmp -s plain.bin plain.out'
     expect "decrypted file is private (0600)" '[ "$(mode plain.out)" = 600 ]'
@@ -86,7 +87,7 @@ f_tamper_refusal() {
     "$KCI" keygen key >/dev/null; "$KCI" keygen other >/dev/null
     head -c 70000 /dev/urandom > plain.bin
     "$KCI" enc -k key plain.bin good.kci
-    for off in 5 40 1000 -1; do   # header byte, first body byte, mid body, last tag byte
+    for off in 5 40 1000 -1; do   # header byte, key-commitment byte, body, last tag byte
         cp good.kci t$off.kci
         python3 -I -c "import sys; p,o=sys.argv[1],int(sys.argv[2]); b=bytearray(open(p,'rb').read()); b[o]^=1; open(p,'wb').write(b)" t$off.kci $off
         step "decrypt a file with one bit flipped at offset $off" "$KCI" dec -k key t$off.kci out$off; rc=$?
