@@ -34,13 +34,21 @@ static inline void sched_from_deck(sched *S, const uint8_t deck[KCI_ROUNDS]) {
     sched_from_table(S, kci_loop_rot, deck);
 }
 
-/* v0.6 candidate rotation table (retune3, D-061/D-062; docs/data/2026-12-10-design/retune3.txt). Analysis only until adopted. */
+/* The v0.5 rotation table (D-034..D-036; tools/kci_ref.py FROZEN_V05), the library's table before v0.6. `kci_compare --table v05`
+ * (and its default) still means this table, so the E-013/E-021/E-022 outputs stay reproducible. */
+static const uint8_t kci_table_v05[KCI_LOOPS][4] = {
+    {8, 13, 16, 14}, {8, 11, 16, 25}, {8,  5, 16, 10}, {8, 13, 16,  2},
+    {8, 10, 16,  1}, {8,  3, 16, 30}, {8,  4, 16, 25}, {8, 12, 16,  1},
+};
+
+/* v0.6 candidate rotation table (retune3, D-061/D-062; docs/data/2026-12-10-design/retune3.txt). Failed its held-out test (E-023); never adopted. */
 static const uint8_t kci_table_v06c[KCI_LOOPS][4] = {
     {8, 11, 16,  3}, {8, 11, 16, 25}, {8, 13, 16, 25}, {8, 11, 16, 14},
     {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 12},
 };
 
-/* v0.6 candidate rotation table v06d (the v06d search, D-067 to D-070; docs/data/v06d-frozen.txt). Analysis only until adopted. */
+/* The v06d table (the v06d search, D-067 to D-070; docs/data/v06d-frozen.txt), adopted as the v0.6 table (D-076): equal to the
+ * library's kci_loop_rot. Kept under its own name so that the E-025 to E-027 commands read the same. */
 static const uint8_t kci_table_v06d[KCI_LOOPS][4] = {
     {8, 11, 16,  3}, {8, 25, 16, 25}, {8, 13, 16, 10}, {8, 11, 16, 14},
     {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 31},

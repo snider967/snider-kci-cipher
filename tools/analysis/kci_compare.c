@@ -14,7 +14,8 @@
  *   kci_compare [--table v05|v06c|v06d|SPEC] [--seedx S] pnbtopk R r LOGN LOGG K LIST   per instance: pnbsweep for each of the K strongest
  *                                    (ID, OD) pairs, cheapest kept (v0.6 acceptance sweep, D-060; candidate 0 = pnbrepeat's pick).
  *                                    --table deals the decks and builds the schedules with that rotation table (default v05 = the
- *                                    library's; SPEC = an explicit table "a,b,c,d;..." of 8 loops, each rotation 1..31, for the
+ *                                    v0.5 table, the library's until v0.6, so E-013-era output is unchanged; v06d = the v0.6 table;
+ *                                    SPEC = an explicit table "a,b,c,d;..." of 8 loops, each rotation 1..31, for the
  *                                    v06d search, tools/analysis/v06d_search.py); --seedx S (1..15) XORs S << 40 into every search and sweep seed, a repeat search
  *                                    as in pnbrepeat (E-023); S 0 or absent = the original seeds, output unchanged
  *   kci_compare backproxy R r LOGN [OD..]   v0.6 backward criterion candidates: key-bit neutrality through the inverse rounds r..R-1
@@ -1385,7 +1386,7 @@ static int parse_table(const char *s, uint8_t t[KCI_LOOPS][4]) {
 
 int main(int argc, char **argv)
 {
-    const char *tname = "v05"; const uint8_t (*table)[4] = kci_loop_rot;
+    const char *tname = "v05"; const uint8_t (*table)[4] = kci_table_v05;
     static uint8_t explicit_table[KCI_LOOPS][4];
     uint64_t seedx = 0; int flags = 0;
     while (argc >= 3 && (!strcmp(argv[1], "--table") || !strcmp(argv[1], "--seedx"))) {
