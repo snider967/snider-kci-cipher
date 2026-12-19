@@ -238,7 +238,7 @@ def main():
     w(f'static const uint8_t kat_kdf_key_default[32] = {carr(hashlib.pbkdf2_hmac("sha256", kdf_pw, kdf_salt, 600000, 32))}; /* 600 000 iterations */\n')
 
     w('#endif')
-    with open(OUT, 'w') as f:
+    with open(OUT, 'w', newline='\n') as f:   # LF on every platform: CI regenerates on Linux and diffs
         f.write('\n'.join(L) + '\n')
     print('wrote', os.path.normpath(OUT), '| ChaCha-mode stream:', checked)
 
