@@ -1,18 +1,18 @@
 ---
 title: "KCI-20 Specification"
-subtitle: "Version 0.5 — a stream cipher whose key chooses the loops it plays"
-date: "2026-12-07"
+subtitle: "Version 0.6 — a stream cipher whose key chooses the loops it plays"
+date: "2026-12-18"
 ---
 
-# KCI-20 Specification, version 0.5
+# KCI-20 Specification, version 0.6
 
 > **Warning.** KCI-20 is an original cipher. It has had no outside review. It is a research and hobby design: do not use it to
 > protect real data. Use ChaCha20-Poly1305 or AES-GCM for that.
 
 | Item | Value |
 |---|---|
-| Version | 0.5 (file format 3) |
-| Date | 2026-12-07 |
+| Version | 0.6 (file format 3; see section 13) |
+| Date | 2026-12-18 |
 | Reference implementation | portable C11 library `libkci` in this repository, plus AVX2 (x86-64) and NEON (AArch64) paths |
 | Independent check | `tools/kci_ref.py` (pure Python; reproduces every test vector in section 11) |
 | Evaluation | [KCI-20 Evaluation](KCI-20-Evaluation.md): measurements against ChaCha20 and AES |
@@ -116,25 +116,33 @@ c += d;  b ^= c;  b <<<= ρ4
 ```
 
 
-The normative rotation table. Each loop is a KCI combo from the 2023 code; `packed[s]` encodes that combo's loop vector (below the table).
+The normative rotation table (v0.6, table v06d). Each loop is a KCI combo from the 2023 code; `packed[s]` encodes that combo's loop vector
+(below the table). The combos and `packed[s]` are unchanged since v0.2; the rotations are new in v0.6 (every loop differs from v0.5).
 
 | Loop s | Pieces | ρ1 | ρ2 | ρ3 | ρ4 | packed[s] |
 |---|---|---|---|---|---|---|
-| 0 | KCI, Trawler, Myr ×2, Mox Opal | 8 | 13 | 16 | 14 | `0x02253250` |
-| 1 | KCI, Trawler, Spine, Mind Stone, Chromatic Star, Mox | 8 | 11 | 16 | 25 | `0x046a0aa1` |
-| 2 | KCI, Trawler, Myr, Chromatic Star ×2, Mox | 8 | 5 | 16 | 10 | `0x04593691` |
-| 3 | KCI, Trawler, Myr, Chromatic Star, Mox | 8 | 13 | 16 | 2 | `0x03580771` |
-| 4 | KCI, Trawler ×2, Myr, Mox | 8 | 10 | 16 | 1 | `0x044a55a0` |
-| 5 | KCI, Trawler ×2, Spine, Ichor Wellspring, Mox ×2 | 8 | 3 | 16 | 30 | `0x058d49d2` |
-| 6 | KCI, Trawler, Myr, Chromatic Sphere ×2, Mox | 8 | 4 | 16 | 25 | `0x04493690` |
-| 7 | KCI, Trawler, Myr, Pyrite Spellbomb, Mox | 8 | 12 | 16 | 1 | `0x04490770` |
+| 0 | KCI, Trawler, Myr ×2, Mox Opal | 8 | 11 | 16 | 3 | `0x02253250` |
+| 1 | KCI, Trawler, Spine, Mind Stone, Chromatic Star, Mox | 8 | 25 | 16 | 25 | `0x046a0aa1` |
+| 2 | KCI, Trawler, Myr, Chromatic Star ×2, Mox | 8 | 13 | 16 | 10 | `0x04593691` |
+| 3 | KCI, Trawler, Myr, Chromatic Star, Mox | 8 | 11 | 16 | 14 | `0x03580771` |
+| 4 | KCI, Trawler ×2, Myr, Mox | 8 | 5 | 16 | 21 | `0x044a55a0` |
+| 5 | KCI, Trawler ×2, Spine, Ichor Wellspring, Mox ×2 | 8 | 13 | 16 | 17 | `0x058d49d2` |
+| 6 | KCI, Trawler, Myr, Chromatic Sphere ×2, Mox | 8 | 13 | 16 | 23 | `0x04493690` |
+| 7 | KCI, Trawler, Myr, Pyrite Spellbomb, Mox | 8 | 13 | 16 | 31 | `0x04490770` |
 
-Rules every loop meets: ρ1 = 8 and ρ3 = 16; ρ2 and ρ4 are not multiples of 8 and differ; at least one of them is odd.
+Rules every loop meets: ρ1 = 8 and ρ3 = 16; ρ2 and ρ4 are not multiples of 8; at least one of them is odd. (In v0.5 ρ2 and ρ4 also
+differed in every loop; loop 1 of v0.6 has ρ2 = ρ4 = 25.)
 
-The table comes from a deterministic search (`tools/analysis/kci_rotsearch.c`). A candidate set was accepted only if every possible
-3-round deck start (all 8³ = 512) is no weaker than ChaCha20 at 3 rounds: in single-bit differential bias, and in SAT-proven minimum
-trail weight (12 differential, 6 linear). **The table itself is normative; the search documents where it came from.** Raw output of
-the search and trail runs: `docs/data/2026-12-05-design/`.
+**Where the table comes from.** The v0.5 table came from a deterministic search (`tools/analysis/kci_rotsearch.c`) that accepted a
+candidate set only if every possible 3-round deck start (all 8³ = 512) is no weaker than ChaCha20 at 3 rounds: in single-bit differential
+bias, and in SAT-proven minimum trail weight (12 differential, 6 linear). Raw output of that search and the trail runs: `docs/data/2026-12-05-design/`.
+The v0.6 table is the candidate called v06d. It came from a local search on the estimated cost of the 6-round probabilistic-neutral-bit
+key-recovery attack (evaluation report, section 5.2): starting from the first v0.6 candidate (v06c, `kci_rotsearch retune3`, D-061, which
+failed its held-out test E-023), one rotation was changed at a time within the v0.5 rules, and a table scored by its worst tuning deck
+(`tools/analysis/v06d_search.py`, `v06d_confirm.py`; D-067 to D-069). The winner was frozen on 2026-12-16 (`docs/data/v06d-frozen.txt`,
+D-070) before its held-out evaluation on 64 keys the search had never seen (E-025). It did not meet the acceptance bar registered for v0.6,
+no held-out deck below ChaCha20's 6-round cost (D-054): 4 of 64 decks fell below it, by at most 0.8 bits. It was adopted on that record
+(D-076, section 13). **The table itself is normative; the searches document where it came from.**
 
 **The loop vectors behind `packed[s]`.** `packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24`, built from the 2023 cipher's per-iteration loop vector
 (cd, mpil, msil, nmp, gat, tos, sos), each entry ≤ 13:
@@ -248,27 +256,27 @@ All values are hex. They are reproduced by the C library (`kci selftest`, `tests
 **Key setup and block.** Key `000102…1f` (bytes 0 to 31), nonce `000000090000004a00000000`:
 
 ```
-deck              5 6 4 3 0 5 2 1 7 5 6 7 5 4 2 7 5 7 7 0
-block, counter 1  b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c
-(AEAD domain)     4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e
+deck              5 0 1 6 6 0 7 3 3 6 4 1 2 4 3 1 6 0 7 2
+block, counter 1  f9d2cf51230547d92c141edcd771db0cc4af2c4f6760eddebe45c93003d9c444
+(AEAD domain)     5ad11ef60206dde30b4b25ba78564ffa88fb4588c63aebb87ac3b14b870f7e98
 ```
 
 **Raw stream mode,** same key and nonce, first 128 bytes of keystream (counters 1 and 2):
 
 ```
-9752f724cc0dbcda8e1083edec32153fc7c38a54bf98ccffb7d73cc0f13a91b3
-189a7f75b71b121d0f2668796774c6bcf2d3e3c74a7d13ff82d388369e8be054
-3447c9cfe6cd6c0c01eb8e8a714e0ea4235c6c4c48f733b68a94c5ac57ecb2d5
-cf81fc7e4c562854ebe3bb6a0dfe6b016b02ef2f5b2a979f3971b9545e590806
+17197886223d4c4072e6860dce5fb128484af1c3f1859c39582813c2c9052085
+259a1f2f0a5f2e0ead0875f84b46ee771c87a2624785d19a0f2cfe11cd3fa55f
+9de95588a19b0cd831ad9435bd77ed8e1ec2c73b06db9fbe6d589884b0129ee3
+4982296312a059e5aa4cfd61c924c092698bb835168a5ba769f2181a0aacbe07
 ```
 
-**AEAD,** same key, nonce `a0a1a2a3a4a5a6a7a8a9aaab`, AAD `"KCI-20 v0.5"` (11 bytes),
+**AEAD,** same key, nonce `a0a1a2a3a4a5a6a7a8a9aaab`, AAD `"KCI-20 v0.6"` (11 bytes),
 plaintext `"Krark-Clan Ironworks: the key chooses the loops."` (48 bytes, ASCII):
 
 ```
-ciphertext  9ee4ff8a2b2f4a30f4b6e010b72c12a0f721f75e35aef807978a192e55eae54f
-            a2ea738a038be48cfb5b93b832501c6e
-tag         5f9aa2068e1fde3178524ff424cf2fee
+ciphertext  3a9a870193151e0fa787915f624da904789479997d0cf04eed626ca5e30919e9
+            2dcb46237c94afff306e399b838f8fdf
+tag         c89d4a9fa2a8415d8a6e71791b207c25
 ```
 
 **Kernel check (ChaCha mode):** the RFC 8439 section 2.3.2 block and the section 2.8.2 AEAD vector (`tests/kat_vectors.h`).
@@ -300,7 +308,10 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
   more expensive for ChaCha20 and did not lower the cheapest deck. Nothing was measurable at 7 rounds for either cipher. These estimates
   come from a post-hoc optimisation of the PNB set (evaluation report, sections 5.2 and 5.3). The first v0.6 table candidate (v06c),
   frozen and tested on 64 held-out keys under a stronger attack (8 differentials per deck), still had 3 decks below ChaCha20 (E-023).
-  A second candidate (v06d), frozen and tested the same way on 64 other keys, had 4 (E-025).
+  A second candidate (v06d), frozen and tested the same way on 64 other keys, had 4, by at most 0.8 bits (E-025); the two records are
+  not distinguishable, and the seven weak decks share no pick (E-026). The acceptance bar registered for v0.6, no held-out deck below
+  ChaCha20 (D-054), is recorded as not met. v06d is adopted as the v0.6 table on that record (D-076, a dated amendment to D-054), and
+  the measured margin is stated rather than the table retuned again (D-072).
 - **AEAD properties (code review):** limits enforced, header authenticated as AAD, no secret-dependent branch or memory index found.
   Like every Poly1305 AEAD it is not key-committing (relevant to partitioning-oracle attacks if an application offers online
   decryption of password-encrypted data), and streaming decryption returns plaintext before the tag is checked (the `kci` tool keeps
@@ -318,8 +329,11 @@ All results come from the tools in `tools/analysis/`. Details, data and comparis
 | 0.3 | Raw mode gets its own constants (closes a mode-downgrade the tool tests found). File format 1. |
 | 0.4 | Six loops retuned so that no 3-round deck start is weaker than ChaCha20 in single-bit bias. File format 2. |
 | 0.5 | ρ1 = 8 and ρ3 = 16 in every loop; loops 0, 4 and 5 retuned, so every start also matches ChaCha20's 3-round SAT trail weights. File format 3. |
+| 0.6 | Rotation table v06d: chosen by the v06d search on the estimated 6-round PNB attack cost and evaluated on 64 held-out keys, where 4 decks fell below ChaCha20's 6-round cost by at most 0.8 bits (E-025). Adopted on that record; the acceptance bar "no deck below ChaCha20" (D-054) was not met (D-076). Every loop changed. File format 3 kept until file format 4. |
 
-Every version change alters every deck, block and file, so older files cannot be decrypted by newer tools; the file magic says why.
+Every version change alters every deck, block and file, so older files cannot be decrypted by newer tools; the file magic says why,
+except that 0.6 keeps format 3 until file format 4 lands: a file made by v0.5 fails authentication under v0.6 instead of being refused
+by its magic.
 
 ## 14. References
 

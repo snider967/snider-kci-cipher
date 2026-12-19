@@ -1,6 +1,6 @@
 /*
  * KCI-20: an experimental stream cipher whose key chooses the Krark-Clan Ironworks loops it plays.
- * Spec: KCI-20 specification v0.5, docs/KCI-20-Specification.md (section numbers below refer to it).
+ * Spec: KCI-20 specification v0.6, docs/KCI-20-Specification.md (section numbers below refer to it).
  *
  * WARNING: original, unreviewed cryptography. For research and fun; do not protect real data with it.
  *
