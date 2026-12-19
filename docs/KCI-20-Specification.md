@@ -131,7 +131,7 @@ The normative rotation table (v0.6, table v06d). Each loop is a KCI combo from t
 | 7 | KCI, Trawler, Myr, Pyrite Spellbomb, Mox | 8 | 13 | 16 | 31 | `0x04490770` |
 
 Rules every loop meets: ρ1 = 8 and ρ3 = 16; ρ2 and ρ4 are not multiples of 8; at least one of them is odd. (In v0.5 ρ2 and ρ4 also
-differed in every loop; loop 1 of v0.6 has ρ2 = ρ4 = 25.)
+differed in every loop; loop 1 of v0.6 has ρ2 = ρ4 = 25, and that loop is behind the bias-bar miss recorded below.)
 
 **Where the table comes from.** The v0.5 table came from a deterministic search (`tools/analysis/kci_rotsearch.c`) that accepted a
 candidate set only if every possible 3-round deck start (all 8³ = 512) is no weaker than ChaCha20 at 3 rounds: in single-bit differential
@@ -142,7 +142,11 @@ failed its held-out test E-023), one rotation was changed at a time within the v
 (`tools/analysis/v06d_search.py`, `v06d_confirm.py`; D-067 to D-069). The winner was frozen on 2026-12-16 (`docs/data/v06d-frozen.txt`,
 D-070) before its held-out evaluation on 64 keys the search had never seen (E-025). It did not meet the acceptance bar registered for v0.6,
 no held-out deck below ChaCha20's 6-round cost (D-054): 4 of 64 decks fell below it, by at most 0.8 bits. It was adopted on that record
-(D-076, section 13). **The table itself is normative; the searches document where it came from.**
+(D-076, section 13). After adoption it was run through the v0.5 selection bars (E-028, pre-registered, `docs/data/2026-12-19-x86_64/`):
+every one of its 512 deck starts proves the trail weights 12 and 6, but 6 of the 512 exceed ChaCha20's 3-round single-bit bias
+(worst start (1,1,1), 0.34 against 0.21), every one of them playing loop 1 in round 2 or 3. So v0.6's table meets the trail half of
+the rule its predecessor was chosen by and not the bias half; the bias is gone at 4 rounds. The table is not edited on that result;
+whether a v0.7 table is searched from both criteria is open (D-078). **The table itself is normative; the searches document where it came from.**
 
 **The loop vectors behind `packed[s]`.** `packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24`, built from the 2023 cipher's per-iteration loop vector
 (cd, mpil, msil, nmp, gat, tos, sos), each entry ≤ 13:
@@ -316,13 +320,17 @@ tag         c89d4a9fa2a8415d8a6e71791b207c25
 
 All results come from the tools in `tools/analysis/`. Details, data and comparisons are in the [evaluation report](KCI-20-Evaluation.md).
 Items marked † were measured on the v0.5 rotation table and have not been re-run on the v0.6 table (v06d); the held-out
-key-recovery results (E-023, E-025) and their follow-ups (E-026, E-027) are for the v0.6 candidate tables (evaluation report, section 1).
+key-recovery results (E-023, E-025) and their follow-ups (E-026, E-027) are for the v0.6 candidate tables, and the 3-round
+selection bars (E-028) were run on v06d (evaluation report, section 1).
 
 - **Rounds to randomness†:** the same as ChaCha20. Single-bit differential bias is gone after 4 of 20 rounds for every deck tested, as it is for ChaCha.
   Differential-linear biases with multi-bit output masks (single bits, adjacent pairs, column pairs, column parities; 2²⁴ samples) are
-  also gone after 4 rounds for ChaCha20, 8 known decks and unknown decks.
-- **Trail bounds (SAT)†:** at 3 rounds, every deck start has minimum trail weight 12 (differential) and 6 (linear), equal to ChaCha20.
-  4-round and 2-round nonce-only lower bounds are level with ChaCha (time-limited runs).
+  also gone after 4 rounds for ChaCha20, 8 known decks and unknown decks. On v06d (E-028): single-bit bias is gone at 4 rounds for
+  the worst deck start and the eight constant decks, as for ChaCha20, but at 3 rounds 6 of the 512 deck starts exceed ChaCha20's
+  single-bit bias (the bar the v0.5 table was selected by; worst 0.34 against 0.21), all of them through loop 1 (section 4.3).
+- **Trail bounds (SAT):** at 3 rounds, every deck start has minimum trail weight 12 (differential) and 6 (linear), equal to ChaCha20,
+  on the v0.5 table and on v06d (E-028, proofs within the single-trail model for all 512 starts). 4-round and 2-round nonce-only
+  lower bounds are level with ChaCha (time-limited runs, v0.5 table†).
 - **Deck quality†:** decks are uniform, and keys that differ in one bit get unrelated decks (17.5 of 20 rounds change on average, as for independent decks).
 - **Key diffusion†:** a one-bit key change leaves no measurable single-bit bias after 3 rounds; ChaCha20 needs 4. The key changes the round function, not only the state.
 - **Distinguisher portability†:** a 3-round single-bit distinguisher found for one deck falls to the noise floor on other keys, while ChaCha20's
@@ -362,7 +370,7 @@ key-recovery results (E-023, E-025) and their follow-ups (E-026, E-027) are for 
 | 0.3 | Raw mode gets its own constants (closes a mode-downgrade the tool tests found). File format 1. |
 | 0.4 | Six loops retuned so that no 3-round deck start is weaker than ChaCha20 in single-bit bias. File format 2. |
 | 0.5 | ρ1 = 8 and ρ3 = 16 in every loop; loops 0, 4 and 5 retuned, so every start also matches ChaCha20's 3-round SAT trail weights. File format 3. |
-| 0.6 | Rotation table v06d: chosen by the v06d search on the estimated 6-round PNB attack cost and evaluated on 64 held-out keys, where 4 decks fell below ChaCha20's 6-round cost by at most 0.8 bits (E-025). Adopted on that record; the acceptance bar "no deck below ChaCha20" (D-054) was not met (D-076). Every loop changed. File format 4: chunked AEAD (64 KiB chunks, STREAM), 32-byte key commitment, per-file subkey (section 7.1). |
+| 0.6 | Rotation table v06d: chosen by the v06d search on the estimated 6-round PNB attack cost and evaluated on 64 held-out keys, where 4 decks fell below ChaCha20's 6-round cost by at most 0.8 bits (E-025). Adopted on that record; the acceptance bar "no deck below ChaCha20" (D-054) was not met (D-076). Every loop changed. Run through the v0.5 3-round selection bars after adoption (E-028, 2026-12-19): trail bars met for every start, single-bit bias bar missed on 6 of 512 starts, all through loop 1; not edited (D-078 open). File format 4: chunked AEAD (64 KiB chunks, STREAM), 32-byte key commitment, per-file subkey (section 7.1). |
 
 Every version change alters every deck, block and file, so older files cannot be decrypted by newer tools; the file magic says why.
 
