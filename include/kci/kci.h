@@ -1,6 +1,6 @@
 /*
  * KCI-20: an experimental stream cipher whose key chooses the Krark-Clan Ironworks loops it plays.
- * Spec: KCI-20 specification v0.5, docs/KCI-20-Specification.md (section numbers below refer to it).
+ * Spec: KCI-20 specification v0.6, docs/KCI-20-Specification.md (section numbers below refer to it).
  *
  * WARNING: original, unreviewed cryptography. For research and fun; do not protect real data with it.
  *
@@ -72,7 +72,7 @@ typedef struct {
     uint64_t           aad_len, len;
 } kci_aead_ctx;
 
-/* Key setup: shuffle the deck and expand it (spec 4.2). Constant-time in the key. */
+/* Key setup: deal the deck and expand it (spec 4.2). Constant-time in the key. */
 void kci_key_setup(kci_key *k, const uint8_t key[KCI_KEY_BYTES]);
 
 /* One 64-byte keystream block for (key, counter, nonce) (spec 4.3-4.5). */
@@ -116,7 +116,7 @@ void kci_aead_encrypt_final(kci_aead_ctx *c, uint8_t tag[KCI_TAG_BYTES]);
 int  kci_aead_decrypt_update(kci_aead_ctx *c, uint8_t *pt, const uint8_t *ct, size_t len);
 int  kci_aead_decrypt_final(kci_aead_ctx *c, const uint8_t tag[KCI_TAG_BYTES]);   /* KCI_OK or KCI_ERR_AUTH */
 
-/* Chunked AEAD (spec v0.6 draft 7.1, file format 4; STREAM): a long message is split into chunks, each sealed with its own
+/* Chunked AEAD (spec 7.1, file format 4; STREAM): a long message is split into chunks, each sealed with its own
  * tag under nonce = prefix (7 bytes) || BE32(chunk index) || last-chunk flag, so a reader can release every chunk as soon as
  * it verifies and still detects reordering, dropping and truncation (the final chunk carries the flag). Chunks may have any
  * length; the file format uses KCI_CHUNK_BYTES. Never reuse a (key, prefix) pair: format 4 uses a fresh subkey per file.
@@ -148,7 +148,7 @@ void kci_chunked_commitment(uint8_t out[KCI_COMMIT_BYTES], const kci_key *k, con
 /* Per-file subkey (D-057): HMAC-SHA256(key, "KCI-20 file subkey" || salt). Pass the result to kci_key_setup. */
 void kci_file_subkey(uint8_t sub[KCI_KEY_BYTES], const uint8_t key[KCI_KEY_BYTES], const uint8_t salt[KCI_FILE_SALT_BYTES]);
 
-/* Password -> 32-byte key (then call kci_key_setup, which shuffles the deck).
+/* Password -> 32-byte key (then call kci_key_setup, which deals the deck).
  * Returns KCI_ERR_PARAM if iterations < KCI_KDF_MIN_ITERATIONS or salt_len < KCI_KDF_MIN_SALT_BYTES. */
 int kci_kdf_password(uint8_t key[KCI_KEY_BYTES], const uint8_t *pw, size_t pw_len,
                      const uint8_t *salt, size_t salt_len, uint32_t iterations);

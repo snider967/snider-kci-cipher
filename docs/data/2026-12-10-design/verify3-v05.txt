@@ -1,0 +1,8 @@
+# kci_rotsearch verify3 14 (v0.5 table, backward criterion), 2026-12-10
+# KCI-20 rotation search, mode verify3, N = 2^14; bar = 1.00 x ChaCha's 3-round max|eps| = 0.2072
+
+## v0.5 table, backward criterion (diff, 2^12 samples per key bit)
+  parity 3: ChaCha20 diff 0.2990; triples below: 81 of 512; KCI range 0.2710..0.3294, worst triple (5,5,5)
+    below, by loop at positions 1/2/3:  0: 4/7/4  1: 3/4/4  2: 6/12/15  3: 12/7/4  4: 10/16/9  5: 28/21/28  6: 7/4/15  7: 11/10/2
+  parity 4: ChaCha20 diff 0.2990; triples below: 82 of 512; KCI range 0.2709..0.3292, worst triple (5,5,5)
+    below, by loop at positions 1/2/3:  0: 4/7/4  1: 3/4/5  2: 6/12/15  3: 12/8/4  4: 10/16/9  5: 29/21/28  6: 7/4/15  7: 11/10/2

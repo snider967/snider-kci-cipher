@@ -31,11 +31,54 @@ static inline void sched_from_table(sched *S, const uint8_t table[KCI_LOOPS][4],
 }
 
 static inline void sched_from_deck(sched *S, const uint8_t deck[KCI_ROUNDS]) {
+    sched_from_table(S, kci_loop_rot, deck);
+}
+
+/* The v0.5 rotation table (D-034..D-036; tools/kci_ref.py FROZEN_V05), the library's table before v0.6. `kci_compare --table v05`
+ * (and its default) still means this table, so the E-013/E-021/E-022 outputs stay reproducible. */
+static const uint8_t kci_table_v05[KCI_LOOPS][4] = {
+    {8, 13, 16, 14}, {8, 11, 16, 25}, {8,  5, 16, 10}, {8, 13, 16,  2},
+    {8, 10, 16,  1}, {8,  3, 16, 30}, {8,  4, 16, 25}, {8, 12, 16,  1},
+};
+
+/* v0.6 candidate rotation table (retune3, D-061/D-062; docs/data/2026-12-10-design/retune3.txt). Failed its held-out test (E-023); never adopted. */
+static const uint8_t kci_table_v06c[KCI_LOOPS][4] = {
+    {8, 11, 16,  3}, {8, 11, 16, 25}, {8, 13, 16, 25}, {8, 11, 16, 14},
+    {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 12},
+};
+
+/* The v06d table (the v06d search, D-067 to D-070; docs/data/v06d-frozen.txt), adopted as the v0.6 table (D-076): equal to the
+ * library's kci_loop_rot. Kept under its own name so that the E-025 to E-027 commands read the same. */
+static const uint8_t kci_table_v06d[KCI_LOOPS][4] = {
+    {8, 11, 16,  3}, {8, 25, 16, 25}, {8, 13, 16, 10}, {8, 11, 16, 14},
+    {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 31},
+};
+
+/* Deal a deck (spec 4.2) under any rotation table: the setup block runs the public schedule s_r = r mod 8 of that table, so a
+ * new table also changes which deck a key gets. With kci_loop_rot this equals kci_deal_deck (checked by deal_table_check).
+ * Not constant-time: analysis only. */
+static inline void deal_deck_table(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES], const uint8_t table[KCI_LOOPS][4]) {
+    uint8_t rot[KCI_ROUNDS][4]; uint32_t rc[KCI_ROUNDS], in[16], w[16];
     for (int r = 0; r < KCI_ROUNDS; r++) {
-        memcpy(S->rot[r], kci_loop_rot[deck[r]], 4);
-        S->rc[r] = kci_loop_packed[deck[r]] + (uint32_t)(r + 1) * KCI_PHI;
+        memcpy(rot[r], table[r % KCI_LOOPS], 4);
+        rc[r] = kci_loop_packed[r % KCI_LOOPS] + (uint32_t)(r + 1) * KCI_PHI;
     }
-    memcpy(S->c, kci_stack_const, sizeof S->c);
+    for (int i = 0; i < 4; i++) in[i] = kci_deck_const[i];
+    for (int i = 0; i < 8; i++) in[4 + i] = kci_load32(key + 4 * i);
+    for (int i = 12; i < 16; i++) in[i] = 0;
+    kci_core(w, in, (const uint8_t (*)[4])rot, rc, KCI_ROUNDS);
+    for (int r = 0; r < KCI_ROUNDS; r++) deck[r] = (uint8_t)((w[r / 10] >> (3 * (r % 10))) & 7u);
+}
+
+/* 1 if deal_deck_table(kci_loop_rot) agrees with the library's kci_deal_deck on n keys */
+static inline int deal_table_check(int n) {
+    uint64_t rs = 0x5eed; uint8_t key[32], a[KCI_ROUNDS], b[KCI_ROUNDS];
+    for (int t = 0; t < n; t++) {
+        for (int i = 0; i < 32; i += 8) { uint64_t v = splitmix(&rs); memcpy(key + i, &v, 8); }
+        kci_deal_deck(a, key); deal_deck_table(b, key, kci_loop_rot);
+        if (memcmp(a, b, sizeof a)) return 0;
+    }
+    return 1;
 }
 
 static inline void sched_chacha(sched *S) {

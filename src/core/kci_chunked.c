@@ -1,4 +1,4 @@
-/* Chunked AEAD (spec v0.6 draft, section 7.1; D-050, D-056..D-058): STREAM (Hoang, Reyhanitabar, Rogaway, Vizar 2015) over the
+/* Chunked AEAD (spec section 7.1; D-050, D-056..D-058): STREAM (Hoang, Reyhanitabar, Rogaway, Vizar 2015) over the
  * section-7 AEAD, plus the per-file subkey and the key commitment of file format 4.
  *
  *   chunk nonce  = prefix (7 bytes) || BE32(chunk index) || last (0x00, or 0x01 on the final chunk)

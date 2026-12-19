@@ -2,6 +2,7 @@ build/
 build-*/
 __pycache__/
 .venv/
+.scratch/
 
 # Research notes are kept locally, not in the repository
 vault/

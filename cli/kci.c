@@ -1,4 +1,4 @@
-/* kci: command-line tool for KCI-20 files (file format 4, spec v0.6 draft section 10; D-050, D-052, D-055..D-059).
+/* kci: command-line tool for KCI-20 files (file format 4, spec section 10; D-050, D-052, D-055..D-059).
  *
  * WARNING: KCI-20 is original, unreviewed cryptography. For research and fun; do not protect real data with it.
  *
@@ -11,11 +11,11 @@
 #include "kci/kci.h"
 #include "platform.h"
 
-#define KCI_VERSION       "0.6.0-dev"
+#define KCI_VERSION       "0.6.0"
 #define HDR_BYTES         40     /* common part; raw files have only this */
 #define AEAD_HDR_BYTES    (HDR_BYTES + KCI_COMMIT_BYTES)   /* AEAD files add the key commitment */
 #define CHUNK_LOG2        16     /* AEAD chunk = 64 KiB (D-050) */
-#define FORMAT_VERSION    4      /* "KCI\x04" = KCI-20 v0.6 (D-052); format 3 was v0.5 (D-037, refused per D-055) */
+#define FORMAT_VERSION    4      /* "KCI\x04" = KCI-20 v0.6 (D-052); format 3 was v0.5 (D-037, refused per D-055), format 2 v0.4 (D-028), format 1 v0.3 */
 #define MODE_AEAD         0
 #define MODE_RAW          1
 #define KDF_NONE          0
@@ -111,7 +111,7 @@ static int read_key_file(const char *path, uint8_t key[KCI_KEY_BYTES])
     size_t n = fread(key, 1, KCI_KEY_BYTES, f);
     size_t m = fread(&extra, 1, 1, f);
     fclose(f);
-    if (n != KCI_KEY_BYTES || m != 0) { memset(key, 0, KCI_KEY_BYTES); return fail("key file must be exactly 32 bytes", path); }
+    if (n != KCI_KEY_BYTES || m != 0) { kci_wipe(key, KCI_KEY_BYTES); return fail("key file must be exactly 32 bytes", path); }
     return EXIT_OK;
 }
 
@@ -423,11 +423,11 @@ static int cmd_keygen(int argc, char **argv)
 
 static int cmd_selftest(void)
 {
-    /* KCI-20 v0.5 block, key 00..1f, nonce 000000090000004a00000000, counter 1. Same value from the C library and the
+    /* KCI-20 v0.6 block, key 00..1f, nonce 000000090000004a00000000, counter 1. Same value from the C library and the
      * independent Python reference (tools/kci_ref.py); see tests/kat_vectors.h. */
     static const char *expect =
-        "b18642e2f33a05b3c62687aa24f1c7c2963df3dc16ac3decea789bdc74de883c"
-        "4eb58470baa1d08fdd5df38cad19a9bab15590231f180337c7f66197ce1e1d6e";
+        "f9d2cf51230547d92c141edcd771db0cc4af2c4f6760eddebe45c93003d9c444"
+        "5ad11ef60206dde30b4b25ba78564ffa88fb4588c63aebb87ac3b14b870f7e98";
     uint8_t key[32], nonce[12] = { 0, 0, 0, 0x09, 0, 0, 0, 0x4a, 0, 0, 0, 0 }, blk[64], tag[16];
     char hex[129];
     int ok = 1;

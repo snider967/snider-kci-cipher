@@ -99,7 +99,7 @@ random_decks:
     for (int k = 0; k < ndecks; k++) {
         uint8_t key[32];
         for (int i = 0; i < 32; i += 8) { uint64_t v = splitmix(&ks); memcpy(key + i, &v, 8); }
-        kci_shuffle_deck(deck, key);
+        kci_deal_deck(deck, key);
         sched_from_deck(&S, deck);
         double e;
         int cr = clean_round(&S, 3, 7, logn - 2, sub, 16, &e);

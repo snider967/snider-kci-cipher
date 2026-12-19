@@ -177,6 +177,6 @@ static inline void kci_mul26(uint32_t a[5], const uint32_t b[5])
 
 
 /* Deck derivation without expansion: writes the 20 secret loop picks (spec 4.2 steps 1-2). Test hook. */
-void kci_shuffle_deck(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES]);
+void kci_deal_deck(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES]);
 
 #endif

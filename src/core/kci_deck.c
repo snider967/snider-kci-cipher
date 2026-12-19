@@ -1,4 +1,4 @@
-/* Key setup: shuffle the deck (spec 4.2). Constant-time in the key.
+/* Key setup: deal the deck (spec 4.2). Constant-time in the key.
  * Copyright 2026 snider967. Licensed under the Apache License, Version 2.0. */
 #include "kci_internal.h"
 
@@ -28,7 +28,7 @@ static inline uint32_t deck_pick(const uint32_t w[16], int r) {
     return (w[r / 10] >> (3 * (r % 10))) & 7u;    /* public positions, secret value */
 }
 
-void kci_shuffle_deck(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES])
+void kci_deal_deck(uint8_t deck[KCI_ROUNDS], const uint8_t key[KCI_KEY_BYTES])
 {
     uint32_t w[16];
     setup_block(w, key);

@@ -16,6 +16,9 @@
  *   usage: build/kci_rotsearch starts|search|verify|verify-v04|retune|retune2 [log2_samples [tolerance]]
  *          retune: the D-034 re-search from loop 4 with the 16 rule (rho1/rho3 must include 16).
  *          retune2: the D-035 re-search from loop 0 on the D-034 table, adding rho1 = 8 for every loop.
+ *          retune3: the v0.6 re-search (D-053, D-061) from loop 0 on the v0.5 table: retune2's rules and forward criterion, plus the
+ *                   backward criterion selected by E-022: every backward triple's `diff` no weaker than ChaCha20's, at both parities.
+ *          verify3: the backward criterion of the v0.5 table (all 512 triples, both parities).
  *          verify: checks of the v0.5 table (= the D-035 output, D-036); verify-v04: the same checks of the v0.4 table.
  *          starts: 3-round bias of all 512 starts of the v0.3 table; search: run the search and print the new table;
  *          tolerance (default 1.0): the bar is tolerance x ChaCha's bias,
@@ -88,6 +91,88 @@ static const uint8_t V04[KCI_LOOPS][4] = {   /* `search 14` (strict, tolerance 1
     {8, 14, 24, 17}, {8, 3, 16, 14}, {8, 4, 16, 25}, {8, 12, 16, 1},
 };
 
+/* ---- v0.6 backward criterion (E-022 proxy `diff`, D-061) ----
+ * diff = mean over the 256 key bits i and the 512 state bits j of P(bit j of the round-r state flips) when key bit i is flipped
+ * through the inverse rounds R-1..r (u uniform, x_w uniform, flip applied as u + (x_w - x^_w)); full diffusion = 0.5. Lower = more
+ * key bits pass the inversion unchanged = cheaper PNB attacks (E-022: Spearman +0.63 with the measured 6-round cost, both prefixes).
+ * Same procedure and seeds as `kci_compare backproxy` (tools/analysis/kci_compare.c, bp_measure), so verify3 at parity 3 reproduces
+ * docs/data/2026-12-10-x86_64/backproxy-r6-r3.txt. Parity 3: rounds 3..5 inverted from 6 (R 6, r 3); parity 4: rounds 4..6 from 7. */
+static const int BQ[2][4][4] = { {{0, 4, 8, 12}, {1, 5, 9, 13}, {2, 6, 10, 14}, {3, 7, 11, 15}},
+                                 {{0, 5, 10, 15}, {1, 6, 11, 12}, {2, 7, 8, 13}, {3, 4, 9, 14}} };
+static inline uint32_t brr(uint32_t x, int n) { n &= 31; return n ? (x >> n) | (x << (32 - n)) : x; }
+static void b_inv(uint32_t x[16], const sched *S, int r) {
+    const uint8_t *q = S->rot[r];
+    for (int i = 0; i < 4; i++) {
+        uint32_t *a = &x[BQ[r & 1][i][0]], *b = &x[BQ[r & 1][i][1]], *c = &x[BQ[r & 1][i][2]], *d = &x[BQ[r & 1][i][3]];
+        *b = brr(*b, q[3]); *b ^= *c; *c -= *d;  *d = brr(*d, q[2]); *d ^= *a; *a -= *b;
+        *b = brr(*b, q[1]); *b ^= *c; *c -= *d;  *d = brr(*d, q[0]); *d ^= *a; *a -= *b;
+    }
+    x[r & 3] ^= S->rc[r];
+}
+static double b_diff(const sched *S, int R, int r, int logn, uint64_t seed) {
+    const long n = 1L << logn;
+    double fl = 0;
+    #pragma omp parallel for schedule(dynamic, 4) reduction(+:fl)
+    for (int i = 0; i < 256; i++) {
+        uint64_t rs = seed ^ ((uint64_t)(i + 1) * 0x9e3779b97f4a7c15ull), tot = 0;
+        const int w = 4 + i / 32; const uint32_t bit = 1u << (i % 32);
+        for (long k = 0; k < n; k++) {
+            uint32_t a[16], b[16];
+            for (int j = 0; j < 16; j += 2) { uint64_t v = splitmix(&rs); a[j] = (uint32_t)v; a[j + 1] = (uint32_t)(v >> 32); }
+            const uint32_t xw = (uint32_t)splitmix(&rs);
+            memcpy(b, a, 64); b[w] += xw - (xw ^ bit);
+            for (int q = R - 1; q >= r; q--) { b_inv(a, S, q); b_inv(b, S, q); }
+            for (int j = 0; j < 16; j++) tot += (uint64_t)__builtin_popcount(a[j] ^ b[j]);
+        }
+        fl += (double)tot / (double)n;
+    }
+    return fl / (256.0 * 512.0);
+}
+#define BLOGN 12
+static double chacha_bdiff[2];                                  /* parity 3, parity 4 */
+static double triple_bdiff(const uint8_t table[KCI_LOOPS][4], int par, int a, int b, int c) {
+    const int r = par ? 4 : 3, R = r + 3, t = 64 * a + 8 * b + c;  /* t = pnbback / backproxy numbering (round r most significant) */
+    uint8_t deck[KCI_ROUNDS]; memset(deck, 0, sizeof deck);
+    deck[r] = (uint8_t)a; deck[r + 1] = (uint8_t)b; deck[r + 2] = (uint8_t)c;
+    sched S; sched_from_table(&S, table, deck);
+    return b_diff(&S, R, r, BLOGN, 0xb000 + (uint64_t)t + ((uint64_t)par << 16));
+}
+static void bchacha(void) {
+    sched S; sched_chacha(&S);
+    chacha_bdiff[0] = b_diff(&S, 6, 3, BLOGN, 0xb0c4);
+    chacha_bdiff[1] = b_diff(&S, 7, 4, BLOGN, 0xb0c4 + (1ull << 16));
+}
+/* every triple made of loops 0..s that contains s (both parities): diff >= ChaCha20's */
+static int baccept(const uint8_t table[KCI_LOOPS][4], int s, double *worst) {
+    *worst = 1.0;
+    for (int par = 0; par < 2; par++)
+        for (int a = 0; a <= s; a++) for (int b = 0; b <= s; b++) for (int c = 0; c <= s; c++) {
+            if (a != s && b != s && c != s) continue;
+            const double d = triple_bdiff(table, par, a, b, c) - chacha_bdiff[par];
+            if (d < *worst) *worst = d;
+            if (d < 0) return 0;
+        }
+    return 1;
+}
+static void table_back(const uint8_t table[KCI_LOOPS][4]) {
+    for (int par = 0; par < 2; par++) {
+        int below = 0, per[3][KCI_LOOPS] = {{0}}; double mn = 1, mx = 0; int wt = 0;
+        for (int t = 0; t < 512; t++) {
+            const int a = t / 64, b = t / 8 % 8, c = t % 8;
+            const double d = triple_bdiff(table, par, a, b, c);
+            if (d < chacha_bdiff[par]) { below++; per[0][a]++; per[1][b]++; per[2][c]++; }
+            if (d < mn) { mn = d; wt = t; }
+            if (d > mx) mx = d;
+        }
+        printf("  parity %d: ChaCha20 diff %.4f; triples below: %d of 512; KCI range %.4f..%.4f, worst triple (%d,%d,%d)\n",
+               par ? 4 : 3, chacha_bdiff[par], below, mn, mx, wt / 64, wt / 8 % 8, wt % 8);
+        printf("    below, by loop at positions 1/2/3:");
+        for (int l = 0; l < KCI_LOOPS; l++) printf("  %d: %d/%d/%d", l, per[0][l], per[1][l], per[2][l]);
+        printf("\n");
+        fflush(stdout);
+    }
+}
+
 /* does every start built from loops 0..s (with loop s = cand) pass? Constant start first: it fails most often. */
 static int accept(uint8_t table[KCI_LOOPS][4], int s, const uint8_t cand[4], int logn, double t, double *worst) {
     memcpy(table[s], cand, 4);
@@ -107,19 +192,26 @@ static int accept(uint8_t table[KCI_LOOPS][4], int s, const uint8_t cand[4], int
  * A candidate equal to any other loop's current set is skipped. */
 static int rule_ok(const uint8_t p[4], int rho1_8) { return has16(p) && (!rho1_8 || p[0] == 8); }
 
+static int back_rule = 0;                                       /* retune3: also the backward criterion */
+static int full_accept(uint8_t table[KCI_LOOPS][4], int s, const uint8_t cand[4], int logn, double t, double *w, double *bw) {
+    *bw = 0;
+    if (!accept(table, s, cand, logn, t, w)) return 0;           /* leaves table[s] = cand */
+    return !back_rule || baccept((const uint8_t (*)[4])table, s, bw);
+}
 static int retune(const uint8_t base[KCI_LOOPS][4], const char *base_name, int from, int rho1_8, int logn, double t) {
     uint8_t table[KCI_LOOPS][4];
     memcpy(table, base, sizeof table);
-    printf("# retune from loop %d on the %s table; rules: 16 rule%s\n", from, base_name, rho1_8 ? ", rho1 = 8" : "");
+    printf("# retune from loop %d on the %s table; rules: 16 rule%s%s\n", from, base_name, rho1_8 ? ", rho1 = 8" : "",
+           back_rule ? ", backward diff >= ChaCha20 at both parities" : "");
     for (int s = from; s < KCI_LOOPS; s++) {
-        double w;
+        double w, bw;
         const uint8_t *b = base[s];
-        if (rule_ok(b, rho1_8) && accept(table, s, b, logn, t, &w)) {
-            printf("  loop %d: kept %s set {%d,%d,%d,%d}, worst start %.4f\n", s, base_name, b[0], b[1], b[2], b[3], w);
+        if (rule_ok(b, rho1_8) && full_accept(table, s, b, logn, t, &w, &bw)) {
+            printf("  loop %d: kept %s set {%d,%d,%d,%d}, worst start %.4f, worst backward margin %+.4f\n", s, base_name, b[0], b[1], b[2], b[3], w, bw);
             continue;
         }
         printf("  loop %d: %s set {%d,%d,%d,%d} %s; searching\n", s, base_name, b[0], b[1], b[2], b[3],
-               rule_ok(b, rho1_8) ? "fails the bias rule" : "breaks a rule");
+               !rule_ok(b, rho1_8) ? "breaks a rule" : w > t ? "fails the bias rule" : "fails the backward rule");
         memcpy(table[s], b, 4);
         uint64_t seed = kci_loop_packed[s];
         int tried = 0, found = 0;
@@ -132,11 +224,13 @@ static int retune(const uint8_t base[KCI_LOOPS][4], const char *base_name, int f
             for (int j = 0; j < KCI_LOOPS; j++) dup |= j != s && memcmp(table[j], c, 4) == 0;
             if (dup) continue;
             tried++;
-            if (accept(table, s, c, logn, t, &w)) {
-                printf("  loop %d: candidate %d (of the sets meeting the rules) {%d,%d,%d,%d} accepted, worst start %.4f\n", s, tried, c[0], c[1], c[2], c[3], w);
+            if (full_accept(table, s, c, logn, t, &w, &bw)) {
+                printf("  loop %d: candidate %d (of the sets meeting the rules) {%d,%d,%d,%d} accepted, worst start %.4f, worst backward margin %+.4f\n",
+                       s, tried, c[0], c[1], c[2], c[3], w, bw);
                 found = 1;
             } else {
-                printf("  loop %d: candidate %d {%d,%d,%d,%d} fails (%.4f)\n", s, tried, c[0], c[1], c[2], c[3], w);
+                printf("  loop %d: candidate %d {%d,%d,%d,%d} fails (%s %.4f)\n", s, tried, c[0], c[1], c[2], c[3],
+                       w > t ? "forward" : "backward", w > t ? w : bw);
             }
             fflush(stdout);
         }
@@ -146,6 +240,7 @@ static int retune(const uint8_t base[KCI_LOOPS][4], const char *base_name, int f
     for (int s = 0; s < KCI_LOOPS; s++) printf("  {%d, %d, %d, %d},\n", table[s][0], table[s][1], table[s][2], table[s][3]);
     printf("\n## retuned table, all 512 starts\n");
     table_starts((const uint8_t (*)[4])table, logn, t, NULL);
+    if (back_rule) { printf("\n## retuned table, backward criterion, all 512 triples\n"); table_back((const uint8_t (*)[4])table); }
     return 0;
 }
 
@@ -221,6 +316,12 @@ int main(int argc, char **argv) {
         memcpy(base[5], (uint8_t[4]){8, 3, 16, 30}, 4);
         return retune((const uint8_t (*)[4])base, "D-034", 0, 1, logn, t);
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|retune|retune2 [log2_samples [tolerance]]\n");
+    if (strcmp(mode, "retune3") == 0 || strcmp(mode, "verify3") == 0) {   /* v0.6: D-053, D-061 */
+        bchacha();
+        if (mode[0] == 'v') { printf("\n## v0.5 table, backward criterion (diff, 2^%d samples per key bit)\n", BLOGN); table_back(V05); return 0; }
+        back_rule = 1;
+        return retune(V05, "v0.5", 0, 1, logn, t);
+    }
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|retune|retune2|retune3|verify3 [log2_samples [tolerance]]\n");
     return 2;
 }

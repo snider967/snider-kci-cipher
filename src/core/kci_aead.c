@@ -49,6 +49,13 @@ static void short_xor(uint8_t tmp[8 * KCI_BLOCK_BYTES], const uint8_t *in, size_
     kci_wipe(last, sizeof last);
 }
 
+/* One-shot length check. The parameter is 64-bit so the comparison is not "always false" on 32-bit hosts (gcc -Wtype-limits),
+ * where a size_t can never exceed the limit. */
+static int too_long(uint64_t len)
+{
+    return len > KCI_MAX_MSG_BYTES;
+}
+
 static int room_for(const kci_aead_ctx *c, size_t len)
 {
     return (uint64_t)len <= KCI_MAX_MSG_BYTES - c->len;
@@ -109,7 +116,7 @@ int kci_aead_encrypt(uint8_t *ct, uint8_t tag[KCI_TAG_BYTES],
                      const kci_key *k, const uint8_t nonce[KCI_NONCE_BYTES])
 {
     kci_aead_ctx c;
-    if ((uint64_t)len > KCI_MAX_MSG_BYTES) return KCI_ERR_LIMIT;
+    if (too_long(len)) return KCI_ERR_LIMIT;
     if (use_short(len)) {
         uint8_t tmp[8 * KCI_BLOCK_BYTES];
         short_xor(tmp, pt, len, k, nonce);
@@ -134,7 +141,7 @@ int kci_aead_decrypt(uint8_t *pt, const uint8_t *ct, size_t len,
                      const kci_key *k, const uint8_t nonce[KCI_NONCE_BYTES])
 {
     kci_aead_ctx c;
-    if ((uint64_t)len > KCI_MAX_MSG_BYTES) return KCI_ERR_LIMIT;
+    if (too_long(len)) return KCI_ERR_LIMIT;
 
     if (use_short(len)) {                           /* plaintext stays in tmp until the tag has been checked */
         uint8_t tmp[8 * KCI_BLOCK_BYTES];

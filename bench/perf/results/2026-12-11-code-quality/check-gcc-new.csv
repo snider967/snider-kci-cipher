@@ -1,0 +1,39 @@
+env,cpu,Intel(R) Core(TM) i7-8700T CPU @ 2.40GHz
+env,compiler,13.3.0
+env,cflags,gcc -O2 (this tree)
+env,kci_impl,avx2
+env,openssl,OpenSSL 3.0.13 30 Jan 2024
+env,libsodium,1.0.18 (aes-gcm available)
+env,tsc_ghz,2.4000
+env,core_ghz,3.7915
+check,kci20_kat,ok
+check,kci/KCI-20-Poly1305/aead-dec,16,roundtrip ok
+check,kci-engine=openssl,ChaCha20/stream,16,identical
+check,kci-engine=libsodium,ChaCha20/stream,16,identical
+check,kci-engine=openssl,ChaCha20-Poly1305/aead-enc,16,identical
+check,kci-engine=libsodium,ChaCha20-Poly1305/aead-enc,16,identical
+check,kci-engine/ChaCha20-Poly1305/aead-dec,16,roundtrip ok
+check,openssl=libsodium,ChaCha20/stream,16,identical
+check,openssl=libsodium,ChaCha20-Poly1305/aead-enc,16,identical
+check,openssl/ChaCha20-Poly1305/aead-dec,16,roundtrip ok
+check,openssl/AES-128-GCM/aead-dec,16,roundtrip ok
+check,openssl=libsodium,AES-256-GCM/aead-enc,16,identical
+check,openssl/AES-256-GCM/aead-dec,16,roundtrip ok
+check,libsodium/ChaCha20-Poly1305/aead-dec,16,roundtrip ok
+check,libsodium/AES-256-GCM/aead-dec,16,roundtrip ok
+check,kci/KCI-20-Poly1305/aead-dec,16777216,roundtrip ok
+check,kci-engine=openssl,ChaCha20/stream,16777216,identical
+check,kci-engine=libsodium,ChaCha20/stream,16777216,identical
+check,kci-engine=openssl,ChaCha20-Poly1305/aead-enc,16777216,identical
+check,kci-engine=libsodium,ChaCha20-Poly1305/aead-enc,16777216,identical
+check,kci-engine/ChaCha20-Poly1305/aead-dec,16777216,roundtrip ok
+check,openssl=libsodium,ChaCha20/stream,16777216,identical
+check,openssl=libsodium,ChaCha20-Poly1305/aead-enc,16777216,identical
+check,openssl/ChaCha20-Poly1305/aead-dec,16777216,roundtrip ok
+check,openssl/AES-128-GCM/aead-dec,16777216,roundtrip ok
+check,openssl=libsodium,AES-256-GCM/aead-enc,16777216,identical
+check,openssl/AES-256-GCM/aead-dec,16777216,roundtrip ok
+check,libsodium/ChaCha20-Poly1305/aead-dec,16777216,roundtrip ok
+check,libsodium/AES-256-GCM/aead-dec,16777216,roundtrip ok
+check,pbkdf2,kci=openssl,identical
+check,total_failures,0

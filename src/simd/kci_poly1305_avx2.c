@@ -132,7 +132,7 @@ AVX2_FN void kci_avx2_poly1305(uint32_t h[5], const uint32_t r[5], const uint8_t
     c = t0 >> 26; t0 &= M26; t1 += c;
     h[0] = (uint32_t)t0; h[1] = (uint32_t)t1; h[2] = (uint32_t)t2; h[3] = (uint32_t)t3; h[4] = (uint32_t)t4;
 
-    /* wipe the key powers (word stores; kci_wipe goes byte by byte). The table tab[] is wiped below; the final-step
+    /* wipe the key powers (word stores, inlined). The table tab[] is wiped below; the final-step
      * powers R/S live in registers and are dead after this point, like the accumulator. */
     volatile uint32_t *w = r2;
     for (int i = 0; i < 5; i++) w[i] = 0;

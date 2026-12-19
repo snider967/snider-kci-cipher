@@ -11,6 +11,15 @@
  *   kci_compare pnbrepeat R r LOGN LOGG SEEDX LIST   pnbsweep on listed instances (chacha / deck index), 2^LOGG neutrality samples,
  *                                    seeds XOR (SEEDX << 40); SEEDX 0, LOGG 12 = E-012/E-013 exactly (E-021 Parts A, B)
  *   kci_compare pnbback R r LOGN P0..P(r-1)   fixed forward prefix, every backward pick tuple swept (E-021 Part C)
+ *   kci_compare [--table v05|v06c|v06d|SPEC] [--seedx S] pnbtopk R r LOGN LOGG K LIST   per instance: pnbsweep for each of the K strongest
+ *                                    (ID, OD) pairs, cheapest kept (v0.6 acceptance sweep, D-060; candidate 0 = pnbrepeat's pick).
+ *                                    --table deals the decks and builds the schedules with that rotation table (default v05 = the
+ *                                    v0.5 table, the library's until v0.6, so E-013-era output is unchanged; v06d = the v0.6 table;
+ *                                    SPEC = an explicit table "a,b,c,d;..." of 8 loops, each rotation 1..31, for the
+ *                                    v06d search, tools/analysis/v06d_search.py); --seedx S (1..15) XORs S << 40 into every search and sweep seed, a repeat search
+ *                                    as in pnbrepeat (E-023); S 0 or absent = the original seeds, output unchanged
+ *   kci_compare backproxy R r LOGN [OD..]   v0.6 backward criterion candidates: key-bit neutrality through the inverse rounds r..R-1
+ *                                    for every backward pick tuple and ChaCha20, prefix-independent (calibrated on E-021 Part C)
  *   kci_compare pnbprefix R r LOGS LOGN TOP NBACK   all 8^r forward prefixes screened, strongest TOP x NBACK backward picks swept (E-013b)
  *   kci_compare dlbias R LOGN DECKS      differential-linear masks (single, adjacent pair, column pair, column parity) at R rounds (E-015)
  *   kci_compare relkey N                 related keys: do 1-/2-bit key flips keep deck picks more often than chance? (B5)
@@ -63,14 +72,14 @@ static void key_from_rng(uint8_t key[32], uint64_t *rs)
 static void kci_sched_of_key(sched *S, const uint8_t key[32])
 {
     uint8_t deck[KCI_ROUNDS];
-    kci_shuffle_deck(deck, key);
+    kci_deal_deck(deck, key);
     sched_from_deck(S, deck);
 }
 
 static int deck_of_key_packed(const uint8_t key[32], uint64_t *packed)
 {
     uint8_t deck[KCI_ROUNDS];
-    kci_shuffle_deck(deck, key);
+    kci_deal_deck(deck, key);
     uint64_t p = 0;
     for (int r = 0; r < KCI_ROUNDS; r++) p |= (uint64_t)deck[r] << (3 * r);
     *packed = p;
@@ -418,7 +427,7 @@ static void cmd_deckrec(int R, int D, int logn, int logt, int nkeys, int P)
     for (int k = 0; k < nkeys; k++) {
         uint8_t key[32], deck[KCI_ROUNDS];
         key_from_rng(key, &rs);
-        kci_shuffle_deck(deck, key);
+        kci_deal_deck(deck, key);
         int truth = 0;
         for (int r = 0; r < D; r++) truth |= deck[P + r] << (3 * r);
         sched S; sched_from_deck(&S, deck);
@@ -685,6 +694,7 @@ static void pn_top(const int order[256], int n, uint32_t mask[8])
 
 static pn_diff (*PN_BEST)(const pn_inst *, int, int, uint64_t) = pn_best;   /* pnbmask switches to the multi-bit search */
 static const char *pn_od_name(const pn_diff *D);
+static double pn_last_confirm = 1e9;                                       /* confirmed cost of the last pn_sweep_d (1e9 = none) */
 static void pn_sweep_d(const char *name, const pn_inst *I, const pn_diff *Dp, int R, int r, int logn, uint64_t seed);
 static void pn_sweep(const char *name, const pn_inst *I, int R, int r, int logn, uint64_t seed)
 {
@@ -717,11 +727,13 @@ static void pn_sweep_d(const char *name, const pn_inst *I, const pn_diff *Dp, in
         } else printf(" log2_time unmeasurable\n");
         fflush(stdout);
     }
+    pn_last_confirm = 1e9;
     if (best_n < 0) { printf("sweep %s best none\n", name); fflush(stdout); return; }
     uint32_t mask[8]; pn_top(order, best_n, mask);
     const double eps = pn_eps(I, &D, R, r, mask, 0, logn, seed ^ 0xabcdefc0f1ull);
     printf("sweep %s best pnbs %d log2_time %.1f confirm_eps %.6f", name, best_n, best_t, eps);
-    if (fabs(eps) > noise) printf(" confirm_log2_time %.1f\n", pn_log2_time(256 - best_n, eps)); else printf(" confirm_log2_time unmeasurable\n");
+    if (fabs(eps) > noise) { pn_last_confirm = pn_log2_time(256 - best_n, eps); printf(" confirm_log2_time %.1f\n", pn_last_confirm); }
+    else printf(" confirm_log2_time unmeasurable\n");
     fflush(stdout);
 }
 
@@ -756,7 +768,7 @@ static void cmd_pnbtail(int R, int r, int logn, int d0, int d1)
     for (int d = 0; d < d1; d++) {
         uint8_t key[32]; key_from_rng(key, &rs);
         if (d < d0) continue;
-        uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+        uint8_t deck[KCI_ROUNDS]; kci_deal_deck(deck, key);
         sched_from_deck(&I.fixed, deck);
         char nm[32]; snprintf(nm, sizeof nm, "kci_deck%d", d);
         printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
@@ -787,7 +799,7 @@ static void cmd_pnbrepeat(int R, int r, int logn, int logg, uint64_t seedx, int 
         if (*end || d < 0 || d > 65535) { fprintf(stderr, "pnbrepeat: bad instance '%s'\n", list[a]); exit(2); }
         uint64_t rs = 0xdec4; uint8_t key[32];
         for (long k = 0; k <= d; k++) key_from_rng(key, &rs);
-        uint8_t deck[KCI_ROUNDS]; kci_shuffle_deck(deck, key);
+        uint8_t deck[KCI_ROUNDS]; kci_deal_deck(deck, key);
         sched_from_deck(&I.fixed, deck);
         char nm[32]; snprintf(nm, sizeof nm, "kci_deck%ld", d);
         printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
@@ -820,6 +832,146 @@ static void cmd_pnbback(int R, int r, int logn, const int *pfx)
         char nm[32]; snprintf(nm, sizeof nm, "back%d", t);
         printf("deck %s picks", nm); for (int k = 0; k < R; k++) printf(" %d", deck[k]); printf("\n");
         pn_sweep_d(nm, &I, &D, R, r, logn, 0x90000 + pid * 4096 + (uint64_t)t);
+    }
+}
+
+/* D-060: the K strongest (ID, OD) pairs of the r-round forward search (same samples and seeds as pn_best, so candidate 0 is
+   pn_best's pick up to exact ties), strongest first. */
+static int pn_topk(const pn_inst *I, int r, int logn, uint64_t seed, int k, pn_diff *out)
+{
+    const long n = 1L << logn;
+    int have = 0;
+    #pragma omp parallel for schedule(dynamic, 1)
+    for (int t = 0; t < NIN; t++) {
+        uint32_t cnt[NOUT]; memset(cnt, 0, sizeof cnt);
+        uint64_t rs = seed ^ (0xa5a5ull * (uint64_t)(t + 1));
+        for (long i = 0; i < n; i++) {
+            sched S; pn_sched(I, &rs, &S);
+            uint32_t x[16], x2[16];
+            pn_input(x, &S, &rs);
+            memcpy(x2, x, 64); x2[12 + t / 32] ^= 1u << (t % 32);
+            for (int q = 0; q < r; q++) { pn_fwd(x, &S, q); pn_fwd(x2, &S, q); }
+            for (int j = 0; j < 16; j++) { uint32_t d = x[j] ^ x2[j]; while (d) { cnt[32 * j + __builtin_ctz(d)]++; d &= d - 1; } }
+        }
+        #pragma omp critical
+        for (int o = 0; o < NOUT; o++) {
+            const double e = 2.0 * cnt[o] / (double)n - 1.0;
+            if (have == k && fabs(e) <= fabs(out[k - 1].eps)) continue;
+            int pos = have < k ? have++ : k - 1;
+            while (pos > 0 && (fabs(e) > fabs(out[pos - 1].eps) ||
+                               (fabs(e) == fabs(out[pos - 1].eps) && (t < out[pos - 1].id || (t == out[pos - 1].id && o < out[pos - 1].od))))) {
+                out[pos] = out[pos - 1]; pos--;
+            }
+            pn_diff d = { t, o, e, 1, { o, 0, 0, 0 } };
+            out[pos] = d;
+        }
+    }
+    return have;
+}
+
+static void cmd_pnbtopk(int R, int r, int logn, int logg, int k, int nlist, char **list, const char *tname, const uint8_t table[KCI_LOOPS][4],
+                        uint64_t seedx)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    if (!deal_table_check(1000)) { fprintf(stderr, "pnbtopk: deal_deck_table disagrees with kci_deal_deck\n"); exit(1); }
+    if (logg < 4 || logg > 24 || k < 1 || k > 32) { fprintf(stderr, "pnbtopk: LOGG 4..24, K 1..32\n"); exit(2); }
+    pn_glog = logg;
+    printf("pnb.self_check ok\npnbtopk.params R %d r %d logn %d neutrality_samples %ld k %d search_samples 262144 instances %d\n",
+           R, r, logn, 1L << logg, k, nlist);
+    if (strcmp(tname, "v05")) printf("pnbtopk.table %s\n", tname);   /* v05 prints nothing, so its output stays byte-identical to E-013 runs */
+    if (seedx) printf("pnbtopk.seedx %llu\n", (unsigned long long)seedx);   /* likewise absent for seedx 0 */
+    const uint64_t x = seedx << 40;   /* bits 40..43; candidate index c << 44 sits above it */
+    for (int a = 0; a < nlist; a++) {
+        pn_inst I; memset(&I, 0, sizeof I);
+        char nm[48]; uint64_t seed;
+        if (!strcmp(list[a], "chacha")) { I.chacha = 1; sched_chacha(&I.fixed); snprintf(nm, sizeof nm, "chacha"); seed = 0xc4a ^ x; }
+        else {
+            char *end; const long d = strtol(list[a], &end, 10);
+            if (*end || d < 0 || d > 65535) { fprintf(stderr, "pnbtopk: bad instance '%s'\n", list[a]); exit(2); }
+            uint64_t rs = 0xdec4; uint8_t key[32];
+            for (long q = 0; q <= d; q++) key_from_rng(key, &rs);
+            uint8_t deck[KCI_ROUNDS]; deal_deck_table(deck, key, table);
+            sched_from_table(&I.fixed, table, deck);
+            snprintf(nm, sizeof nm, "kci_deck%ld", d); seed = (0x1000 + (uint64_t)d) ^ x;
+            printf("deck %s picks", nm); for (int q = 0; q < R; q++) printf(" %d", deck[q]); printf("\n");
+        }
+        pn_diff cand[32];
+        const int nc = pn_topk(&I, r, 18, seed, k, cand);
+        double best = 1e9; int bc = -1;
+        for (int c = 0; c < nc; c++) {
+            char cn[64]; snprintf(cn, sizeof cn, "%s_c%d", nm, c);
+            pn_sweep_d(cn, &I, &cand[c], R, r, logn, seed ^ ((uint64_t)c << 44));
+            if (pn_last_confirm < best) { best = pn_last_confirm; bc = c; }
+        }
+        if (bc < 0) printf("topk %s min unmeasurable\n", nm);
+        else printf("topk %s min %.1f cand %d id %d od %d\n", nm, best, bc, cand[bc].id, cand[bc].od);
+        fflush(stdout);
+    }
+}
+
+/* v0.6 backward criterion (D-053), candidate proxies. In the PNB attack the attacker inverts rounds R-1..r from
+   y = z - x^ where z = u + x (u = state before the feed-forward); a wrong key bit i in x^ starts the inversion from u + (x_w - x^_w).
+   After a few forward rounds u is close to uniform, so the backward behaviour of a pick tuple can be measured without any forward
+   prefix: u uniform, x_w uniform, flip key bit i, invert, count which round-r bits change. gamma_ij = 1 - 2 P(bit j flips).
+   Proxies per tuple (single path, not the differential bit; Part C decides which, if any, tracks the attack cost):
+     nmax  = max over the 512 bits j of #{key bits i : gamma_ij >= 0.5}
+     nmean = mean over j of the same count
+     n_od  = the count at each OD bit given on the command line (the E-021 Part C prefixes' OD bits)
+     diff  = mean over i, j of P(bit j flips) (backward diffusion; ChaCha-like full diffusion = 0.5)
+   ChaCha20 (same rounds, its rotations, no constants) first, then every tuple; picks outside r..R-1 are 0 and do not enter. */
+static void bp_measure(const sched *S, int R, int r, int logn, uint64_t seed, int nod, const int *ods, int *nmax, double *nmean, int *n_od, double *diff)
+{
+    const long n = 1L << logn;
+    static uint32_t cnt[256][512];
+    #pragma omp parallel for schedule(dynamic, 4)
+    for (int i = 0; i < 256; i++) {
+        uint32_t *c = cnt[i]; memset(c, 0, 512 * sizeof c[0]);
+        uint64_t rs = seed ^ ((uint64_t)(i + 1) * 0x9e3779b97f4a7c15ull);
+        const int w = 4 + i / 32; const uint32_t bit = 1u << (i % 32);
+        for (long k = 0; k < n; k++) {
+            uint32_t a[16], b[16];
+            for (int j = 0; j < 16; j += 2) { uint64_t v = splitmix(&rs); a[j] = (uint32_t)v; a[j + 1] = (uint32_t)(v >> 32); }
+            const uint32_t xw = (uint32_t)splitmix(&rs);
+            memcpy(b, a, 64); b[w] += xw - (xw ^ bit);
+            for (int q = R - 1; q >= r; q--) { pn_inv(a, S, q); pn_inv(b, S, q); }
+            for (int j = 0; j < 16; j++) { uint32_t d = a[j] ^ b[j]; while (d) { c[32 * j + __builtin_ctz(d)]++; d &= d - 1; } }
+        }
+    }
+    int best = 0; double sum = 0, fl = 0;
+    for (int o = 0; o < 512; o++) {
+        int m = 0;
+        for (int i = 0; i < 256; i++) { const double p = cnt[i][o] / (double)n; m += 1.0 - 2.0 * p >= 0.5; fl += p; }
+        if (m > best) best = m;
+        sum += m;
+    }
+    for (int t = 0; t < nod; t++) { int m = 0; for (int i = 0; i < 256; i++) m += 1.0 - 2.0 * cnt[i][ods[t]] / (double)n >= 0.5; n_od[t] = m; }
+    *nmax = best; *nmean = sum / 512.0; *diff = fl / (256.0 * 512.0);
+}
+
+static void cmd_backproxy(int R, int r, int logn, int nod, const int *ods)
+{
+    if (!pn_check()) { fprintf(stderr, "pnb: forward/inverse round self-check failed\n"); exit(1); }
+    if (R - r < 1 || R - r > 4 || R > KCI_ROUNDS) { fprintf(stderr, "backproxy: need 1 <= R - r <= 4\n"); exit(2); }
+    int nt = 1; for (int i = r; i < R; i++) nt *= 8;
+    printf("pnb.self_check ok\nbackproxy.params R %d r %d logn %d tuples %d ods", R, r, logn, nt);
+    for (int t = 0; t < nod; t++) printf(" %d", ods[t]);
+    printf("\n");
+    int nmax, n_od[16]; double nmean, diff;
+    sched S; sched_chacha(&S);
+    bp_measure(&S, R, r, logn, 0xb0c4, nod, ods, &nmax, &nmean, n_od, &diff);
+    printf("backproxy chacha nmax %d nmean %.2f diff %.4f n_od", nmax, nmean, diff);
+    for (int t = 0; t < nod; t++) printf(" %d", n_od[t]);
+    printf("\n"); fflush(stdout);
+    uint8_t deck[KCI_ROUNDS];
+    for (int t = 0; t < nt; t++) {
+        memset(deck, 0, sizeof deck);
+        for (int i = R - 1, v = t; i >= r; i--, v /= 8) deck[i] = (uint8_t)(v % 8);   /* same numbering as pnbback */
+        sched_from_deck(&S, deck);
+        bp_measure(&S, R, r, logn, 0xb000 + (uint64_t)t, nod, ods, &nmax, &nmean, n_od, &diff);
+        printf("backproxy back%d picks", t); for (int i = r; i < R; i++) printf(" %d", deck[i]);
+        printf(" nmax %d nmean %.2f diff %.4f n_od", nmax, nmean, diff);
+        for (int q = 0; q < nod; q++) printf(" %d", n_od[q]);
+        printf("\n"); fflush(stdout);
     }
 }
 
@@ -994,7 +1146,7 @@ static void cmd_relkey(long n)
                 key_from_rng(key, &rs); memcpy(key2, key, 32);
                 key2[i / 8] ^= (uint8_t)(1u << (i % 8));
                 if (two) key2[((i + 1) % 256) / 8] ^= (uint8_t)(1u << (((i + 1) % 256) % 8));
-                kci_shuffle_deck(d1, key); kci_shuffle_deck(d2, key2);
+                kci_deal_deck(d1, key); kci_deal_deck(d2, key2);
                 int pre = 0; while (pre < KCI_ROUNDS && d1[pre] == d2[pre]) pre++;
                 for (int j = 0; j < KCI_ROUNDS; j++) same[j] += d1[j] == d2[j];
                 p3 += pre >= 3; p6 += pre >= 6;
@@ -1217,8 +1369,40 @@ static void cmd_tamper(int n)
     printf("tamper.forgeries_accepted %ld\n", accepted);
 }
 
+/* An explicit table "a,b,c,d;...": exactly KCI_LOOPS groups of 4 rotations, each 1..31. 1 on success. */
+static int parse_table(const char *s, uint8_t t[KCI_LOOPS][4]) {
+    for (int l = 0; l < KCI_LOOPS; l++)
+        for (int j = 0; j < 4; j++) {
+            if (*s < '0' || *s > '9') return 0;   /* strtol would also take spaces and a sign */
+            char *end; long v = strtol(s, &end, 10);
+            if (end == s || v < 1 || v > 31) return 0;
+            t[l][j] = (uint8_t)v;
+            char want = j < 3 ? ',' : (l < KCI_LOOPS - 1 ? ';' : '\0');
+            if (*end != want) return 0;
+            s = end + (want != '\0');
+        }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
+    const char *tname = "v05"; const uint8_t (*table)[4] = kci_table_v05;
+    static uint8_t explicit_table[KCI_LOOPS][4];
+    uint64_t seedx = 0; int flags = 0;
+    while (argc >= 3 && (!strcmp(argv[1], "--table") || !strcmp(argv[1], "--seedx"))) {
+        if (!strcmp(argv[1], "--table")) {
+            tname = argv[2];
+            if (!strcmp(tname, "v06c")) table = kci_table_v06c;
+            else if (!strcmp(tname, "v06d")) table = kci_table_v06d;
+            else if (parse_table(tname, explicit_table)) table = (const uint8_t (*)[4])explicit_table;
+            else if (strcmp(tname, "v05")) { fprintf(stderr, "kci_compare: --table v05 | v06c | v06d | a,b,c,d;... (8 loops of 4, each 1..31)\n"); return 2; }
+        } else {
+            char *end; seedx = strtoull(argv[2], &end, 10);
+            if (*end || seedx > 15) { fprintf(stderr, "kci_compare: --seedx 0..15\n"); return 2; }
+        }
+        argc -= 2; argv += 2; flags = 1;
+    }
+    if (flags && (argc < 2 || strcmp(argv[1], "pnbtopk"))) { fprintf(stderr, "kci_compare: --table and --seedx are only for pnbtopk\n"); return 2; }
     if (argc >= 4 && !strcmp(argv[1], "schedule")) cmd_schedule(atol(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "diffusion")) cmd_diffusion(atoi(argv[2]));
     else if (argc >= 4 && !strcmp(argv[1], "portability")) cmd_portability(atoi(argv[2]), atoi(argv[3]), argc >= 5 ? atoi(argv[4]) : 16);
@@ -1233,10 +1417,15 @@ int main(int argc, char **argv)
         int pfx[KCI_ROUNDS]; for (int i = 0; i < argc - 5; i++) pfx[i] = atoi(argv[5 + i]);
         cmd_pnbback(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), pfx);
     }
+    else if (argc >= 8 && !strcmp(argv[1], "pnbtopk")) cmd_pnbtopk(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]), argc - 7, argv + 7, tname, table, seedx);
+    else if (argc >= 5 && !strcmp(argv[1], "backproxy") && argc - 5 <= 16) {
+        int ods[16]; for (int i = 0; i < argc - 5; i++) ods[i] = atoi(argv[5 + i]) & 511;
+        cmd_backproxy(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), argc - 5, ods);
+    }
     else if (argc >= 7 && !strcmp(argv[1], "pnbtail")) cmd_pnbtail(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), atoi(argv[6]));
     else if (argc >= 6 && !strcmp(argv[1], "pnbsweep")) cmd_pnb(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), 1);
     else if (argc >= 4 && !strcmp(argv[1], "stats")) cmd_stats(atoi(argv[2]), atol(argv[3]));
     else if (argc >= 3 && !strcmp(argv[1], "tamper")) cmd_tamper(atoi(argv[2]));
-    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
+    else { fprintf(stderr, "usage: kci_compare schedule N M | diffusion LOGN | portability R LOGN [DECKS] | deckrec R D LOGN LOGT KEYS [P] | pnb R r LOGN DECKS | pnbsweep R r LOGN DECKS | pnbtail R r LOGN D0 D1 | pnbrepeat R r LOGN LOGG SEEDX LIST | pnbback R r LOGN P0..P(r-1) | [--table v05|v06c|v06d|SPEC] pnbtopk R r LOGN LOGG K LIST | backproxy R r LOGN [OD..] | pnbprefix R r LOGS LOGN TOP NBACK | dlbias R LOGN DECKS | relkey N | pnbmask R r LOGN DECKS | stats S BITS | tamper N\n"); return 2; }
     return 0;
 }
