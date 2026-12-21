@@ -19,7 +19,13 @@ Usage (from the repo root, with the project venv: `.venv/bin/python -I tools/ana
                                    minimum trail weight; DECK = chacha | LOOPS (v0.6 table, e.g. 3 or 3,3,7; cycled)
                                    | v03:LOOPS | v04:LOOPS | d034:LOOPS | v05:LOOPS (older tables) | v06c:LOOPS (failed candidate) | v06d:LOOPS (= v0.6)
   table ROUNDS [DECK ...] [--input ...] [--timeout S] [--jobs N] [--check]
-                                   the same for several decks in parallel (default: ChaCha and each v0.6 loop on every round)
+                                   the same for several decks in parallel (default: ChaCha and each loop of the v0.6 table,
+                                   or of the --table one, on every round)
+  --table TABLE                    the table a bare LOOPS deck is played on: one of the names above (v05, v06c, ...) or an explicit
+                                   "a,b,c,d;..." (8 loops of 4 rotations, each 1..31; no rule of spec 4.3 is applied), for
+                                   candidate tables. A deck with its own prefix (v05:LOOPS) keeps that table. `table` then names
+                                   the table in its first line and each bare deck as "given deck ..."; `best` prints the deck's
+                                   rotations. Keep one output file per table: the result lines carry the picks, not the table.
   --input nonce limits the input difference to the counter and nonce words (S12-S15), all an attacker controls.
 """
 import argparse, os, random, sys, time
@@ -170,8 +176,31 @@ OTHER_TABLES = {
 }
 
 
-def parse_deck(spec, rounds):
-    """chacha | LOOPS (current table, kci_ref.FROZEN = v0.6) | v03:LOOPS | v04:LOOPS | d034:LOOPS | d035:LOOPS (LOOPS comma-separated, cycled over the rounds)."""
+class DeckError(ValueError):
+    pass
+
+
+def parse_table(spec):
+    """--table: a name in OTHER_TABLES, or an explicit "a,b,c,d;..." of exactly 8 loops of 4 rotations, each 1..31 (the format of
+    `kci_compare --table` and `kci_rotsearch verify-table`). Returns (table, label for the output); ValueError if it is neither."""
+    if spec in OTHER_TABLES:
+        return [tuple(q) for q in OTHER_TABLES[spec]], spec
+    loops = spec.split(';')
+    table = []
+    for loop in loops:
+        parts = loop.split(',')
+        if len(parts) != 4 or not all(p.isascii() and p.isdigit() and 1 <= int(p) <= 31 for p in parts):
+            table = None
+            break
+        table.append(tuple(int(p) for p in parts))
+    if table is None or len(table) != 8:
+        raise ValueError(f'table {spec!r}: expected one of {", ".join(sorted(OTHER_TABLES))} or a,b,c,d;... (8 loops of 4, each 1..31)')
+    return table, 'given'
+
+
+def parse_deck(spec, rounds, given=None):
+    """chacha | LOOPS | v03:LOOPS | v04:LOOPS | d034:LOOPS | d035:LOOPS ... (LOOPS comma-separated, cycled over the rounds).
+    A bare LOOPS deck is played on the current table (kci_ref.FROZEN = v0.6), or on `given` = (table, label) from --table."""
     if spec == 'chacha':
         return [CHACHA_ROT] * rounds, 'ChaCha'
     table, prefix = kci_ref.FROZEN, ''
@@ -179,9 +208,20 @@ def parse_deck(spec, rounds):
         prefix, spec = spec.split(':', 1)
         table = OTHER_TABLES[prefix]
         prefix += ' '
+    elif given is not None:
+        table, prefix = given[0], given[1] + ' '
     loops = [int(t) for t in spec.split(',')]
+    if not all(0 <= t <= 7 for t in loops):      # -1 used to play loop 7 under the name "deck -1"
+        raise DeckError(f'deck {spec!r}: a loop is 0..7')
     deck = [loops[r % len(loops)] for r in range(rounds)]
     return [tuple(table[s]) for s in deck], prefix + 'deck ' + ','.join(map(str, deck))
+
+
+def table_note(args):
+    """', table ...' for the first output line of `table` when --table is given, so the file names the table measured."""
+    if args.given is None:
+        return ''
+    return ', table ' + ';'.join(','.join(map(str, q)) for q in args.given[0])
 
 
 def build(rots, input_mode, n=32, kind="diff", first_round=0):
@@ -502,7 +542,7 @@ def check_line(rots, w, trail, kind='diff', indent='    '):
 
 
 def cmd_best(args):
-    rots, name = parse_deck(args.deck, args.rounds)
+    rots, name = parse_deck(args.deck, args.rounds, args.given)
     print(f'{args.rounds} round(s), {name}, input {args.input}, rotations {rots}', flush=True)
 
     def ev(key, kind, val):
@@ -528,8 +568,8 @@ def cmd_best(args):
 
 def cmd_table(args):
     specs = args.decks or ['chacha'] + [str(s) for s in range(8)]
-    cases = {spec: parse_deck(spec, args.rounds) for spec in specs}
-    print(f'{args.rounds} round(s), input {args.input}, time limit {args.timeout} s per case, {len(cases)} cases', flush=True)
+    cases = {spec: parse_deck(spec, args.rounds, args.given) for spec in specs}
+    print(f'{args.rounds} round(s), input {args.input}, time limit {args.timeout} s per case, {len(cases)} cases{table_note(args)}', flush=True)
 
     def ev(spec, kind, res):
         if kind not in ('done', 'timeout'):
@@ -569,8 +609,19 @@ def main():
         p.add_argument('--matsui', action='store_true', help='use proven bounds of shorter round ranges to cut the search (up search only)')
         p.add_argument('--timeout', type=float, default=None, help='seconds per case')
         p.add_argument('--check', action='store_true', help='sample each trail found (weight <= 11) on the real rounds')
+        p.add_argument('--table', default=None, help='table for bare LOOPS decks: a named table or an explicit a,b,c,d;... (8 loops of 4, each 1..31)')
     args = ap.parse_args()
-    return {'selftest': cmd_selftest, 'best': cmd_best, 'table': cmd_table}[args.cmd](args)
+    if getattr(args, 'table', None) is not None:
+        try:
+            args.given = parse_table(args.table)
+        except ValueError as e:
+            ap.error(str(e))
+    else:
+        args.given = None
+    try:
+        return {'selftest': cmd_selftest, 'best': cmd_best, 'table': cmd_table}[args.cmd](args)
+    except DeckError as e:
+        ap.error(str(e))
 
 
 if __name__ == '__main__':
