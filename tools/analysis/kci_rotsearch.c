@@ -13,7 +13,12 @@
  *   drawn from splitmix64 seeded with the loop's packed vector packed[s] (the 2023 KCI loop heritage, spec 4.3), under the
  *   spec 4.3 rules. A candidate is accepted when every start made of it and the loops accepted so far passes the criterion.
  *
- *   usage: build/kci_rotsearch starts|search|verify|verify-v04|retune|retune2 [log2_samples [tolerance]]
+ *   usage: build/kci_rotsearch starts|search|verify|verify-v04|verify-v06d|retune|retune2|retune3|verify3 [log2_samples [tolerance]]
+ *          build/kci_rotsearch verify-table TABLE [log2_samples [tolerance]]
+ *          verify-table: the `verify-v06d` checks and output for any table: TABLE is v05, v06c, v06d or an explicit
+ *                   "a,b,c,d;..." (8 loops of 4 rotations, each 1..31; no rule of spec 4.3 is applied). For measuring candidate
+ *                   tables against the 3-round bias bar without editing the library's table. Here log2_samples (1..40) and
+ *                   tolerance (> 0) must be plain numbers with nothing after them, or nothing is measured (exit 2).
  *          retune: the D-034 re-search from loop 4 with the 16 rule (rho1/rho3 must include 16).
  *          retune2: the D-035 re-search from loop 0 on the D-034 table, adding rho1 = 8 for every loop.
  *          retune3: the v0.6 re-search (D-053, D-061) from loop 0 on the v0.5 table: retune2's rules and forward criterion, plus the
@@ -247,10 +252,57 @@ static int retune(const uint8_t base[KCI_LOOPS][4], const char *base_name, int f
     return 0;
 }
 
+/* the checks of one table: all 512 starts at 3 rounds, the worst start at 4 rounds, the eight constant decks at 4 rounds */
+static int verify_table(const uint8_t T[KCI_LOOPS][4], const char *name, int logn, double t, int each_start) {
+    printf("\n## %s table, all 512 starts\n", name);
+    int ws[3];
+    table_starts(T, logn, t, ws, each_start);
+    printf("\n## worst start (%d,%d,%d) at 4 rounds, N = 2^%d\n", ws[0], ws[1], ws[2], logn + 6);
+    printf("  r=4 max|eps| = %.4f (threshold %.4f); ChaCha r=4 = %.4f\n", bias_start(T, ws[0], ws[1], ws[2], 4, logn + 6),
+           6.0 / sqrt((double)(1L << (logn + 6))), chacha_bias(4, logn + 6));
+    printf("\n## %s constant decks, 4 rounds (N = 2^%d)\n", name, logn);
+    for (int s = 0; s < KCI_LOOPS; s++)
+        printf("  loop %d x20: r=4 max|eps| = %.4f (threshold %.4f)\n", s, bias_start(T, s, s, s, 4, logn), 6.0 / sqrt((double)(1L << logn)));
+    printf("  chacha:      r=4 max|eps| = %.4f\n", chacha_bias(4, logn));
+    return 0;
+}
+
+/* verify-table is for registered runs, so a mistyped sample count or tolerance is refused, not measured at another N: the count is
+ * digits only and 1..40, the tolerance digits with at most one '.' and above 0, and nothing follows them. The older modes keep
+ * atoi/atof as they were, so no record of theirs changes. */
+static int counts_ok(int argc, char **argv) {
+    if (argc > 5) return 0;
+    if (argc > 3) {
+        const char *s = argv[3];
+        if (!*s || strlen(s) > 2 || strspn(s, "0123456789") != strlen(s) || atoi(s) < 1 || atoi(s) > 40) return 0;
+    }
+    if (argc > 4) {
+        const char *s = argv[4], *dot = strchr(s, '.');
+        if (!*s || strlen(s) > 12 || strspn(s, "0123456789.") != strlen(s) || (dot && strchr(dot + 1, '.')) || !(atof(s) > 0)) return 0;
+    }
+    return 1;
+}
+
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : "starts";
-    const int logn = argc > 2 ? atoi(argv[2]) : 14;
-    const double tol = argc > 3 ? atof(argv[3]) : 1.0;      /* bar = tol x ChaCha's bias */
+    /* verify-table takes the table before the sample count; it is read before anything is measured */
+    const int given = strcmp(mode, "verify-table") == 0, n0 = given ? 3 : 2;
+    static uint8_t explicit_table[KCI_LOOPS][4];
+    const uint8_t (*given_table)[4] = NULL;
+    if (given) {
+        const char *spec = argc > 2 ? argv[2] : "";
+        if (!strcmp(spec, "v05")) given_table = kci_table_v05;
+        else if (!strcmp(spec, "v06c")) given_table = kci_table_v06c;
+        else if (!strcmp(spec, "v06d")) given_table = kci_table_v06d;
+        else if (parse_table(spec, explicit_table)) given_table = (const uint8_t (*)[4])explicit_table;
+        else { fprintf(stderr, "kci_rotsearch: verify-table v05 | v06c | v06d | a,b,c,d;... (8 loops of 4, each 1..31)\n"); return 2; }
+    }
+    if (given && !counts_ok(argc, argv)) {
+        fprintf(stderr, "kci_rotsearch: verify-table TABLE [log2_samples 1..40 [tolerance > 0]]: digits only, nothing after them\n");
+        return 2;
+    }
+    const int logn = argc > n0 ? atoi(argv[n0]) : 14;
+    const double tol = argc > n0 + 1 ? atof(argv[n0 + 1]) : 1.0;      /* bar = tol x ChaCha's bias */
     for (int i = 0; i < NIN; i++) all[i] = i;
     const double t = tol * chacha_bias(3, logn);
     printf("# KCI-20 rotation search, mode %s, N = 2^%d; bar = %.2f x ChaCha's 3-round max|eps| = %.4f\n", mode, logn, tol, t);
@@ -297,18 +349,16 @@ int main(int argc, char **argv) {
     if (strcmp(mode, "verify") == 0 || strcmp(mode, "verify-v04") == 0 || strcmp(mode, "verify-v06d") == 0) {
         const int old = strcmp(mode, "verify-v04") == 0, lib = strcmp(mode, "verify-v06d") == 0;
         const uint8_t (*T)[4] = lib ? kci_loop_rot : old ? V04 : V05;
-        const char *name = lib ? "v0.6 (v06d, the library's kci_loop_rot)" : old ? "v0.4" : "v0.5";
-        printf("\n## %s table, all 512 starts\n", name);
-        int ws[3];
-        table_starts(T, logn, t, ws, lib);
-        printf("\n## worst start (%d,%d,%d) at 4 rounds, N = 2^%d\n", ws[0], ws[1], ws[2], logn + 6);
-        printf("  r=4 max|eps| = %.4f (threshold %.4f); ChaCha r=4 = %.4f\n", bias_start(T, ws[0], ws[1], ws[2], 4, logn + 6),
-               6.0 / sqrt((double)(1L << (logn + 6))), chacha_bias(4, logn + 6));
-        printf("\n## %s constant decks, 4 rounds (N = 2^%d)\n", name, logn);
+        return verify_table(T, lib ? "v0.6 (v06d, the library's kci_loop_rot)" : old ? "v0.4" : "v0.5", logn, t, lib);
+    }
+    if (given) {
+        char name[160];
+        int n = snprintf(name, sizeof name, "given (");
         for (int s = 0; s < KCI_LOOPS; s++)
-            printf("  loop %d x20: r=4 max|eps| = %.4f (threshold %.4f)\n", s, bias_start(T, s, s, s, 4, logn), 6.0 / sqrt((double)(1L << logn)));
-        printf("  chacha:      r=4 max|eps| = %.4f\n", chacha_bias(4, logn));
-        return 0;
+            n += snprintf(name + n, sizeof name - (size_t)n, "%s%d,%d,%d,%d", s ? ";" : "",
+                          given_table[s][0], given_table[s][1], given_table[s][2], given_table[s][3]);
+        snprintf(name + n, sizeof name - (size_t)n, ")");
+        return verify_table(given_table, name, logn, t, 1);
     }
     if (strcmp(mode, "retune") == 0)      /* D-034: from loop 4 on the v0.4 table, 16 rule */
         return retune(V04, "v0.4", 4, 0, logn, t);
@@ -325,6 +375,7 @@ int main(int argc, char **argv) {
         back_rule = 1;
         return retune(V05, "v0.5", 0, 1, logn, t);
     }
-    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|verify-v06d|retune|retune2|retune3|verify3 [log2_samples [tolerance]]\n");
+    fprintf(stderr, "usage: kci_rotsearch starts|search|verify|verify-v04|verify-v06d|retune|retune2|retune3|verify3 [log2_samples [tolerance]]\n"
+                    "       kci_rotsearch verify-table v05|v06c|v06d|a,b,c,d;... [log2_samples [tolerance]]\n");
     return 2;
 }

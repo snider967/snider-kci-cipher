@@ -54,6 +54,22 @@ static const uint8_t kci_table_v06d[KCI_LOOPS][4] = {
     {8,  5, 16, 21}, {8, 13, 16, 17}, {8, 13, 16, 23}, {8, 13, 16, 31},
 };
 
+/* An explicit table "a,b,c,d;...": exactly KCI_LOOPS groups of 4 rotations, each 1..31. 1 on success. No rule of spec 4.3 is
+ * applied: this is for measuring candidate tables (`kci_compare --table`, `kci_rotsearch verify-table`). */
+static inline int parse_table(const char *s, uint8_t t[KCI_LOOPS][4]) {
+    for (int l = 0; l < KCI_LOOPS; l++)
+        for (int j = 0; j < 4; j++) {
+            if (*s < '0' || *s > '9') return 0;   /* strtol would also take spaces and a sign */
+            char *end; long v = strtol(s, &end, 10);
+            if (end == s || v < 1 || v > 31) return 0;
+            t[l][j] = (uint8_t)v;
+            char want = j < 3 ? ',' : (l < KCI_LOOPS - 1 ? ';' : '\0');
+            if (*end != want) return 0;
+            s = end + (want != '\0');
+        }
+    return 1;
+}
+
 /* Deal a deck (spec 4.2) under any rotation table: the setup block runs the public schedule s_r = r mod 8 of that table, so a
  * new table also changes which deck a key gets. With kci_loop_rot this equals kci_deal_deck (checked by deal_table_check).
  * Not constant-time: analysis only. */
