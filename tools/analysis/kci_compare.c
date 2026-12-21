@@ -1384,21 +1384,6 @@ static void cmd_tamper(int n)
     printf("tamper.forgeries_accepted %ld\n", accepted);
 }
 
-/* An explicit table "a,b,c,d;...": exactly KCI_LOOPS groups of 4 rotations, each 1..31. 1 on success. */
-static int parse_table(const char *s, uint8_t t[KCI_LOOPS][4]) {
-    for (int l = 0; l < KCI_LOOPS; l++)
-        for (int j = 0; j < 4; j++) {
-            if (*s < '0' || *s > '9') return 0;   /* strtol would also take spaces and a sign */
-            char *end; long v = strtol(s, &end, 10);
-            if (end == s || v < 1 || v > 31) return 0;
-            t[l][j] = (uint8_t)v;
-            char want = j < 3 ? ',' : (l < KCI_LOOPS - 1 ? ';' : '\0');
-            if (*end != want) return 0;
-            s = end + (want != '\0');
-        }
-    return 1;
-}
-
 int main(int argc, char **argv)
 {
     const char *tname = "v05"; const uint8_t (*table)[4] = kci_table_v05;

@@ -48,7 +48,8 @@ OMP ?= -fopenmp
 ANWARN := -std=c11 -Wall -Wextra -Wpedantic   # no -Wconversion: these are statistics tools full of doubles
 analysis: $(BUILD)/kci_diffbias $(BUILD)/kci_deckstats $(BUILD)/kci_rotsearch $(BUILD)/kci_compare $(BUILD)/kci_keystream
 
-# Python analysis tests (statistics of the PNB costs, the frozen v06c table); stdlib only
+# Python analysis tests (statistics of the PNB costs, the frozen tables, the table modes of kci_compare and kci_rotsearch); stdlib
+# only. The tests that run a binary are skipped unless `make analysis` built it.
 analysis-test:
 	python3 -I -m unittest discover -s tests/analysis
 
