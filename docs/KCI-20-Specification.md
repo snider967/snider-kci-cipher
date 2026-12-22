@@ -1,7 +1,7 @@
 ---
 title: "KCI-20 Specification"
 subtitle: "Version 0.6 — a stream cipher whose key chooses the loops it plays"
-date: "2026-12-19"
+date: "2026-12-22"
 ---
 
 # KCI-20 Specification, version 0.6
@@ -12,7 +12,7 @@ date: "2026-12-19"
 | Item | Value |
 |---|---|
 | Version | 0.6 (file format 4) |
-| Date | 2026-12-19 |
+| Date | 2026-12-22 |
 | Reference implementation | portable C11 library `libkci` in this repository, plus AVX2 (x86-64) and NEON (AArch64) paths |
 | Independent check | `tools/kci_ref.py` (pure Python; reproduces every test vector in section 11) |
 | Evaluation | [KCI-20 Evaluation](KCI-20-Evaluation.md): measurements against ChaCha20 and AES |
@@ -138,7 +138,7 @@ candidate set only if every possible 3-round deck start (all 8³ = 512) is no we
 bias, and in SAT-proven minimum trail weight (12 differential, 6 linear). Raw output of that search and the trail runs: `docs/data/2026-12-05-design/`.
 The v0.6 table is the candidate called v06d. It came from a local search on the estimated cost of the 6-round probabilistic-neutral-bit
 key-recovery attack (evaluation report, section 5.2): starting from the first v0.6 candidate (v06c, `kci_rotsearch retune3`, D-061, which
-failed its held-out test E-023), one rotation was changed at a time within the v0.5 rules, and a table scored by its worst tuning deck
+failed its held-out test E-023), one rotation was changed at a time over the ranges `kci_rotsearch` draws its candidates from (ρ1, ρ3 ∈ {8, 16, 24}; ρ2, ρ4 from 1 to 31), with none of the rules it then applies to them and no 3-round bar, and a table scored by its worst tuning deck
 (`tools/analysis/v06d_search.py`, `v06d_confirm.py`; D-067 to D-069). The winner was frozen on 2026-12-16 (`docs/data/v06d-frozen.txt`,
 D-070) before its held-out evaluation on 64 keys the search had never seen (E-025). It did not meet the acceptance bar registered for v0.6,
 no held-out deck below ChaCha20's 6-round cost (D-054): 4 of 64 decks fell below it, by at most 0.8 bits. It was adopted on that record
@@ -146,7 +146,14 @@ no held-out deck below ChaCha20's 6-round cost (D-054): 4 of 64 decks fell below
 every one of its 512 deck starts proves the trail weights 12 and 6, but 6 of the 512 exceed ChaCha20's 3-round single-bit bias
 (worst start (1,1,1), 0.34 against 0.21), every one of them playing loop 1 in round 2 or 3. So v0.6's table meets the trail half of
 the rule its predecessor was chosen by and not the bias half; the bias is gone at 4 rounds. The table is not edited on that result;
-whether a v0.7 table is searched from both criteria is open (D-078). **The table itself is normative; the searches document where it came from.**
+whether a v0.7 table is searched from both criteria is open (D-078). A pre-registered follow-up on loop 1 alone (E-029,
+`docs/data/2026-12-21-x86_64/`) measured v06d with only loop 1 replaced. The miss follows loop 1's ρ2 = 25, with every allowed ρ4 and not
+only with the equal pair. With ρ2 = 11 and ρ4 left at 25, the rotations loop 1 had from v0.3 until the v06d search, no start exceeds
+ChaCha20's bias at 2¹⁴ or 2¹⁸ samples and the 169 starts that play loop 1 still prove the trail weights 12 and 6 (the other 343 do not
+play loop 1 and were proven in E-028); twelve other values of ρ2 also meet the bias bar (their trail weights were not run) and
+fourteen miss it. E-029 measured nothing at 6 rounds, and no 6-round figure exists for v06d with that loop 1. E-029 adopted nothing: the
+table above is unchanged, and what follows is the owner's decision, still open (D-079 left it to be decided after the result).
+**The table itself is normative; the searches document where it came from.**
 
 **The loop vectors behind `packed[s]`.** `packed[s] = cd | mpil<<4 | msil<<8 | nmp<<12 | gat<<16 | tos<<20 | sos<<24`, built from the 2023 cipher's per-iteration loop vector
 (cd, mpil, msil, nmp, gat, tos, sos), each entry ≤ 13:
@@ -370,7 +377,7 @@ selection bars (E-028) were run on v06d (evaluation report, section 1).
 | 0.3 | Raw mode gets its own constants (closes a mode-downgrade the tool tests found). File format 1. |
 | 0.4 | Six loops retuned so that no 3-round deck start is weaker than ChaCha20 in single-bit bias. File format 2. |
 | 0.5 | ρ1 = 8 and ρ3 = 16 in every loop; loops 0, 4 and 5 retuned, so every start also matches ChaCha20's 3-round SAT trail weights. File format 3. |
-| 0.6 | Rotation table v06d: chosen by the v06d search on the estimated 6-round PNB attack cost and evaluated on 64 held-out keys, where 4 decks fell below ChaCha20's 6-round cost by at most 0.8 bits (E-025). Adopted on that record; the acceptance bar "no deck below ChaCha20" (D-054) was not met (D-076). Every loop changed. Run through the v0.5 3-round selection bars after adoption (E-028, 2026-12-19): trail bars met for every start, single-bit bias bar missed on 6 of 512 starts, all through loop 1; not edited (D-078 open). File format 4: chunked AEAD (64 KiB chunks, STREAM), 32-byte key commitment, per-file subkey (section 7.1). |
+| 0.6 | Rotation table v06d: chosen by the v06d search on the estimated 6-round PNB attack cost and evaluated on 64 held-out keys, where 4 decks fell below ChaCha20's 6-round cost by at most 0.8 bits (E-025). Adopted on that record; the acceptance bar "no deck below ChaCha20" (D-054) was not met (D-076). Every loop changed. Run through the v0.5 3-round selection bars after adoption (E-028, 2026-12-19): trail bars met for every start, single-bit bias bar missed on 6 of 512 starts, all through loop 1; not edited (D-078 open). Follow-up on loop 1 alone (E-029, 2026-12-21 to 22): with loop 1's ρ2 changed from 25 to 11 the table meets the bias bar and the trail bars; that table has no 6-round record. E-029 adopted nothing and the v0.6 table is unchanged; what follows is open (D-079). File format 4: chunked AEAD (64 KiB chunks, STREAM), 32-byte key commitment, per-file subkey (section 7.1). |
 
 Every version change alters every deck, block and file, so older files cannot be decrypted by newer tools; the file magic says why.
 

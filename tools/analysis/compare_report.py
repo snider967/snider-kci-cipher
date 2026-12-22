@@ -411,7 +411,7 @@ if r6 and r6['meas'] and r6['cha']:
       f'deck unknown: ≥ {min(r6["meas"]) + 18:.1f} | {r6["cha"]:.1f} | **level for the weakest deck, ahead for most; in this attack each inverted round costs a 3-bit pick guess** (section 5.2; a cost estimate for the attack we ran, not a bound on all attacks) |')
 w(f'| Rounds before the statistical battery passes | {min(r for r in (1, 2, 3, 4) if ST[("kci", r)].get("overall") == "PASS")} | {min(r for r in (1, 2, 3, 4) if ST[("chacha", r)].get("overall") == "PASS")} | level |')
 w('| 3-round minimum trail weight (SAT), differential / linear | 12 / 6 for every deck start, v0.5 table and v06d (E-028) | 12 / 6 | level for single trails; says nothing about clustering or hulls (section 7) |')
-w('| 3-round single-bit bias, all 512 deck starts (the v0.5 selection bar, run on v06d as E-028) | v0.5: 0 of 512 above ChaCha20, worst 0.201; v06d: 6 of 512 above, worst 0.341, every one through loop 1 | 0.207 (N = 2^14) | **v06d fails the bar its predecessor was chosen by**; the bias is gone at 4 rounds (section 7) |')
+w('| 3-round single-bit bias, all 512 deck starts (the v0.5 selection bar, run on v06d as E-028) | v0.5: 0 of 512 above ChaCha20, worst 0.201; v06d: 6 of 512 above, worst 0.341, every one through loop 1 | 0.207 (N = 2^14) | **v06d fails the bar its predecessor was chosen by**; the bias is gone at 4 rounds (section 7). v06d with loop 1\'s ρ2 = 11 in place of 25 has 0 of 512 above, worst 0.149; that table has no 6-round record and is not adopted (E-029, section 7) |')
 w(f'| Forgeries accepted (AEAD) | {tamper and kv(tamper, "tamper.forgeries_accepted")} of {int(kv(tamper, "tamper.forgeries_tried")):,} | — | as required |')
 if SP:
     r16 = ratio(KCI_AE, SP, CHA_AE, SP, 16); r1m = ratio(KCI_AE, SP, CHA_AE, SP, 1 << 20)
@@ -603,7 +603,8 @@ w('SAT models of the round function (`tools/analysis/kci_trails.py`) bound the m
   'for the v0.5 rotation table, every one of the 512 possible deck starts has minimum differential weight 12 and linear weight 6, exactly '
   'ChaCha20\'s values; that table was chosen so that no start is lighter, and its 4-round and nonce-only 2-round lower bounds are level with '
   'ChaCha20 (time-limited runs). The v0.6 table (v06d) was chosen on estimated 6-round PNB cost and was run through the same two bars after its adoption (E-028): '
-  'every start proves 12 and 6, but 6 of 512 starts exceed ChaCha20\'s 3-round single-bit bias, all through loop 1 (docs/data/2026-12-19-x86_64/).\n')
+  'every start proves 12 and 6, but 6 of 512 starts exceed ChaCha20\'s 3-round single-bit bias, all through loop 1 (docs/data/2026-12-19-x86_64/). '
+  'With only loop 1\'s ρ2 changed from 25 to 11 the table meets both bars; that table has no 6-round record and is not adopted (E-029, docs/data/2026-12-21-x86_64/).\n')
 
 w('## 8. Speed\n')
 if SP:
